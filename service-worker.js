@@ -1,11 +1,11 @@
 /* Invest Gabon — service worker : ouverture sans réseau.
    Réseau d'abord (4 s max), sinon la copie enregistrée. Supabase n'est jamais mis en cache ici.
-   Nouvelle version : changer VERSION ici, dans version.json et dans index.html (APP_VERSION). */
+   Nouvelle version : changer VERSION ici, dans version.json et dans appli.js (APP_VERSION). */
 'use strict';
-const VERSION = '2.0.0';
+const VERSION = '3.0.0';
 const PREFIXE = 'invest-gabon-';
 const CACHE = PREFIXE + VERSION;
-const FICHIERS = ['./', './manifest.json', './vendor/supabase.js', './icones/icone-192.png', './icones/icone-512.png'];
+const FICHIERS = ['./', './manifest.json', './appli.js', './appli.css', './vendor/supabase.js', './vendor/leaflet.js', './vendor/leaflet.css', './icones/icone-192.png', './icones/icone-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)

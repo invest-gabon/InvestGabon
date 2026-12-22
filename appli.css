@@ -1,0 +1,87 @@
+/* Invest Gabon 3 — écrans, fiche et carte */
+button,input,select{font:inherit;}
+.vue{max-width:760px;margin:0 auto;}
+main{padding-bottom:110px;}
+.titre{font-size:24px;line-height:1.2;margin:0 0 8px;text-wrap:balance;}
+.sous{color:var(--ink-soft);font-size:15px;line-height:1.55;margin:0 0 20px;max-width:60ch;}
+h3.sec{font-size:17px;margin:30px 0 10px;}
+.carte{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;}
+.form .field label{font-size:14px;color:var(--ink);}
+.form .field input,.form .field select{font-size:16px;min-height:48px;}
+.form .btn{min-height:48px;font-size:15px;}
+.aide{font-size:13px;color:var(--ink-soft);line-height:1.5;margin:6px 0 0;}
+.erreur{color:#FF9C8A;font-size:14px;line-height:1.45;margin:12px 0 0;min-height:1px;}
+.case{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.45;margin:14px 0;}
+.case input{width:22px;height:22px;flex:none;accent-color:var(--gold);margin:0;}
+.lien{background:none;border:none;color:var(--gold);text-decoration:underline;padding:0;min-height:0;cursor:pointer;font-size:inherit;}
+.bascule{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:4px;margin-bottom:18px;}
+.bascule button{min-height:44px;border:none;border-radius:6px;background:none;color:var(--ink-soft);font-weight:600;font-size:14.5px;cursor:pointer;}
+.bascule button[aria-pressed=true]{background:var(--surface-2);color:var(--ink);}
+
+.onglets{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:4px 6px calc(4px + env(safe-area-inset-bottom));}
+.onglets button{min-height:56px;background:none;border:none;color:var(--ink-soft);font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;}
+.onglets svg,.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;}
+.onglets button[aria-current=page]{color:var(--gold);}
+.pastille{display:inline-block;background:var(--gold);color:#1A1400;border-radius:9px;font-size:11px;padding:1px 6px;margin-left:4px;}
+
+.recherche{width:100%;min-height:50px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);padding:0 16px;font-size:16px;margin-bottom:16px;}
+.recherche::placeholder{color:var(--ink-soft);}
+details.province{border-top:1px solid var(--line);}
+details.province:last-of-type{border-bottom:1px solid var(--line);}
+details.province>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:15px 4px;min-height:60px;}
+details.province>summary::-webkit-details-marker{display:none;}
+details.province>summary b{font-family:'Space Grotesk',sans-serif;font-size:17px;display:block;}
+details.province>summary small{color:var(--ink-soft);font-size:13px;}
+details.province>summary .fl{margin-left:auto;transition:transform .25s;}
+details.province[open]>summary .fl{transform:rotate(90deg);}
+.filieres{font-size:14px;color:var(--ink-soft);line-height:1.5;margin:0 4px 12px;}
+.lieu{width:100%;display:flex;align-items:center;gap:12px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);padding:12px 14px;min-height:54px;margin-bottom:8px;cursor:pointer;}
+.lieu b{font-size:15.5px;font-weight:600;display:block;}
+.lieu small{color:var(--ink-soft);font-size:13px;}
+.lieu .etat{margin-left:auto;font-size:12.5px;color:var(--gold);text-align:right;flex:none;}
+.quartiers{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px;}
+.puce{background:none;border:1px solid var(--line);border-radius:22px;color:var(--ink);min-height:44px;padding:0 15px;font-size:14px;cursor:pointer;}
+.puce.ouvert{border-color:var(--gold);color:var(--gold);}
+.puce.fixe{display:inline-flex;align-items:center;min-height:36px;cursor:default;}
+
+.secteur{border-top:1px solid var(--line);padding:14px 0;}
+.secteur .tete{display:flex;justify-content:space-between;gap:12px;align-items:baseline;}
+.secteur b{font-size:16px;}
+.secteur p{font-size:14px;line-height:1.5;color:var(--ink);margin:6px 0 4px;}
+.secteur small{font-size:12.5px;color:var(--ink-soft);}
+.niveau{font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink-soft);}
+.niveau.haut{color:var(--gold);}
+
+#plan{height:min(56vh,430px);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:#08150F;z-index:0;}
+.trajet{display:flex;align-items:center;gap:10px;font-size:14.5px;margin:12px 0 0;line-height:1.45;}
+.trajet i{width:26px;height:5px;border-radius:3px;background:#2F8CFF;flex:none;}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:20px;}
+.duo .kpi small{display:block;font-size:12.5px;color:var(--ink-soft);line-height:1.4;margin-top:4px;}
+.duo .kpi span{font-size:13px;}
+.ligne{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px;}
+.ligne strong{font-family:'IBM Plex Mono',monospace;color:var(--gold);}
+.ligne .jauge{grid-column:1/-1;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;}
+.ligne .jauge i{display:block;height:100%;background:var(--gold);border-radius:3px;transform-origin:left;}
+.anime .ligne .jauge i{animation:etire .7s cubic-bezier(.2,.8,.3,1) both;}
+@keyframes etire{from{transform:scaleX(0);}}
+.ligne small{grid-column:1/-1;color:var(--ink-soft);font-size:12.5px;}
+.avis{border:1px solid var(--gold-dim);border-radius:var(--radius);padding:12px 14px;font-size:13.5px;line-height:1.5;margin:14px 0;}
+.contact{padding:14px 0;border-top:1px solid var(--line);}
+.contact b{display:block;font-size:15.5px;}
+.contact small{font-size:13px;color:var(--ink-soft);display:block;line-height:1.45;margin:3px 0 10px;}
+.contact .btns{display:flex;flex-wrap:wrap;gap:8px;}
+a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;}
+.retour{display:inline-flex;align-items:center;gap:6px;background:none;border:none;color:var(--gold);min-height:44px;padding:0;font-size:15px;cursor:pointer;margin-bottom:8px;}
+.large{width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;}
+.numero{font-family:'IBM Plex Mono',monospace;font-size:20px;color:var(--gold);user-select:all;}
+.pays{display:grid;gap:12px;}
+.vide{color:var(--ink-soft);font-size:15px;line-height:1.5;padding:20px 0;}
+.anime .vue.entre{animation:monte .35s cubic-bezier(.2,.8,.3,1);}
+.leaflet-container{font-family:'IBM Plex Sans',sans-serif;}
+.point-lieu{width:22px;height:22px;border-radius:50%;background:var(--gold);border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6);}
+.point-moi{width:18px;height:18px;border-radius:50%;background:#2F8CFF;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6);}
+@media(max-width:380px){.duo{grid-template-columns:1fr;}}
+
+[hidden]{display:none !important;}
+#toast{bottom:calc(84px + env(safe-area-inset-bottom));}
+#actions{margin-bottom:24px;}

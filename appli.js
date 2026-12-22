@@ -1,0 +1,445 @@
+'use strict';
+/* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
+const APP_VERSION = '3.0.0';
+const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
+const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
+const $ = id => document.getElementById(id);
+const ANIME = document.documentElement.classList.contains('anime');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const lire = k => { try { return JSON.parse(localStorage.getItem('ig3-' + k)); } catch { return null; } };
+const garder = (k, v) => { try { v == null ? localStorage.removeItem('ig3-' + k) : localStorage.setItem('ig3-' + k, JSON.stringify(v)); } catch { /* stockage indisponible */ } };
+
+/* ===================== TEXTES ===================== */
+const T = {
+  slogan: ['Trouvez le terrain. Lancez le projet.', 'Find the land. Launch the project.'],
+  installer: ["Télécharger l'application", 'Download the app'], attente: ['Préparation…', 'Preparing…'], encore: ['Touchez encore pour installer', 'Tap again to install'],
+  maj: ['Actualiser', 'Refresh'], majEnCours: ['Actualisation…', 'Refreshing…'], majNouvelle: ['Installer la mise à jour', 'Install the update'],
+  majOk: ['Application et données à jour.', 'App and data up to date.'], majKo: ['Pas de connexion : réessayez dans un instant.', 'No connection: try again in a moment.'], majTrouvee: ['Nouvelle version trouvée, chargement…', 'New version found, loading…'],
+  installee: ["Application installée. Ouvrez-la depuis l'icône Invest Gabon.", 'App installed. Open it from the Invest Gabon icon.'], compris: ["J'ai compris", 'Got it'], fermer: ['Fermer', 'Close'], ouvrirChrome: ['Ouvrir dans Chrome', 'Open in Chrome'],
+  dejaT: ['Application déjà installée', 'App already installed'], dejaP: ["Ouvrez-la avec l'icône Invest Gabon.", 'Open it from the Invest Gabon icon.'],
+  integre: ["Ce lien est ouvert dans WhatsApp ou Facebook, qui ne peuvent pas installer l'application.", 'This link is open inside WhatsApp or Facebook, which cannot install the app.'],
+  integreA: ["Ouvrez-le dans Chrome, puis touchez de nouveau « Télécharger l'application ».", 'Open it in Chrome, then tap “Download the app” again.'], integreI: ["Ouvrez-le dans Safari, puis touchez de nouveau « Télécharger l'application ».", 'Open it in Safari, then tap “Download the app” again.'],
+  creer: ['Créer un compte', 'Create account'], connecter: ['Se connecter', 'Sign in'], bienvenue: ['Repérez où lancer votre activité au Gabon', 'See where to start your business in Gabon'],
+  bienvenueP: ["9 provinces, leurs chefs-lieux et leurs quartiers : vue satellite, itinéraire, population et commerces déjà présents.", 'All 9 provinces, their capitals and neighbourhoods: satellite view, route, population and existing businesses.'],
+  tel: ['Numéro de téléphone', 'Phone number'], telAide: ['Exemple : 077 12 34 56. Hors du Gabon, commencez par + et l\'indicatif du pays.', 'Example: 077 12 34 56. Outside Gabon, start with + and the country code.'], mdp: ['Mot de passe', 'Password'], mdpAide: ['8 caractères au minimum. Notez-le : il ne peut pas être renvoyé par SMS.', 'At least 8 characters. Write it down: it cannot be sent by SMS.'], voir: ['Afficher', 'Show'], cacher: ['Masquer', 'Hide'],
+  accord: ["J'accepte que mon numéro serve à gérer mon compte.", 'I agree that my number is used to manage my account.'], confid: ['Lire la confidentialité', 'Read the privacy notice'],
+  confidT: ['Confidentialité', 'Privacy'],
+  confidP: ["<p>Nous enregistrons votre numéro, votre mot de passe chiffré, les lieux consultés et vos paiements déclarés.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri.</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>We store your number, your encrypted password, the places you open and the payments you declare.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri.</p><p>You can delete your account and data at any time in the Account tab.</p>'],
+  TELEPHONE_INVALIDE: ['Ce numéro n\'est pas valide. Vérifiez les chiffres.', 'This number is not valid. Check the digits.'], MOT_DE_PASSE_COURT: ['Le mot de passe doit avoir 8 caractères au minimum.', 'The password needs at least 8 characters.'], MOT_DE_PASSE_FAIBLE: ['Ce mot de passe est trop facile à deviner. Choisissez-en un autre.', 'This password is too easy to guess. Choose another one.'], ACCORD_REQUIS: ['Cochez la case pour continuer.', 'Tick the box to continue.'],
+  DEJA_INSCRIT: ['Ce numéro a déjà un compte. Touchez « Se connecter ».', 'This number already has an account. Tap “Sign in”.'], TROP_ESSAIS: ['Trop d\'essais. Réessayez dans une heure.', 'Too many attempts. Try again in an hour.'], IDENTIFIANTS: ['Numéro ou mot de passe incorrect.', 'Wrong number or password.'], RESEAU: ['Pas de connexion. Vérifiez votre réseau et réessayez.', 'No connection. Check your network and try again.'], ERREUR: ['Une erreur est survenue. Réessayez dans un instant.', 'Something went wrong. Try again in a moment.'],
+  gpsT: ['Activez la localisation', 'Turn on location'], gpsP: ["L'application en a besoin pour tracer l'itinéraire entre vous et le lieu choisi. Votre position n'est pas enregistrée.", 'The app needs it to draw the route between you and the place you choose. Your location is not stored.'], gpsB: ['Activer la localisation', 'Turn on location'], gpsC: ['Recherche de votre position…', 'Finding your location…'],
+  gpsRefus: ['La localisation est bloquée. Dans Chrome, touchez l\'icône à gauche de l\'adresse, puis Autorisations, Position, Autoriser. Activez aussi la position du téléphone, puis réessayez.', 'Location is blocked. In Chrome, tap the icon left of the address, then Permissions, Location, Allow. Also turn on the phone\'s location, then try again.'], gpsEchec: ['Position introuvable. Activez la position du téléphone, approchez-vous d\'une fenêtre et réessayez.', 'Location not found. Turn on the phone\'s location, move near a window and try again.'],
+  explorer: ['Explorer', 'Explore'], secteurs: ['Secteurs', 'Sectors'], mesLieux: ['Mes lieux', 'My places'], compte: ['Compte', 'Account'],
+  chercher: ['Chercher une ville ou un quartier', 'Search a town or neighbourhood'], chefLieu: ['Chef-lieu', 'Provincial capital'], ville: ['Ville', 'Town'], quartier: ['Quartier', 'Neighbourhood'], hab: ['habitants', 'residents'], nVilles: ['villes', 'towns'], nQuartiers: ['quartiers', 'neighbourhoods'], ouvert: ['Débloqué', 'Unlocked'], enVerif: ['Paiement en vérification', 'Payment being checked'], rien: ['Aucun lieu trouvé. Essayez un autre nom.', 'No place found. Try another name.'],
+  lancement: ['Période de lancement : la consultation est gratuite.', 'Launch period: access is free.'], prixLieu: ['Chaque lieu se débloque une seule fois, pour {p} FCFA.', 'Each place is unlocked once, for {p} FCFA.'],
+  secT: ["Secteurs d'activité", 'Business sectors'], secP: ['Classés selon leur dynamique récente au Gabon, avec la source et la date.', 'Ranked by recent momentum in Gabon, with source and date.'], n5: ['Très porteur', 'Very strong'], n4: ['Porteur', 'Strong'], n3: ['Stable', 'Steady'], n2: ['En ralentissement', 'Slowing'], n1: ['En recul', 'Declining'], source: ['Source', 'Source'],
+  mesVide: ['Vous n\'avez encore ouvert aucun lieu. Choisissez une ville dans Explorer.', 'You have not opened any place yet. Choose a town in Explore.'],
+  retour: ['Retour', 'Back'], chargement: ['Chargement…', 'Loading…'], horsLigne: ['Sans réseau : données enregistrées sur ce téléphone.', 'Offline: data saved on this phone.'],
+  trajetC: ['Calcul de l\'itinéraire…', 'Finding the route…'], trajet: ['{d} km par la route, environ {h} depuis votre position', '{d} km by road, about {h} from your location'], volOiseau: ['Environ {d} km à vol d\'oiseau. Itinéraire routier indisponible pour ce trajet.', 'About {d} km in a straight line. No road route available for this trip.'], sansPos: ['Activez la localisation pour voir l\'itinéraire.', 'Turn on location to see the route.'], naviguer: ['Ouvrir dans Google Maps', 'Open in Google Maps'],
+  popDe: ['Population, {v}', 'Population, {v}'], popInc: ['Population de la ville', 'Town population'], nonPub: ['Non disponible', 'Not available'], popProv: ['Population de la province', 'Province population'], pasQuartier: ['Le chiffre par quartier n\'est pas publié.', 'No figure is published per neighbourhood.'],
+  indT: ["Indice d'opportunité", 'Opportunity index'], indP: ['Note sur 100 calculée avec la population de la ville (40), la concurrence répertoriée (35) et la dynamique du secteur (25). Ce n\'est pas une probabilité de réussite.', 'Score out of 100 based on town population (40), listed competition (35) and sector momentum (25). It is not a probability of success.'], deja: ['{n} répertorié(s) à moins de {r} km', '{n} listed within {r} km'], tout: ['Voir tous les secteurs', 'Show all sectors'],
+  fiab: ['Fiabilité faible : seulement {n} commerces et services sont répertoriés ici sur OpenStreetMap. Vérifiez sur place avant de décider.', 'Low reliability: only {n} businesses and services are listed here on OpenStreetMap. Check on site before deciding.'], fiabOk: ['{n} commerces et services répertoriés autour de ce lieu (OpenStreetMap, 2026). La liste peut être incomplète.', '{n} businesses and services listed around this place (OpenStreetMap, 2026). The list may be incomplete.'],
+  manqT: ['Activités absentes des relevés', 'Activities missing from the listings'], manqP: ['Aucun établissement répertorié à moins de {r} km. À confirmer sur le terrain.', 'No business listed within {r} km. To be confirmed on site.'], manqNon: ['Toutes les activités suivies ont au moins un établissement répertorié.', 'Every tracked activity has at least one listed business.'], filT: ['Filières de la province', 'Main industries of the province'],
+  sigT: ['Projets et prix repérés', 'Projects and prices spotted'], contT: ['Contacter une administration', 'Contact an authority'], appeler: ['Appeler', 'Call'], ecrire: ['Écrire', 'Email'], situer: ['Situer', 'Locate'], chercherMairie: ['Chercher sur la carte', 'Search on the map'],
+  anuttc: ["ANUTTC (urbanisme et topographie)", 'ANUTTC (town planning and surveying)'], cadastre: ['Cadastre', 'Land registry'], cadastreP: ["Service assuré par l'ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Ancien standard : à essayer si le portable ne répond pas.", 'Handled by ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Older switchboard: try it if the mobile number does not answer.'], ministere: ["Ministère du Logement, de l'Habitat, de l'Urbanisme et du Cadastre", 'Ministry of Housing, Urban Planning and Land Registry'], mairie: ['Mairie', 'Town hall'], mairieKm: ['Mairie répertoriée la plus proche, à {k} km. Numéro non publié.', 'Nearest listed town hall, {k} km away. Number not published.'], mairieNon: ['Aucune mairie localisée à proximité dans les relevés.', 'No town hall located nearby in the listings.'],
+  pdf: ['Télécharger la fiche en PDF', 'Download as PDF'], pdfC: ['Création du PDF…', 'Creating PDF…'], pdfOk: ['PDF téléchargé.', 'PDF downloaded.'], pdfKo: ['Le PDF n\'a pas pu être créé. Vérifiez votre réseau et réessayez.', 'The PDF could not be created. Check your network and try again.'],
+  avert: ['Informations indicatives. Avant tout achat ou engagement, faites vérifier le terrain par l\'ANUTTC et la mairie.', 'For guidance only. Before any purchase or commitment, have the land checked by ANUTTC and the town hall.'],
+  payT: ['Débloquer ce lieu', 'Unlock this place'], payP: ['{p} FCFA, une seule fois. La fiche reste ensuite accessible.', '{p} FCFA, once. The page then stays available.'], pay1: ['1. Envoyez {p} FCFA à ce numéro', '1. Send {p} FCFA to this number'], titulaire: ['Au nom de', 'Account name'], pay2: ['2. Indiquez votre paiement', '2. Tell us about your payment'], payTel: ['Numéro qui a payé', 'Number that paid'], payRef: ['Référence reçue par SMS', 'Reference received by SMS'], paySend: ["J'ai payé, vérifier", 'I have paid, check it'], payOk: ['Paiement transmis. La fiche s\'ouvrira dès qu\'il sera vérifié.', 'Payment sent for checking. The page will open once it is verified.'], payAtt: ['Votre paiement est en cours de vérification. Touchez Actualiser dans quelques minutes.', 'Your payment is being checked. Tap Refresh in a few minutes.'], payRefus: ['Votre dernier paiement n\'a pas été retrouvé. Vérifiez la référence et recommencez.', 'Your last payment was not found. Check the reference and try again.'],
+  REFERENCE_INVALIDE: ['La référence doit avoir 6 caractères au minimum, comme dans le SMS.', 'The reference needs at least 6 characters, as in the SMS.'], REFERENCE_DEJA_UTILISEE: ['Cette référence a déjà été utilisée.', 'This reference has already been used.'], DEJA_DECLARE: ['Un paiement est déjà déclaré pour ce lieu.', 'A payment is already declared for this place.'], TROP_EN_ATTENTE: ['Attendez la vérification de vos paiements précédents.', 'Wait for your earlier payments to be checked.'],
+  deconnexion: ['Se déconnecter', 'Sign out'], supprimer: ['Supprimer mon compte', 'Delete my account'], supprimerQ: ['Votre compte, vos lieux débloqués et vos paiements seront effacés. C\'est définitif.', 'Your account, unlocked places and payments will be erased. This cannot be undone.'], annuler: ['Annuler', 'Cancel'], supprime: ['Compte supprimé.', 'Account deleted.'], oubli: ['Mot de passe oublié ? Contactez l\'administrateur de l\'application.', 'Forgot your password? Contact the app administrator.']
+};
+const ETAPES = {
+  ios: [['Ouvrez cette page dans Safari.', 'Touchez le bouton Partager (carré avec une flèche).', "Touchez « Sur l'écran d'accueil », puis « Ajouter »."], ['Open this page in Safari.', 'Tap the Share button (square with an arrow).', 'Tap “Add to Home Screen”, then “Add”.']],
+  samsung: [['Touchez le menu ≡ en bas à droite.', "Touchez « Ajouter la page à », puis « Écran d'accueil ».", 'Confirmez avec « Ajouter ».'], ['Tap the ≡ menu at the bottom right.', 'Tap “Add page to”, then “Home screen”.', 'Confirm with “Add”.']],
+  android: [['Ouvrez cette page dans Chrome.', 'Touchez le menu ⋮ en haut à droite.', "Touchez « Ajouter à l'écran d'accueil », puis « Installer »."], ['Open this page in Chrome.', 'Tap the ⋮ menu at the top right.', 'Tap “Add to Home screen”, then “Install”.']],
+  pc: [['Ouvrez cette page dans Chrome ou Edge.', "Cliquez sur l'icône d'installation dans la barre d'adresse.", 'Confirmez avec « Installer ».'], ['Open this page in Chrome or Edge.', 'Click the install icon in the address bar.', 'Confirm with “Install”.']]
+};
+let langue = lire('langue') === 'en' ? 1 : 0;
+const t = (k, v) => { let s = T[k] ? T[k][langue] : k; if (v) for (const c in v) s = s.replaceAll('{' + c + '}', v[c]); return s; };
+const nb = n => Number(n).toLocaleString(langue ? 'en-GB' : 'fr-FR');
+const nomSecteur = c => { const s = secteurs.find(x => x.code === c); return s ? (langue ? s.nom_en : s.nom) : c; };
+const code = e => { const m = String((e && (e.message || e)) || ''); return Object.keys(T).find(k => /^[A-Z_]{6,}$/.test(k) && m.includes(k)) || (/fetch|network|load failed|timeout/i.test(m) ? 'RESEAU' : 'ERREUR'); };
+
+/* ===================== ÉTAT ===================== */
+let session = null, cat = null, secteurs = lire('secteurs') || [], position = null, onglet = 'explorer', mode = 'creer', horsLigne = false, carte = null, ficheOuverte = null, jeton = 0;
+const lieu = id => cat && cat.lieux.find(l => l.id === id);
+
+/* ===================== MESSAGES ===================== */
+let minuteur;
+function toast(texte, ms = 4500) { const e = $('toast'); e.textContent = texte; e.classList.add('visible'); clearTimeout(minuteur); minuteur = setTimeout(() => e.classList.remove('visible'), ms); }
+function dialogue(titre, html, boutons) {
+  const d = $('dialogue'), z = $('dlg-boutons');
+  $('dlg-titre').textContent = titre; $('dlg-corps').innerHTML = html; z.innerHTML = '';
+  boutons.forEach(([texte, action], i) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn ' + (i ? 'btn-secondary' : 'btn-primary'); b.textContent = texte; b.onclick = () => { d.close(); if (action) action(); }; z.appendChild(b); });
+  if (!d.open) d.showModal();
+}
+
+/* ===================== AFFICHAGE ===================== */
+const IC = {
+  explorer: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>', secteurs: '<path d="M4 20V11m6 9V5m6 15v-6m4 6H2"/>', mesLieux: '<path d="M6 3h12v18l-6-4-6 4z"/>', compte: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
+  droite: '<path d="m9 5 7 7-7 7"/>', gauche: '<path d="m15 5-7 7 7 7"/>', bas: '<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+function poser(html, entre = true) {
+  if (carte) { carte.remove(); carte = null; }
+  const v = $('vue'); v.innerHTML = html; v.classList.remove('entre');
+  if (entre) { void v.offsetWidth; v.classList.add('entre'); }
+}
+function afficher(entre = true) {
+  document.documentElement.lang = langue ? 'en' : 'fr';
+  $('tagline').textContent = t('slogan');
+  $('lang-fr').classList.toggle('active-lang', !langue); $('lang-en').classList.toggle('active-lang', !!langue);
+  $('lang-fr').setAttribute('aria-pressed', !langue); $('lang-en').setAttribute('aria-pressed', !!langue);
+  majBoutons();
+  const pret = session && cat && position;
+  $('onglets').hidden = !pret;
+  $('actions').hidden = !!(pret && (idLieu() || onglet !== 'explorer'));
+  if (!session) return vueConnexion(entre);
+  if (!cat) return poser(`<p class="vide">${t('chargement')}</p>`, false);
+  if (!position) return vueGps(entre);
+  $('onglets').innerHTML = ['explorer', 'secteurs', 'mesLieux', 'compte'].map(o => `<button type="button" data-onglet="${o}" ${o === onglet && !idLieu() ? 'aria-current="page"' : ''}>${ic(o)}<span>${t(o)}</span></button>`).join('');
+  if (idLieu()) return ouvrirLieu(idLieu());
+  ficheOuverte = null;
+  ({ explorer: vueExplorer, secteurs: vueSecteurs, mesLieux: vueMesLieux, compte: vueCompte })[onglet](entre);
+}
+const idLieu = () => { const m = location.hash.match(/^#lieu=(.+)$/); return m ? decodeURIComponent(m[1]) : null; };
+addEventListener('hashchange', () => { scrollTo(0, 0); afficher(); });
+const note = () => horsLigne ? `<div class="avis">${t('horsLigne')}</div>` : '';
+
+/* ---- Connexion ---- */
+function normaliser(brut) {
+  const s = String(brut || '').trim(); let d = s.replace(/\D/g, '');
+  if (d.startsWith('00')) d = d.slice(2); else if (!s.startsWith('+') && !d.startsWith('241')) { d = d.replace(/^0/, ''); return /^[1-9]\d{7}$/.test(d) ? '241' + d : null; }
+  if (d.startsWith('241')) { const r = d.slice(3).replace(/^0/, ''); return /^[1-9]\d{7}$/.test(r) ? '241' + r : null; }
+  return /^[1-9]\d{9,14}$/.test(d) ? d : null;
+}
+function vueConnexion(entre) {
+  const c = mode === 'creer';
+  poser(`<h2 class="titre">${t('bienvenue')}</h2><p class="sous">${t('bienvenueP')}</p>
+  <form class="carte form" id="f-cnx" novalidate>
+    <div class="bascule"><button type="button" data-mode="creer" aria-pressed="${c}">${t('creer')}</button><button type="button" data-mode="connecter" aria-pressed="${!c}">${t('connecter')}</button></div>
+    <div class="field"><label for="tel">${t('tel')}</label><input id="tel" type="${c ? 'tel' : 'text'}" inputmode="${c ? 'tel' : 'text'}" autocomplete="username" autocapitalize="none" required><p class="aide">${t('telAide')}</p></div>
+    <div class="field"><label for="mdp">${t('mdp')}</label><input id="mdp" type="password" autocomplete="${c ? 'new-password' : 'current-password'}" required><p class="aide">${c ? t('mdpAide') + ' ' : ''}<button type="button" class="lien" id="voir-mdp">${t('voir')}</button></p></div>
+    ${c ? `<label class="case"><input type="checkbox" id="accord"><span>${t('accord')} <button type="button" class="lien" id="confid">${t('confid')}</button></span></label>` : `<p class="aide" style="margin-bottom:14px">${t('oubli')}</p>`}
+    <button class="btn btn-primary" id="b-cnx">${t(mode)}</button><p class="erreur" id="err" role="alert"></p>
+  </form>`, entre);
+  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { const v = $('tel').value; mode = b.dataset.mode; vueConnexion(false); $('tel').value = v; });
+  $('voir-mdp').onclick = () => { const m = $('mdp'), vu = m.type === 'text'; m.type = vu ? 'password' : 'text'; $('voir-mdp').textContent = t(vu ? 'voir' : 'cacher'); };
+  if (c) $('confid').onclick = confidentialite;
+  $('f-cnx').onsubmit = connexion;
+}
+const confidentialite = () => dialogue(t('confidT'), t('confidP'), [[t('compris')]]);
+async function connexion(e) {
+  e.preventDefault();
+  const err = k => { $('err').textContent = t(k); }, brut = $('tel').value.trim(), mdp = $('mdp').value, admin = brut.includes('@');
+  err(''); $('err').textContent = '';
+  const tel = admin ? null : normaliser(brut);
+  if (!admin && !tel) return err('TELEPHONE_INVALIDE');
+  if (mode === 'creer') { if (mdp.length < 8) return err('MOT_DE_PASSE_COURT'); if (!$('accord').checked) return err('ACCORD_REQUIS'); }
+  if (!sb) return err('RESEAU');
+  const b = $('b-cnx'); b.disabled = true; b.textContent = t('chargement');
+  try {
+    if (mode === 'creer') {
+      const r = await fetch(URL_SB + '/functions/v1/inscription', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE_SB }, body: JSON.stringify({ telephone: tel, mot_de_passe: mdp, accord: true }) });
+      const j = await r.json(); if (j.code !== 'OK') throw new Error(j.code);
+    }
+    const { data, error } = await sb.auth.signInWithPassword({ email: admin ? brut : `tel${tel}@invest-gabon.invalid`, password: mdp });
+    if (error) throw new Error(error.code === 'invalid_credentials' ? 'IDENTIFIANTS' : error.message);
+    session = data.session; await demarrer();
+  } catch (x) { if ($('err')) { err(code(x)); b.disabled = false; b.textContent = t(mode); } }
+}
+
+/* ---- Localisation ---- */
+function vueGps(entre) {
+  poser(`<div class="carte form"><h2 class="titre">${t('gpsT')}</h2><p class="sous">${t('gpsP')}</p><button class="btn btn-primary" id="b-gps">${t('gpsB')}</button><p class="erreur" id="err" role="alert"></p></div>`, entre);
+  $('b-gps').onclick = async () => {
+    const b = $('b-gps'); b.disabled = true; b.textContent = t('gpsC'); $('err').textContent = '';
+    const r = await localiser();
+    if (position) return afficher();
+    b.disabled = false; b.textContent = t('gpsB'); $('err').textContent = t(r === 1 ? 'gpsRefus' : 'gpsEchec');
+  };
+}
+function localiser() {
+  const essai = o => new Promise(ok => navigator.geolocation.getCurrentPosition(p => { position = { lat: p.coords.latitude, lon: p.coords.longitude }; ok(0); }, e => ok(e.code), o));
+  if (!navigator.geolocation) return Promise.resolve(2);
+  return essai({ enableHighAccuracy: true, timeout: 15000, maximumAge: 300000 }).then(c => c > 1 ? essai({ enableHighAccuracy: false, timeout: 15000, maximumAge: 3600000 }) : c);
+}
+
+/* ---- Explorer ---- */
+const etat = l => cat.ouverts.includes(l.id) ? t('ouvert') : cat.attente.includes(l.id) ? t('enVerif') : '';
+const boutonLieu = l => { const c = l.c && lieu(l.c); return `<button type="button" class="lieu" data-lieu="${esc(l.id)}"><span><b>${esc(l.n)}</b><small>${l.k ? t('chefLieu') : t(l.t)}${c ? ' · ' + esc(c.n) : ''}</small></span><span class="etat">${etat(l)}</span>${ic('droite')}</button>`; };
+const compte = (n, k) => n + ' ' + (n > 1 ? t(k) : t(k).replace(/s$/, ''));
+const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function vueExplorer(entre) {
+  const r = cat.reglages;
+  poser(`${note()}<p class="sous">${r.paiement_actif ? t('prixLieu', { p: nb(r.prix) }) : t('lancement')}</p>
+  <input class="recherche" id="q" type="search" placeholder="${t('chercher')}" aria-label="${t('chercher')}"><div id="liste"></div>`, entre);
+  const provinces = () => cat.provinces.map(p => {
+    const v = cat.lieux.filter(l => l.p === p.nom && l.t === 'ville'), q = cat.lieux.filter(l => l.p === p.nom && l.t === 'quartier');
+    return `<details class="province"><summary><span><b>${esc(p.nom)}</b><small>${esc(p.chef_lieu)} · ${nb(p.population)} ${t('hab')} · ${compte(v.length, 'nVilles')}${q.length ? ', ' + compte(q.length, 'nQuartiers') : ''}</small></span><span class="fl">${ic('droite')}</span></summary>
+    <p class="filieres">${esc(p.filieres)}</p>${v.map(l => boutonLieu(l) + (q.some(x => x.c === l.id) ? `<div class="quartiers">${q.filter(x => x.c === l.id).map(x => `<button type="button" class="puce ${cat.ouverts.includes(x.id) ? 'ouvert' : ''}" data-lieu="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div>` : '')).join('')}</details>`;
+  }).join('');
+  $('liste').innerHTML = provinces();
+  $('q').oninput = () => {
+    const s = sansAccent($('q').value.trim());
+    if (!s) { $('liste').innerHTML = provinces(); return; }
+    const res = cat.lieux.filter(l => sansAccent(l.n).includes(s)).slice(0, 40);
+    $('liste').innerHTML = res.length ? res.map(boutonLieu).join('') : `<p class="vide">${t('rien')}</p>`;
+  };
+}
+
+/* ---- Secteurs ---- */
+function vueSecteurs(entre) {
+  poser(`<h2 class="titre">${t('secT')}</h2><p class="sous">${t('secP')}</p>${secteurs.map(s => `<div class="secteur"><div class="tete"><b>${esc(langue ? s.nom_en : s.nom)}</b><span class="niveau ${s.tendance > 3 ? 'haut' : ''}">${t('n' + s.tendance)}</span></div><p>${esc(s.explication)}</p><small>${t('source')} : ${esc(s.source)} · ${esc(s.date_source)}</small></div>`).join('')}`, entre);
+}
+function vueMesLieux(entre) {
+  const l = [...cat.attente, ...cat.ouverts].map(lieu).filter(Boolean);
+  poser(`${note()}<h2 class="titre">${t('mesLieux')}</h2>${l.length ? l.map(boutonLieu).join('') : `<p class="vide">${t('mesVide')}</p>`}`, entre);
+}
+
+/* ===================== FICHE D'UN LIEU ===================== */
+async function ouvrirLieu(id) {
+  const moi = ++jeton, l = lieu(id);
+  if (!l) { location.hash = ''; return; }
+  const tete = `<button type="button" class="retour" id="b-retour">${ic('gauche')}${t('retour')}</button>`;
+  const brancher = () => { $('b-retour').onclick = () => { history.length > 1 ? history.back() : location.hash = ''; }; };
+  poser(`${tete}<h2 class="titre">${esc(l.n)}</h2><p class="vide">${t('chargement')}</p>`); brancher();
+  let f = null, p = null, local = false;
+  try {
+    const { data, error } = await sb.rpc('acceder_lieu', { p_lieu: id });
+    if (error) throw error;
+    f = data.fiche; p = data.paiement;
+    if (f) { const g = lire('fiches') || {}; g[id] = f; garder('fiches', g); if (!cat.ouverts.includes(id)) { cat.ouverts.unshift(id); garder('cat', cat); } }
+  } catch (e) {
+    f = (lire('fiches') || {})[id]; local = !!f;
+    if (!f) { if (moi !== jeton) return; poser(`${tete}<h2 class="titre">${esc(l.n)}</h2><p class="vide">${t(code(e))}</p>`, false); brancher(); return; }
+  }
+  if (moi !== jeton) return;
+  if (p) { vuePaiement(l, p, tete); brancher(); return; }
+  ficheOuverte = f; vueFiche(f, tete, local); brancher();
+}
+function vueFiche(f, tete, local) {
+  const r = f.rayon_m / 1000, abs = f.potentiels.filter(x => !x.nb), v = f.type === 'quartier';
+  const ligne = x => `<div class="ligne"><span>${esc(nomSecteur(x.s))}</span><strong>${x.i}/100</strong><div class="jauge"><i style="width:${x.i}%"></i></div><small>${t('deja', { n: x.nb, r: nb(r) })}</small></div>`;
+  poser(`${tete}${local ? `<div class="avis">${t('horsLigne')}</div>` : ''}<h2 class="titre">${esc(f.nom)}</h2><p class="sous">${f.chef_lieu ? t('chefLieu') : t(f.type)}${f.commune ? ' · ' + esc(f.commune) : ''} · ${esc(f.province)}</p>
+  <div id="plan"></div><p class="trajet"><i></i><span id="trajet">${t('trajetC')}</span></p>
+  <p><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}">${t('naviguer')}</a></p>
+  <div class="duo"><div class="kpi"><b>${f.population ? nb(f.population) : t('nonPub')}</b><span>${f.population_de ? t('popDe', { v: esc(f.population_de) }) : t('popInc')}</span><small>${esc(f.population_source || '')}${v ? (f.population_source ? '. ' : '') + t('pasQuartier') : ''}</small></div>
+  <div class="kpi"><b>${nb(f.province_population)}</b><span>${t('popProv')}</span><small>RGPL 2026</small></div></div>
+  <h3 class="sec">${t('indT')}</h3><p class="aide">${t('indP')}</p><div class="avis">${t(f.nb_total < 40 ? 'fiab' : 'fiabOk', { n: nb(f.nb_total) })}</div>
+  <div>${f.potentiels.slice(0, 5).map(ligne).join('')}</div><details><summary class="lien" style="padding:14px 0;min-height:44px">${t('tout')}</summary>${f.potentiels.slice(5).map(ligne).join('')}</details>
+  <h3 class="sec">${t('manqT')}</h3>${abs.length ? `<p class="aide" style="margin-bottom:12px">${t('manqP', { r: nb(r) })}</p><div class="quartiers">${abs.map(x => `<span class="puce fixe">${esc(nomSecteur(x.s))}</span>`).join('')}</div>` : `<p class="aide">${t('manqNon')}</p>`}
+  <h3 class="sec">${t('filT')}</h3><p class="filieres" style="margin-left:0">${esc(f.filieres)}</p>
+  ${f.signaux.length ? `<h3 class="sec">${t('sigT')}</h3>${f.signaux.map(s => `<div class="secteur"><div class="tete"><b>${esc(s.zone)}</b><span class="niveau">${esc(nomSecteur(s.secteur))}</span></div><p>${esc(s.signal)}</p><small>${t('source')} : ${esc(s.source || '—')}</small>${s.prix ? `<div class="zone-price">${nb(s.prix)} FCFA/m²</div><small>${t('source')} : ${esc(s.prix_source || '—')}${s.prix_date ? ' · ' + dateFr(s.prix_date) : ''}</small>` : ''}</div>`).join('')}` : ''}
+  <h3 class="sec">${t('contT')}</h3>${contacts(f)}
+  <p style="margin-top:26px"><button type="button" class="btn btn-primary large" id="b-pdf">${ic('bas')}<span>${t('pdf')}</span></button></p><p class="aide">${t('avert')}</p>`);
+  $('b-pdf').onclick = () => creerPdf(f);
+  tracer(f);
+}
+const dateFr = d => new Date(d + 'T00:00:00').toLocaleDateString(langue ? 'en-GB' : 'fr-FR');
+const recherche = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
+function listeContacts(f) {
+  const m = f.mairies && f.mairies[0], v = f.commune || f.nom;
+  return [
+    { n: t('anuttc'), d: 'Carrefour Boulingui, Oloumi, Libreville', tel: '+241 74 04 11 38', mail: 'contact@anuttc.ga' },
+    { n: t('cadastre'), d: t('cadastreP'), tel: '+241 11 72 21 01' },
+    { n: t('ministere'), d: '3e étage, Immeuble Interministériel, Batterie IV, BP 512, Libreville', tel: '+241 74 04 08 32' },
+    { n: m ? m.nom : t('mairie') + ' · ' + v, d: m ? t('mairieKm', { k: nb(m.km) }) : t('mairieNon'), tel: m && m.telephone, carte: m ? `https://www.google.com/maps/search/?api=1&query=${m.lat},${m.lon}` : recherche('Mairie de ' + v + ' Gabon'), carteT: m ? t('situer') : t('chercherMairie') }];
+}
+const contacts = f => listeContacts(f).map(c => `<div class="contact"><b>${esc(c.n)}</b><small>${esc(c.d)}${c.tel ? '<br>' + esc(c.tel) : ''}</small><div class="btns">${c.tel ? `<a class="btn btn-secondary" href="tel:${c.tel.replace(/\s/g, '')}">${t('appeler')}</a>` : ''}${c.mail ? `<a class="btn btn-secondary" href="mailto:${c.mail}?subject=${encodeURIComponent('Invest Gabon : ' + f.nom)}">${t('ecrire')}</a>` : ''}${c.carte ? `<a class="btn btn-secondary" target="_blank" rel="noopener" href="${esc(c.carte)}">${c.carteT}</a>` : ''}</div></div>`).join('');
+
+/* ---- Carte satellite et itinéraire ---- */
+const TUILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+function distance(a, b) { const R = 6371, r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
+function duree(s) { const m = Math.max(1, Math.round(s / 60)), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }
+async function tracer(f) {
+  if (!window.L) { $('trajet').textContent = t('RESEAU'); return; }
+  const c = carte = L.map('plan', { zoomControl: true, scrollWheelZoom: false }).setView([f.lat, f.lon], f.type === 'ville' ? 13 : 15);
+  L.tileLayer(TUILES, { maxZoom: 19, maxNativeZoom: 17, attribution: 'Images © Esri, Maxar · Données © OpenStreetMap' }).addTo(c);
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 16 }).addTo(c);
+  L.marker([f.lat, f.lon], { icon: L.divIcon({ className: '', html: '<div class="point-lieu"></div>', iconSize: [30, 30], iconAnchor: [15, 15] }), title: f.nom, alt: f.nom }).addTo(c);
+  if (!position) { $('trajet').textContent = t('sansPos'); return; }
+  L.marker([position.lat, position.lon], { icon: L.divIcon({ className: '', html: '<div class="point-moi"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }), alt: 'GPS' }).addTo(c);
+  const d = distance(position, f);
+  let pts = [[position.lat, position.lon], [f.lat, f.lon]], route = null;
+  if (d < 1500) try {
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${position.lon.toFixed(5)},${position.lat.toFixed(5)};${f.lon},${f.lat}?overview=${d > 60 ? 'simplified' : 'full'}&geometries=geojson`, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
+    const j = await r.json(); if (j.code === 'Ok') route = j.routes[0];
+    // le réseau routier s'arrête parfois loin du but (îles, forêts) : dans ce cas, pas d'itinéraire trompeur
+    if (route) { const fin = route.geometry.coordinates.at(-1), deb = route.geometry.coordinates[0]; if (distance({ lat: fin[1], lon: fin[0] }, f) > 5 || distance({ lat: deb[1], lon: deb[0] }, position) > 5) route = null; }
+  } catch { /* itinéraire indisponible */ }
+  if (c !== carte) return;
+  if (route) pts = route.geometry.coordinates.map(p => [p[1], p[0]]);
+  L.polyline(pts, { color: '#fff', weight: 8, opacity: .55 }).addTo(c);
+  L.polyline(pts, { color: '#2F8CFF', weight: 5, dashArray: route ? null : '8 10' }).addTo(c);
+  $('trajet').textContent = route ? t('trajet', { d: nb((route.distance / 1000).toFixed(route.distance < 10000 ? 1 : 0)), h: duree(route.duration) }) : t('volOiseau', { d: nb(Math.round(d)) });
+  f.trajet = $('trajet').textContent;
+  if (d < 60) c.fitBounds(pts, { padding: [30, 30], maxZoom: 16 });
+}
+
+/* ---- PDF ---- */
+const charger = u => new Promise((ok, ko) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = ko; document.head.appendChild(s); });
+async function imageSat(f) {
+  const z = f.type === 'ville' ? 14 : 16, n = 2 ** z, X = (f.lon + 180) / 360 * n, r = f.lat * Math.PI / 180, Y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+  const L0 = 1024, H = 560, cv = document.createElement('canvas'); cv.width = L0; cv.height = H; const g = cv.getContext('2d'); g.fillStyle = '#123B2C'; g.fillRect(0, 0, L0, H);
+  const ox = X * 256 - L0 / 2, oy = Y * 256 - H / 2, pr = []; let vues = 0;
+  for (let x = Math.floor(ox / 256); x * 256 < ox + L0; x++) for (let y = Math.floor(oy / 256); y * 256 < oy + H; y++) pr.push(new Promise(ok => {
+    const i = new Image(); i.crossOrigin = 'anonymous'; const fin = setTimeout(ok, 12000);
+    i.onload = () => { g.drawImage(i, x * 256 - ox, y * 256 - oy); vues++; clearTimeout(fin); ok(); }; i.onerror = () => { clearTimeout(fin); ok(); };
+    i.src = TUILES.replace('{z}', z).replace('{x}', x).replace('{y}', y);
+  }));
+  await Promise.all(pr); if (!vues) return null;
+  g.beginPath(); g.arc(L0 / 2, H / 2, 13, 0, 7); g.fillStyle = '#F2C33D'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
+  return cv.toDataURL('image/jpeg', .85);
+}
+async function creerPdf(f) {
+  const b = $('b-pdf'), s = b.querySelector('span'); b.disabled = true; s.textContent = t('pdfC');
+  try {
+    if (!window.jspdf) await charger('vendor/jspdf.umd.min.js');
+    const p = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), M = 16, W = 178; let y = 0;
+    const net = x => String(x ?? '').replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u202F\u00A0]/g, ' ').replace(/œ/g, 'oe').replace(/[→×]/g, c => c === '→' ? 'à' : 'x');
+    const place = h => { if (y + h > 280) { p.addPage(); y = 18; } };
+    const texte = (x, o = {}) => { p.setFont('helvetica', o.gras ? 'bold' : 'normal'); p.setFontSize(o.t || 11); p.setTextColor(o.gris ? 90 : 25); const l = p.splitTextToSize(net(x), o.w || W), i = (o.t || 11) * .47; l.forEach(q => { place(i); p.text(q, M, y); y += i; }); y += o.apres ?? 1.5; };
+    const titre = x => { place(16); y += 4; texte(x, { gras: 1, t: 13.5, apres: 2 }); };
+    p.setFillColor(18, 59, 44); p.rect(0, 0, 210, 26, 'F'); p.setTextColor(242, 195, 61); p.setFont('helvetica', 'bold'); p.setFontSize(17); p.text('Invest Gabon', M, 16.500);
+    p.setTextColor(255); p.setFont('helvetica', 'normal'); p.setFontSize(10); p.text(net(new Date().toLocaleDateString(langue ? 'en-GB' : 'fr-FR')), 194, 16.500, { align: 'right' });
+    y = 38; texte(f.nom, { gras: 1, t: 21, apres: 1 }); texte(`${f.chef_lieu ? t('chefLieu') : t(f.type)}${f.commune ? ' - ' + f.commune : ''} - ${f.province}`, { gris: 1, apres: 3 });
+    const img = await imageSat(f); if (img) { p.addImage(img, 'JPEG', M, y, W, W * 560 / 1024); y += W * 560 / 1024 + 4.500; texte('Images © Esri, Maxar', { gris: 1, t: 8.500 }); }
+    texte(`GPS : ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}`); if (f.trajet) texte(f.trajet);
+    texte(`${f.population_de ? t('popDe', { v: f.population_de }) : t('popInc')} : ${f.population ? nb(f.population) + ' (' + f.population_source + ')' : t('nonPub')}`); texte(`${t('popProv')} : ${nb(f.province_population)} (RGPL 2026)`);
+    titre(t('indT')); texte(t('indP'), { gris: 1, t: 9.500 }); texte(t(f.nb_total < 40 ? 'fiab' : 'fiabOk', { n: nb(f.nb_total) }), { gris: 1, t: 9.500, apres: 3 });
+    f.potentiels.forEach(x => { place(7); p.setFont('helvetica', 'normal'); p.setFontSize(10.500); p.setTextColor(25); p.text(net(nomSecteur(x.s)), M, y); p.setFillColor(228, 233, 229); p.rect(92, y - 2.800, 60, 3, 'F'); p.setFillColor(200, 150, 25); p.rect(92, y - 2.800, 60 * x.i / 100, 3, 'F'); p.text(`${x.i}/100`, 156, y); p.setTextColor(90); p.text(`(${x.nb})`, 174, y); y += 6.200; });
+    const abs = f.potentiels.filter(x => !x.nb); if (abs.length) { titre(t('manqT')); texte(t('manqP', { r: nb(f.rayon_m / 1000) }), { gris: 1, t: 9.500 }); texte(abs.map(x => nomSecteur(x.s)).join(', ')); }
+    titre(t('filT')); texte(f.filieres);
+    if (f.signaux.length) { titre(t('sigT')); f.signaux.forEach(q => { texte(`${q.zone} - ${nomSecteur(q.secteur)}`, { gras: 1, apres: .5 }); texte(q.signal, { apres: .5 }); texte(`${t('source')} : ${q.source || '-'}${q.prix ? ` - ${nb(q.prix)} FCFA/m² (${q.prix_source || '-'}${q.prix_date ? ', ' + dateFr(q.prix_date) : ''})` : ''}`, { gris: 1, t: 9.500, apres: 3 }); }); }
+    titre(t('contT')); listeContacts(f).forEach(c => { texte(c.n, { gras: 1, apres: .3 }); texte([c.d, c.tel, c.mail].filter(Boolean).join(' - '), { apres: 2.500 }); });
+    y += 2; texte(t('avert'), { gris: 1, t: 9.500 });
+    p.save(`Invest Gabon ${sansAccent(f.nom).replace(/[^a-z0-9]+/g, '-')}.pdf`); toast(t('pdfOk'));
+  } catch (e) { console.error(e); toast(t('pdfKo')); }
+  b.disabled = false; s.textContent = t('pdf');
+}
+
+/* ===================== PAIEMENT ===================== */
+function vuePaiement(l, p, tete) {
+  const ops = [['airtel', 'Airtel Money', p.airtel], ['moov', 'Moov Money (Mobicash)', p.moov]].filter(o => o[2]);
+  if (p.attente) { poser(`${tete}<h2 class="titre">${esc(l.n)}</h2><div class="avis">${t('payAtt')}</div>`); return; }
+  poser(`${tete}<h2 class="titre">${t('payT')}</h2><p class="sous"><b>${esc(l.n)}</b> · ${t('payP', { p: nb(p.prix) })}</p>${p.refuse ? `<div class="avis">${t('payRefus')}</div>` : ''}
+  <form class="carte form" id="f-pay" novalidate><b>${t('pay1', { p: nb(p.prix) })}</b>
+    <div class="pays" style="margin:12px 0 20px">${ops.map((o, i) => `<label class="case" style="margin:0"><input type="radio" name="op" value="${o[0]}" ${i ? '' : 'checked'}><span>${o[1]}<br><span class="numero">${esc(o[2])}</span></span></label>`).join('')}${p.titulaire ? `<p class="aide">${t('titulaire')} : ${esc(p.titulaire)}</p>` : ''}</div>
+    <b>${t('pay2')}</b><div class="field" style="margin-top:12px"><label for="p-tel">${t('payTel')}</label><input id="p-tel" type="tel" required></div><div class="field"><label for="p-ref">${t('payRef')}</label><input id="p-ref" autocapitalize="characters" autocomplete="off" required></div>
+    <button class="btn btn-primary" id="b-pay">${t('paySend')}</button><p class="erreur" id="err" role="alert"></p></form>`);
+  $('f-pay').onsubmit = async e => {
+    e.preventDefault(); const b = $('b-pay'); $('err').textContent = '';
+    if (!normaliser($('p-tel').value)) { $('err').textContent = t('TELEPHONE_INVALIDE'); return; }
+    b.disabled = true;
+    try {
+      const { error } = await sb.rpc('declarer_paiement', { p_lieu: l.id, p_operateur: document.querySelector('[name=op]:checked').value, p_telephone: normaliser($('p-tel').value), p_reference: $('p-ref').value });
+      if (error) throw error;
+      cat.attente.push(l.id); toast(t('payOk'), 6000); ouvrirLieu(l.id);
+    } catch (x) { $('err').textContent = t(code(x)); b.disabled = false; }
+  };
+}
+
+/* ===================== COMPTE ET ADMINISTRATION ===================== */
+function vueCompte(entre) {
+  poser(`<h2 class="titre">${t('compte')}</h2><p class="sous">${cat.admin ? 'Administrateur' : '+' + esc(cat.telephone)}</p><div id="admin"></div>
+  <p><button type="button" class="btn btn-secondary large" id="b-sortir">${t('deconnexion')}</button></p><p><button type="button" class="lien" id="b-confid" style="min-height:44px">${t('confid')}</button></p>${cat.admin ? '' : `<p><button type="button" class="lien" id="b-suppr" style="min-height:44px">${t('supprimer')}</button></p>`}<p class="aide">Version ${APP_VERSION}</p>`, entre);
+  $('b-sortir').onclick = sortir; $('b-confid').onclick = confidentialite;
+  if (cat.admin) vueAdmin(); else $('b-suppr').onclick = () => dialogue(t('supprimer'), `<p>${t('supprimerQ')}</p>`, [[t('supprimer'), async () => { const { error } = await sb.rpc('supprimer_mon_compte'); if (error) return toast(t(code(error))); await sortir(); toast(t('supprime')); }], [t('annuler')]]);
+}
+async function sortir() { try { await sb.auth.signOut({ scope: 'local' }); } catch { /* déjà déconnecté */ } session = null; cat = null; ['cat', 'fiches'].forEach(k => garder(k, null)); onglet = 'explorer'; mode = 'connecter'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); afficher(); }
+async function vueAdmin() {
+  const [a, z] = await Promise.all([sb.rpc('admin_tableau'), sb.from('zones').select('id,city,neighborhood,sector').order('created_at')]); const h = $('admin'); if (!h) return;
+  if (a.error) { h.innerHTML = `<p class="erreur">${t(code(a.error))}</p>`; return; }
+  const d = a.data, r = d.reglages;
+  h.innerHTML = `<div class="duo" style="margin:0 0 22px"><div class="kpi"><b>${nb(d.comptes)}</b><span>comptes créés</span></div><div class="kpi"><b>${nb(d.consultations)}</b><span>lieux consultés</span></div><div class="kpi"><b>${nb(d.encaisse)}</b><span>FCFA validés</span></div><div class="kpi"><b>${d.attente.length}</b><span>paiements à vérifier</span></div></div>
+  <h3 class="sec">Paiements à vérifier</h3>${d.attente.length ? d.attente.map(p => `<div class="contact"><b>${esc(p.lieu)} · ${nb(p.montant)} FCFA</b><small>${p.operateur === 'airtel' ? 'Airtel Money' : 'Moov Money'} · +${esc(p.telephone)}<br>Référence : <span class="numero" style="font-size:15px">${esc(p.reference)}</span><br>${new Date(p.le).toLocaleString('fr-FR')}</small><div class="btns"><button type="button" class="btn btn-primary" style="width:auto" data-ok="${p.id}">Argent reçu, débloquer</button><button type="button" class="btn btn-secondary" data-non="${p.id}">Non reçu</button></div></div>`).join('') : '<p class="aide">Aucun paiement en attente.</p>'}
+  <h3 class="sec">Réglages du paiement</h3><form class="carte form" id="f-reg"><label class="case" style="margin-top:0"><input type="checkbox" id="r-actif" ${r.paiement_actif ? 'checked' : ''}><span>Faire payer chaque lieu</span></label>
+  <div class="field"><label for="r-prix">Prix par lieu (FCFA)</label><input id="r-prix" type="number" min="1" value="${r.prix}"></div><div class="field"><label for="r-airtel">Numéro Airtel Money</label><input id="r-airtel" type="tel" value="${esc(r.airtel_numero)}"></div><div class="field"><label for="r-moov">Numéro Moov Money (Mobicash)</label><input id="r-moov" type="tel" value="${esc(r.moov_numero)}"></div><div class="field"><label for="r-tit">Nom affiché du titulaire</label><input id="r-tit" value="${esc(r.titulaire)}"></div><button class="btn btn-primary">Enregistrer</button></form>
+  <h3 class="sec">Projets et prix repérés</h3><form class="carte form" id="f-zone"><div class="field"><label for="z-v">Ville</label><select id="z-v">${cat.lieux.filter(l => l.t === 'ville').map(l => `<option>${esc(l.n)}</option>`).join('')}</select></div><div class="field"><label for="z-q">Quartier ou zone</label><input id="z-q" required></div><div class="field"><label for="z-s">Secteur</label><select id="z-s">${secteurs.map(s => `<option value="${s.code}">${esc(s.nom)}</option>`).join('')}</select></div><div class="field"><label for="z-i">Projet ou constat</label><input id="z-i" required></div><div class="field"><label for="z-o">Source et date</label><input id="z-o" required></div><div class="field"><label for="z-p">Prix au m² (FCFA, facultatif)</label><input id="z-p" type="number" min="0"></div><div class="field"><label for="z-po">Source du prix</label><input id="z-po"></div><button class="btn btn-primary">Ajouter</button></form>
+  <details style="margin:14px 0 24px"><summary class="lien" style="min-height:44px;padding:12px 0">Voir et supprimer (${(z.data || []).length})</summary>${(z.data || []).map(x => `<div class="contact"><b>${esc(x.neighborhood)}</b><small>${esc(x.city)} · ${esc(nomSecteur(x.sector))}</small><button type="button" class="btn-tiny danger" data-zone="${x.id}">Supprimer</button></div>`).join('')}</details>`;
+  const agir = async (q, ok) => { const { error } = await q; toast(error ? (String(error.message).includes('NUMERO_REQUIS') ? 'Indiquez au moins un numéro pour recevoir les paiements.' : t(code(error))) : ok); if (!error) vueAdmin(); };
+  h.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { b.disabled = true; agir(sb.rpc('admin_traiter', { p_id: +b.dataset.ok, p_ok: true }), 'Lieu débloqué.'); });
+  h.querySelectorAll('[data-non]').forEach(b => b.onclick = () => dialogue('Paiement non reçu ?', '<p>La personne devra déclarer un nouveau paiement.</p>', [['Confirmer', () => agir(sb.rpc('admin_traiter', { p_id: +b.dataset.non, p_ok: false }), 'Paiement refusé.')], [t('annuler')]]));
+  h.querySelectorAll('[data-zone]').forEach(b => b.onclick = () => dialogue('Supprimer ce projet ?', '<p>Il disparaîtra des fiches.</p>', [['Supprimer', () => agir(sb.from('zones').delete().eq('id', b.dataset.zone), 'Projet supprimé.')], [t('annuler')]]));
+  $('f-reg').onsubmit = e => { e.preventDefault(); agir(sb.rpc('admin_reglages', { p_actif: $('r-actif').checked, p_prix: Math.max(1, +$('r-prix').value || 100), p_airtel: $('r-airtel').value, p_moov: $('r-moov').value, p_titulaire: $('r-tit').value }), 'Réglages enregistrés.'); };
+  $('f-zone').onsubmit = e => { e.preventDefault(); agir(sb.from('zones').insert({ city: $('z-v').value, neighborhood: $('z-q').value.trim(), sector: $('z-s').value, signal: $('z-i').value.trim(), signal_source: $('z-o').value.trim(), price_m2: $('z-p').value ? +$('z-p').value : null, price_source: $('z-po').value.trim() || null, price_date: $('z-p').value ? new Date().toISOString().slice(0, 10) : null }), 'Projet ajouté.'); };
+}
+
+/* ===================== INSTALLATION ===================== */
+let invitation = window.__invitation || null, etatInst = 'installer';
+const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), ANDROID = /Android/i.test(UA);
+const INTEGRE = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|Telegram/i.test(UA) || (ANDROID && /; wv\)/.test(UA));
+$('btn-installer').classList.toggle('hidden', matchMedia('(display-mode: standalone)').matches || navigator.standalone === true);
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitation = e; });
+addEventListener('appinstalled', () => { invitation = null; $('btn-installer').classList.add('hidden'); toast(t('installee'), 7000); });
+const attendreInvitation = ms => invitation ? Promise.resolve() : new Promise(ok => { const fin = () => { removeEventListener('beforeinstallprompt', plus); ok(); }, plus = () => setTimeout(fin, 0); addEventListener('beforeinstallprompt', plus); setTimeout(fin, ms); });
+const etatBouton = e => { etatInst = e; $('btn-installer').disabled = e === 'attente'; majBoutons(); };
+$('btn-installer').onclick = async () => {
+  if (INTEGRE) {
+    const lien = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;
+    return dialogue(t('installer'), `<p>${t('integre')}</p><p>${t(ANDROID ? 'integreA' : 'integreI')}</p>`, ANDROID ? [[t('ouvrirChrome'), () => { location.href = lien; }], [t('fermer')]] : [[t('compris')]]);
+  }
+  const touche = Date.now();
+  if (!invitation && 'onbeforeinstallprompt' in window) { etatBouton('attente'); await attendreInvitation(4000); etatBouton('installer'); }
+  if (invitation) {
+    if (Date.now() - touche > 3500) return etatBouton('encore'); // Chrome exige un toucher récent
+    try { await invitation.prompt(); await invitation.userChoice; invitation = null; return etatBouton('installer'); }
+    catch (e) { if (e && e.name === 'NotAllowedError') return etatBouton('encore'); invitation = null; etatBouton('installer'); }
+  }
+  try { if (navigator.getInstalledRelatedApps && (await navigator.getInstalledRelatedApps()).length) return dialogue(t('dejaT'), `<p>${t('dejaP')}</p>`, [[t('compris')]]); } catch { /* non pris en charge */ }
+  dialogue(t('installer'), `<ol>${ETAPES[IOS ? 'ios' : /SamsungBrowser/.test(UA) ? 'samsung' : ANDROID ? 'android' : 'pc'][langue].map(e => `<li>${e}</li>`).join('')}</ol>`, [[t('compris')]]);
+};
+
+/* ===================== MISES À JOUR ===================== */
+let majEnCours = false, versionDispo = null;
+function majBoutons() { $('txt-installer').textContent = t(etatInst); $('txt-maj').textContent = t(majEnCours ? 'majEnCours' : versionDispo ? 'majNouvelle' : 'maj'); $('btn-maj').classList.toggle('nouveau', !!versionDispo); }
+async function chercherVersion() {
+  try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined }); if (!r.ok) return false; const { version } = await r.json(); versionDispo = version && version !== APP_VERSION ? version : null; majBoutons(); return true; } catch { return false; }
+}
+$('btn-maj').onclick = async () => {
+  if (majEnCours) return;
+  majEnCours = true; $('btn-maj').disabled = true; $('btn-maj').classList.add('en-cours'); majBoutons();
+  const l = document.querySelector('.brand-mark'); l.classList.remove('saute'); void l.getBoundingClientRect(); l.classList.add('saute');
+  const [ok] = await Promise.all([chercherVersion(), new Promise(r => setTimeout(r, 600))]);
+  let donnees = true;
+  if (ok && !versionDispo && session) donnees = await chargerCatalogue();
+  majEnCours = false; $('btn-maj').disabled = false; $('btn-maj').classList.remove('en-cours'); majBoutons();
+  if (versionDispo) { toast(t('majTrouvee')); try { const g = await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch { /* sans service worker */ } location.replace(location.pathname + '?maj=' + encodeURIComponent(versionDispo) + '-' + Date.now()); return; }
+  toast(t(ok && donnees ? 'majOk' : 'majKo')); if (ok && donnees && session) afficher(false);
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden) chercherVersion(); });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('service-worker.js').catch(() => {});
+
+/* ===================== DÉMARRAGE ===================== */
+async function chargerCatalogue() {
+  try {
+    const [c, s] = await Promise.all([sb.rpc('catalogue'), sb.from('secteurs').select('code,nom,nom_en,tendance,explication,source,date_source').order('tendance', { ascending: false }).order('ordre')]);
+    if (c.error) throw c.error; if (s.error) throw s.error;
+    cat = c.data; secteurs = s.data; horsLigne = false; garder('cat', cat); garder('secteurs', secteurs); return true;
+  } catch (e) {
+    if (/COMPTE_REQUIS|JWT/i.test(e.message || '')) { await sortir(); return false; }
+    cat = cat || lire('cat'); horsLigne = !!cat; return false;
+  }
+}
+async function demarrer() {
+  const garde = lire('cat'); if (garde && garde.lieux) cat = garde;
+  let accorde = false;
+  try { accorde = (await navigator.permissions.query({ name: 'geolocation' })).state === 'granted'; } catch { /* non pris en charge */ }
+  const [ok] = await Promise.all([chargerCatalogue(), accorde ? localiser() : 0]);
+  if (!session) return;
+  if (!ok && !cat) { poser(`<p class="vide">${t('RESEAU')}</p><button type="button" class="btn btn-primary" id="b-re">${t('maj')}</button>`); $('b-re').onclick = demarrer; return; }
+  afficher();
+}
+$('lang-fr').onclick = () => { langue = 0; garder('langue', 'fr'); afficher(false); };
+$('lang-en').onclick = () => { langue = 1; garder('langue', 'en'); afficher(false); };
+$('onglets').onclick = e => { const b = e.target.closest('[data-onglet]'); if (!b) return; onglet = b.dataset.onglet; scrollTo(0, 0); if (location.hash) location.hash = ''; else afficher(); };
+$('vue').addEventListener('click', e => { const b = e.target.closest('[data-lieu]'); if (b) location.hash = 'lieu=' + encodeURIComponent(b.dataset.lieu); });
+$('ouverture').addEventListener('animationend', e => { if (e.animationName === 'rideau') document.documentElement.classList.remove('intro'); });
+(async () => {
+  afficher(false);
+  if (!sb) { $('vue').insertAdjacentHTML('afterbegin', `<div class="avis">${t('RESEAU')}</div>`); return; }
+  const { data } = await sb.auth.getSession(); session = data.session;
+  if (session) { afficher(false); await demarrer(); }
+  chercherVersion();
+})();
