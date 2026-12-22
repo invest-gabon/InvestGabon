@@ -1,0 +1,160 @@
+'use strict';
+/* Invest Gabon — cartes nettes (MapLibre). Satellite Esri + tracé vectoriel OpenStreetMap servi par OpenFreeMap. */
+const Cartes = (() => {
+  const COUL = { 1: '#E0483E', 2: '#F39A1F', 3: '#22B567' };
+  const MOUV = matchMedia('(prefers-reduced-motion: reduce)');
+  let pret = null;
+  const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
+  /* La bibliothèque (800 Ko) n'est chargée qu'à la première carte */
+  function charger() {
+    if (!webgl()) return Promise.reject(new Error('webgl'));
+    return pret ||= new Promise((ok, ko) => {
+      const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'vendor/maplibre-gl.css'; document.head.appendChild(l);
+      const s = document.createElement('script'); s.src = 'vendor/maplibre-gl.js'; s.onload = ok; s.onerror = () => { pret = null; s.remove(); ko(new Error('RESEAU')); }; document.head.appendChild(s);
+    });
+  }
+
+  /* ---- Style : deux fonds (plan, satellite) qui partagent les mêmes données ---- */
+  const taille = (...z) => ['interpolate', ['exponential', 1.5], ['zoom'], ...z];
+  const NOM = ['coalesce', ['get', 'name:fr'], ['get', 'name:latin'], ['get', 'name']];
+  function style(sat) {
+    const L = [], v = f => ({ visibility: f === sat ? 'visible' : 'none' });
+    const c = (id, type, sl, paint, o = {}) => L.push({ id, type, ...(sl ? { source: 'osm', 'source-layer': sl } : {}), ...o, layout: { ...(o.layout || {}) }, paint });
+    const cl = (...x) => ['match', ['get', 'class'], x, true, false];
+    // Plan
+    const P = { layout: v(false) };
+    c('p-fond', 'background', null, { 'background-color': '#F4F1E8' }, P);
+    c('p-couvert', 'fill', 'landcover', { 'fill-color': ['match', ['get', 'class'], 'wood', '#CFE3C3', 'grass', '#E0EBCB', 'wetland', '#CFE5DB', 'sand', '#F2E6C4', '#E4EBD5'], 'fill-opacity': .8 }, P);
+    c('p-parc', 'fill', 'park', { 'fill-color': '#B9D9AC', 'fill-opacity': .45 }, P);
+    c('p-usage', 'fill', 'landuse', { 'fill-color': ['match', ['get', 'class'], 'residential', '#ECE6DA', ['industrial', 'quarry'], '#E2DCE4', ['commercial', 'retail'], '#F6DFD3', ['school', 'university', 'college'], '#F5EDC8', 'hospital', '#F8DDDD', '#ECE8DD'], 'fill-opacity': .85 }, P);
+    c('p-eau', 'fill', 'water', { 'fill-color': '#9CCBE8' }, P);
+    c('p-riviere', 'line', 'waterway', { 'line-color': '#86BCE0', 'line-width': taille(7, .6, 12, 1.6, 17, 6) }, P);
+    c('p-piste-avion', 'line', 'aeroway', { 'line-color': '#C9C6D4', 'line-width': taille(10, 1, 14, 8, 17, 40) }, { ...P, filter: ['==', ['geometry-type'], 'LineString'] });
+    c('p-bati', 'fill', 'building', { 'fill-color': '#D9D0C1', 'fill-outline-color': '#BFB4A2', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1] }, { ...P, minzoom: 13.5 });
+    // Satellite
+    L.push({ id: 's-image', type: 'raster', source: 'esri', layout: v(true), paint: { 'raster-saturation': .08, 'raster-contrast': .08, 'raster-fade-duration': 150 } });
+    // Routes, avec un contour pour rester lisibles sur les deux fonds
+    for (const s of [false, true]) {
+      const n = s ? 's' : 'p', o = f => ({ filter: f, layout: { ...v(s), 'line-cap': 'round', 'line-join': 'round' } }), op = s ? .85 : 1;
+      const petites = cl('minor', 'service', 'track', 'path'), moy = cl('secondary', 'tertiary'), gr = cl('motorway', 'trunk', 'primary');
+      c(n + '-r1c', 'line', 'transportation', { 'line-color': s ? '#0B1510' : '#CFC7B8', 'line-opacity': s ? .45 : 1, 'line-width': taille(12, 1, 15, 5, 18, 17) }, { ...o(petites), minzoom: 12 });
+      c(n + '-r1', 'line', 'transportation', { 'line-color': '#FFFFFF', 'line-opacity': s ? .7 : 1, 'line-width': taille(12, .5, 15, 3.2, 18, s ? 8 : 14) }, { ...o(petites), minzoom: 12 });
+      c(n + '-r2c', 'line', 'transportation', { 'line-color': s ? '#0B1510' : '#C6A968', 'line-opacity': s ? .5 : 1, 'line-width': taille(7, 1.4, 12, 4, 15, 9, 18, 24) }, { ...o(moy), minzoom: 7 });
+      c(n + '-r2', 'line', 'transportation', { 'line-color': '#FFF1B8', 'line-opacity': op, 'line-width': taille(7, .7, 12, 2.4, 15, 6.5, 18, s ? 12 : 20) }, { ...o(moy), minzoom: 7 });
+      c(n + '-r3c', 'line', 'transportation', { 'line-color': s ? '#0B1510' : '#B9812B', 'line-opacity': s ? .6 : 1, 'line-width': taille(5, 1.6, 9, 3.6, 13, 7, 18, 30) }, o(gr));
+      c(n + '-r3', 'line', 'transportation', { 'line-color': '#FFC753', 'line-opacity': op, 'line-width': taille(5, .8, 9, 2.2, 13, 4.8, 18, s ? 15 : 25) }, o(gr));
+      c(n + '-rail', 'line', 'transportation', { 'line-color': s ? '#FFFFFF' : '#6B6875', 'line-width': 1.6, 'line-dasharray': [3, 2] }, { filter: cl('rail'), layout: v(s), minzoom: 8 });
+      c(n + '-front', 'line', 'boundary', { 'line-color': s ? '#FFFFFF' : '#5E5A6B', 'line-width': ['match', ['get', 'admin_level'], 2, 2, 1], 'line-dasharray': [4, 2], 'line-opacity': .8 }, { filter: ['all', ['<=', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], layout: v(s) });
+      // Noms
+      const enc = s ? { 'text-color': '#FFFFFF', 'text-halo-color': 'rgba(6,20,13,.9)', 'text-halo-width': 1.8 } : { 'text-color': '#25302A', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.8 };
+      const tx = (size, font, plus) => ({ ...v(s), 'text-field': NOM, 'text-size': size, 'text-font': ['Noto Sans ' + font], 'text-max-width': 8, ...plus });
+      c(n + '-nr', 'symbol', 'transportation_name', enc, { minzoom: 13, layout: tx(['interpolate', ['linear'], ['zoom'], 13, 11.5, 18, 15], 'Regular', { 'symbol-placement': 'line', 'text-max-angle': 35 }) });
+      c(n + '-ne', 'symbol', 'water_name', s ? { ...enc, 'text-color': '#BFE4FF' } : { ...enc, 'text-color': '#2B6A97' }, { minzoom: 8, layout: tx(12.5, 'Italic') });
+      c(n + '-np', 'symbol', 'poi', enc, { minzoom: 15, filter: ['<=', ['get', 'rank'], s ? 12 : 25], layout: tx(12, 'Regular', { 'text-padding': 8 }) });
+      c(n + '-nq', 'symbol', 'place', enc, { minzoom: 11, filter: cl('suburb', 'quarter', 'neighbourhood', 'hamlet', 'isolated_dwelling'), layout: tx(['interpolate', ['linear'], ['zoom'], 11, 12, 16, 16], 'Bold', { 'text-padding': 6 }) });
+      c(n + '-nv', 'symbol', 'place', enc, { minzoom: 7.5, filter: cl('city', 'town', 'village'), layout: tx(['interpolate', ['linear'], ['zoom'], 7, ['match', ['get', 'class'], 'city', 15, 'town', 13, 11.5], 14, ['match', ['get', 'class'], 'city', 22, 'town', 19, 16]], 'Bold', { 'symbol-sort-key': ['get', 'rank'], 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': .7 }) });
+    }
+    return {
+      version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+      sources: {
+        osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '© OpenStreetMap · OpenFreeMap' },
+        // tuiles demandées au double de leur taille d'affichage : image nette sur les écrans de téléphone
+        esri: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 128, maxzoom: 18, attribution: '© Esri, Maxar' }
+      }, layers: L
+    };
+  }
+  function basculer(c, sat) { for (const l of c.getStyle().layers) if (/^[ps]-/.test(l.id)) c.setLayoutProperty(l.id, 'visibility', (l.id[0] === 's') === sat ? 'visible' : 'none'); }
+
+  function creer(boite, o, tx) {
+    boite.innerHTML = '';
+    const c = new maplibregl.Map({
+      container: boite, style: style(o.sat), center: o.centre, zoom: o.zoom, minZoom: 4.2, maxZoom: 19, attributionControl: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, fadeDuration: 150,
+      locale: { 'CooperativeGesturesHandler.MobileHelpText': tx.deuxDoigts, 'CooperativeGesturesHandler.WindowsHelpText': tx.ctrl, 'CooperativeGesturesHandler.MacHelpText': tx.ctrl, 'FullscreenControl.Enter': tx.plein, 'FullscreenControl.Exit': tx.quitter, 'NavigationControl.ZoomIn': tx.plus, 'NavigationControl.ZoomOut': tx.moins, 'Popup.Close': tx.fermer }
+    });
+    c.stylePret = new Promise(ok => c.once('style.load', ok));
+    c.touchZoomRotate.disableRotation();
+    c.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+    c.addControl(new maplibregl.FullscreenControl(), 'top-right');
+    c.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    c.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
+    // Bouton Plan / Satellite
+    const z = document.createElement('div'); z.className = 'maplibregl-ctrl fonds';
+    z.innerHTML = [[0, tx.plan], [1, tx.sat]].map(([s, n]) => `<button type="button" data-s="${s}" aria-pressed="${!!s === o.sat}">${n}</button>`).join('');
+    z.onclick = e => { const b = e.target.closest('button'); if (!b) return; basculer(c, b.dataset.s === '1'); z.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+    c.addControl({ onAdd: () => z, onRemove: () => z.remove() }, 'top-left');
+    return c;
+  }
+  const repere = (cls, titre) => { const e = document.createElement('div'); e.className = cls; e.title = titre; e.setAttribute('aria-label', titre); return e; };
+  const charge = c => c.stylePret;
+
+  /* ---- Fiche : un lieu et l'itinéraire ---- */
+  async function fiche(boite, f, moi, tx) {
+    await charger(); if (!boite.isConnected) return null;
+    const c = creer(boite, { sat: true, centre: [f.lon, f.lat], zoom: f.type === 'ville' ? 13 : 15 }, tx);
+    new maplibregl.Marker({ element: repere('point-lieu', f.nom) }).setLngLat([f.lon, f.lat]).addTo(c);
+    if (moi) new maplibregl.Marker({ element: repere('point-moi', 'GPS') }).setLngLat([moi.lon, moi.lat]).addTo(c);
+    return {
+      remove: () => c.remove(),
+      async ligne(pts, plein, cadrer) {
+        await charge(c); if (!boite.isConnected) return;
+        c.addSource('trajet', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } } });
+        const j = { 'line-cap': 'round', 'line-join': 'round' };
+        c.addLayer({ id: 'trajet-c', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#FFFFFF', 'line-width': 9, 'line-opacity': .9 } });
+        c.addLayer({ id: 'trajet-l', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#1F7BFF', 'line-width': 5.5, ...(plein ? {} : { 'line-dasharray': [1.2, 1.8] }) } });
+        if (cadrer) { const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend(p)); c.fitBounds(b, { padding: { top: 84, bottom: 48, left: 48, right: 64 }, maxZoom: 16, duration: 0 }); }
+      }
+    };
+  }
+
+  /* ---- Carte nationale des opportunités ----
+     d = { provinces: [{nom, v}], lieux: [{id, n, t, lo, la, v}], projets: [...], textes: {1,2,3} } ; v = niveau 1 à 3, 0 = non noté */
+  async function nationale(boite, donner, choisir, tx) {
+    const [geo] = await Promise.all([fetch('provinces.geojson').then(r => { if (!r.ok) throw new Error('RESEAU'); return r.json(); }), charger()]);
+    if (!boite.isConnected) return null;
+    const c = creer(boite, { sat: false, centre: [11.6, -.8], zoom: 5.4 }, tx), noms = {}, projets = [];
+    const cadre = [[8.6, -4.05], [14.6, 2.4]]; c.fitBounds(cadre, { padding: 14, duration: 0 });
+    const zones = d => ({ ...geo, features: geo.features.map(f => ({ ...f, properties: { nom: f.properties.nom, v: (d.provinces.find(p => p.nom === f.properties.nom) || {}).v || 0 } })) });
+    const points = d => ({ type: 'FeatureCollection', features: d.lieux.map(l => ({ type: 'Feature', properties: { id: l.id, t: l.t, v: l.v }, geometry: { type: 'Point', coordinates: [l.lo, l.la] } })) });
+    const teinte = ['match', ['get', 'v'], 1, COUL[1], 2, COUL[2], 3, COUL[3], '#8A9690'];
+    let minuteur = 0, d = donner();
+    await charge(c); if (!boite.isConnected) { c.remove(); return null; }
+    c.addSource('zones', { type: 'geojson', data: zones(d) }); c.addSource('points', { type: 'geojson', data: points(d) });
+    const avant = 'p-r1c', tr = { duration: 950, delay: 0 };
+    c.addLayer({ id: 'z-fond', type: 'fill', source: 'zones', maxzoom: 9, paint: { 'fill-color': teinte, 'fill-opacity': .5, 'fill-opacity-transition': tr } }, avant);
+    c.addLayer({ id: 'z-bord', type: 'line', source: 'zones', paint: { 'line-color': '#FFFFFF', 'line-width': 2.2 } }, avant);
+    for (const [t, min] of [['ville', 6.7], ['quartier', 10.3]]) {
+      const o = { type: 'circle', source: 'points', minzoom: min, filter: ['==', ['get', 't'], t] };
+      c.addLayer({ ...o, id: 'h-' + t, paint: { 'circle-color': teinte, 'circle-radius': 17, 'circle-opacity': .4, 'circle-radius-transition': tr, 'circle-opacity-transition': tr } });
+      c.addLayer({ ...o, id: 'l-' + t, paint: { 'circle-color': teinte, 'circle-radius': t === 'ville' ? 8 : 7, 'circle-stroke-color': '#FFFFFF', 'circle-stroke-width': 2.5 } });
+    }
+    for (const f of geo.features) {
+      const e = document.createElement('button'); e.type = 'button'; e.onclick = ev => { ev.stopPropagation(); choisir('province', f.properties.nom); };
+      const w = document.createElement('div'); w.appendChild(e);
+      noms[f.properties.nom] = e; new maplibregl.Marker({ element: w }).setLngLat([f.properties.x, f.properties.y]).addTo(c);
+    }
+    for (const p of d.projets) {
+      const e = document.createElement('button'); e.type = 'button'; e.className = 'projet'; e.dataset.s = p.s; e.innerHTML = `<i></i><span></span>`; e.querySelector('span').textContent = p.n; e.setAttribute('aria-label', p.n);
+      e.onclick = ev => { ev.stopPropagation(); choisir('projet', p.n); };
+      projets.push(e); new maplibregl.Marker({ element: e, anchor: 'left', offset: [-9, 0] }).setLngLat([p.lo, p.la]).addTo(c);
+    }
+    const habiller = () => { for (const p of d.provinces) if (noms[p.nom]) { noms[p.nom].className = 'nom-prov n' + p.v; noms[p.nom].innerHTML = '<b></b><small></small>'; noms[p.nom].firstChild.textContent = p.nom; noms[p.nom].lastChild.textContent = d.textes[p.v] || ''; } };
+    habiller();
+    const echelle = () => { const z = c.getZoom(); boite.classList.toggle('pres', z > 6.7); boite.classList.toggle('tres-pres', z > 9); }; c.on('zoom', echelle); echelle();
+    c.on('click', e => {
+      const r = 12, q = c.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['l-quartier', 'l-ville'] })[0];
+      if (q) return choisir('lieu', q.properties.id);
+      const z = c.queryRenderedFeatures(e.point, { layers: ['z-fond'] })[0]; if (z) choisir('province', z.properties.nom);
+    });
+    /* Clignotement doux : un cycle toutes les 2 secondes, à l'arrêt si le téléphone demande moins d'animations ou si la page est cachée */
+    let haut = false;
+    const battre = () => { if (document.hidden) return; haut = !haut; const loin = c.getZoom() < 7; c.setPaintProperty('z-fond', 'fill-opacity', haut ? (loin ? .8 : .45) : (loin ? .32 : .15)); for (const t of ['ville', 'quartier']) { c.setPaintProperty('h-' + t, 'circle-radius', haut ? 20 : 9); c.setPaintProperty('h-' + t, 'circle-opacity', haut ? .12 : .6); } };
+    if (!MOUV.matches) minuteur = setInterval(battre, 1000); else c.setPaintProperty('z-fond', 'fill-opacity', .62);
+    return {
+      remove: () => { clearInterval(minuteur); c.remove(); },
+      actualiser() { d = donner(); c.getSource('zones').setData(zones(d)); c.getSource('points').setData(points(d)); habiller(); },
+      aller: (lo, la, z) => c.flyTo({ center: [lo, la], zoom: z, duration: MOUV.matches ? 0 : 1200 }),
+      pays: () => c.fitBounds(cadre, { padding: 14, duration: MOUV.matches ? 0 : 900 })
+    };
+  }
+  return { fiche, nationale, COUL };
+})();
