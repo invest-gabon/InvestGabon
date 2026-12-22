@@ -157,6 +157,7 @@
       <button class="btn btn-primary" type="submit">Ajouter la zone</button>
     </form>
 
+    <div id="offline-note" class="empty-note hidden" style="padding:0 0 16px;text-align:left;"></div>
     <div id="zones-grid" class="zones-grid"><div class="empty-note">Chargement…</div></div>
   </div>
 
@@ -176,12 +177,14 @@
 /* ==========================================================
    1) CONFIGURATION — projet Supabase dédié à Invest Gabon
    ========================================================== */
-const SUPABASE_URL = "https://vstctfekseunqrakscaw.supabase.co";
-const SUPABASE_ANON_KEY = "sb_publishable_XTalTL3t4ZAhRSJqJd_Pww_2soxzfE1";
+const SUPABASE_URL = "https://aeekehstialdzevoetny.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f";
 
 let sb = null;
 let configured = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
-if (configured) {
+if (configured && !window.supabase) {
+  configured = false; // bibliothèque non chargée : on garde les zones intégrées
+} else if (configured) {
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 } else {
   document.getElementById('config-check').classList.remove('hidden');
@@ -195,6 +198,7 @@ const I18N = {
     kpiTotal: "zones référencées", kpiCities: "villes couvertes", kpiSectors: "secteurs couverts",
     allCities: "Toutes les villes", allSectors: "Tous les secteurs",
     source: "Source", empty: "Aucune zone pour ces critères.",
+    offline: "Base de données injoignable : voici les zones enregistrées dans l'application.",
     sectors: { 'station-service':'Station-service','pharmacie':'Pharmacie','quincaillerie':'Quincaillerie','boulangerie':'Boulangerie','clinique-medicale':'Clinique médicale','lavage-auto':'Lavage auto','hotellerie':'Hôtellerie','restauration':'Restauration','autre':'Autre' }
   },
   en: {
@@ -203,6 +207,7 @@ const I18N = {
     kpiTotal: "zones listed", kpiCities: "cities covered", kpiSectors: "sectors covered",
     allCities: "All cities", allSectors: "All sectors",
     source: "Source", empty: "No zones match these filters.",
+    offline: "Database unreachable: showing the zones saved in the app.",
     sectors: { 'station-service':'Gas station','pharmacie':'Pharmacy','quincaillerie':'Hardware store','boulangerie':'Bakery','clinique-medicale':'Medical clinic','lavage-auto':'Car wash','hotellerie':'Hospitality','restauration':'Restaurant','autre':'Other' }
   }
 };
@@ -218,10 +223,34 @@ function setLang(lang){
   document.getElementById('kpi-total-label').textContent = t.kpiTotal;
   document.getElementById('kpi-cities-label').textContent = t.kpiCities;
   document.getElementById('kpi-sectors-label').textContent = t.kpiSectors;
-  renderZones();
+  document.documentElement.lang = lang;
+  renderAll();
 }
 
-let zones = [];
+/* ---- Zones intégrées : affichées si la base ne répond pas ---- */
+const ZONES_SECOURS = [
+  {"city": "Libreville", "neighborhood": "Essassa", "sector": "station-service", "price_m2": 5500, "price_source": "SNI", "price_date": "2026-04-01", "signal": "Zone desservie par 2 500 parcelles viabilisées lancées en avril 2026, forte croissance résidentielle attendue.", "signal_source": "SNI / Vice-Primature, avril 2026"},
+  {"city": "Akanda", "neighborhood": "Axe Akanda–Angondjé", "sector": "station-service", "price_m2": null, "price_source": null, "price_date": null, "signal": "Nouvelle voie 2×2 voies reliant le Carrefour des Neuf Provinces à la Plage du Nord — trafic en forte hausse.", "signal_source": "ANUTTC, juillet 2026"},
+  {"city": "Akanda", "neighborhood": "Axe Akanda–Angondjé", "sector": "lavage-auto", "price_m2": null, "price_source": null, "price_date": null, "signal": "Même axe que ci-dessus : nouvelle route à fort trafic, idéale pour un lavage auto de passage.", "signal_source": "ANUTTC, juillet 2026"},
+  {"city": "Akanda", "neighborhood": "Angondjé / Okala", "sector": "pharmacie", "price_m2": null, "price_source": null, "price_date": null, "signal": "Croissance démographique rapide (classe moyenne, expatriés), offre de santé encore faible pour la population.", "signal_source": "Presse immobilière, juin 2026"},
+  {"city": "Akanda", "neighborhood": "Angondjé / Okala", "sector": "clinique-medicale", "price_m2": null, "price_source": null, "price_date": null, "signal": "Même constat : zone résidentielle en expansion, sous-équipée en offre médicale.", "signal_source": "Presse immobilière, juin 2026"},
+  {"city": "Akanda", "neighborhood": "Malibé II", "sector": "quincaillerie", "price_m2": null, "price_source": null, "price_date": null, "signal": "Chantiers publics actifs (voirie, désenclavement) — forte demande de matériaux de construction à proximité.", "signal_source": "ANUTTC, juillet 2026"},
+  {"city": "Akanda", "neighborhood": "Bellambra Résidence / Sablière", "sector": "boulangerie", "price_m2": null, "price_source": null, "price_date": null, "signal": "Résidence de 500 logements avec 4 espaces commerciaux en construction — bassin de clientèle immédiat.", "signal_source": "Gouvernement, mai 2026"},
+  {"city": "Port-Gentil", "neighborhood": "Ntchengué", "sector": "pharmacie", "price_m2": null, "price_source": null, "price_date": null, "signal": "Zone neuve en aménagement (450 parcelles prévues, 250 en 1ère tranche) — équipements de santé encore à construire.", "signal_source": "Ministère du Logement, août 2026"},
+  {"city": "Port-Gentil", "neighborhood": "Ntchengué", "sector": "clinique-medicale", "price_m2": null, "price_source": null, "price_date": null, "signal": "Même zone : secteur en expansion, offre médicale à créer.", "signal_source": "Ministère du Logement, août 2026"},
+  {"city": "Port-Gentil", "neighborhood": "Ntchengué", "sector": "quincaillerie", "price_m2": null, "price_source": null, "price_date": null, "signal": "450 parcelles en cours d'aménagement — forte demande de matériaux de construction.", "signal_source": "Ministère du Logement, août 2026"},
+  {"city": "Port-Gentil", "neighborhood": "Nouvelle sortie sud", "sector": "station-service", "price_m2": null, "price_source": null, "price_date": null, "signal": "Future route de désenclavement routier de la ville — axe de transit à fort potentiel.", "signal_source": "Presse économique, 2026"},
+  {"city": "Port-Gentil", "neighborhood": "Nouvelle sortie sud", "sector": "lavage-auto", "price_m2": null, "price_source": null, "price_date": null, "signal": "Même axe : nouvelle route de sortie, trafic de transit croissant.", "signal_source": "Presse économique, 2026"},
+  {"city": "Port-Gentil", "neighborhood": "Centre-ville / Ntchengué", "sector": "boulangerie", "price_m2": null, "price_source": null, "price_date": null, "signal": "Budget municipal presque triplé en 2 ans (9,5 → 23,9 Mds FCFA) — dynamisme commercial croissant.", "signal_source": "Mairie de Port-Gentil, mai 2026"},
+  {"city": "Mouila", "neighborhood": "Centre-ville", "sector": "quincaillerie", "price_m2": 3000, "price_source": "SNI", "price_date": "2026-09-01", "signal": "Terrains SNI commercialisés à 3 000 FCFA/m² — accès facilité au foncier dans cette ville de l'intérieur.", "signal_source": "SNI, septembre 2026"}
+];
+
+function esc(v){
+  return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+let zones = ZONES_SECOURS;
+let horsLigne = true;
 let currentUser = null;
 
 function toggleEl(id){ document.getElementById(id).classList.toggle('hidden'); }
@@ -260,12 +289,23 @@ async function logout(){
 
 async function loadZones(){
   const { data, error } = await sb.from('zones').select('*').order('created_at', { ascending: true });
-  if (error) { document.getElementById('zones-grid').innerHTML = `<div class="empty-note">Erreur : ${error.message}</div>`; return; }
-  zones = data || [];
+  horsLigne = !!error;
+  if (!error) zones = data || [];
+  renderAll();
+}
+
+function renderAll(){
   populateFilters();
   renderKpis();
   renderZones();
 }
+
+function renderNote(){
+  const n = document.getElementById('offline-note');
+  n.textContent = I18N[currentLang].offline;
+  n.classList.toggle('hidden', !horsLigne || !pret);
+}
+let pret = false;
 
 function populateFilters(){
   const citySel = document.getElementById('filter-city');
@@ -273,8 +313,8 @@ function populateFilters(){
   const cities = [...new Set(zones.map(z=>z.city))].sort();
   const sectors = [...new Set(zones.map(z=>z.sector))];
   const prevCity = citySel.value, prevSector = sectorSel.value;
-  citySel.innerHTML = `<option value="">${I18N[currentLang].allCities}</option>` + cities.map(c=>`<option value="${c}">${c}</option>`).join('');
-  sectorSel.innerHTML = `<option value="">${I18N[currentLang].allSectors}</option>` + sectors.map(s=>`<option value="${s}">${I18N[currentLang].sectors[s]||s}</option>`).join('');
+  citySel.innerHTML = `<option value="">${I18N[currentLang].allCities}</option>` + cities.map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');
+  sectorSel.innerHTML = `<option value="">${I18N[currentLang].allSectors}</option>` + sectors.map(s=>`<option value="${esc(s)}">${esc(I18N[currentLang].sectors[s]||s)}</option>`).join('');
   citySel.value = prevCity; sectorSel.value = prevSector;
 }
 
@@ -285,6 +325,7 @@ function renderKpis(){
 }
 
 function renderZones(){
+  renderNote();
   const el = document.getElementById('zones-grid');
   const cityFilter = document.getElementById('filter-city').value;
   const sectorFilter = document.getElementById('filter-sector').value;
@@ -297,15 +338,15 @@ function renderZones(){
     card.className = 'zone-card';
     card.innerHTML = `
       <div class="zone-top">
-        <b>${z.neighborhood}</b>
-        <span class="sector-badge">${t.sectors[z.sector] || z.sector}</span>
+        <b>${esc(z.neighborhood)}</b>
+        <span class="sector-badge">${esc(t.sectors[z.sector] || z.sector)}</span>
       </div>
-      <div class="zone-city">${z.city}</div>
-      <div class="zone-signal">${z.signal}</div>
-      ${z.signal_source ? `<div class="zone-source">${t.source} : ${z.signal_source}</div>` : ''}
+      <div class="zone-city">${esc(z.city)}</div>
+      <div class="zone-signal">${esc(z.signal)}</div>
+      ${z.signal_source ? `<div class="zone-source">${t.source} : ${esc(z.signal_source)}</div>` : ''}
       ${z.price_m2 ? `<div class="zone-price">${Number(z.price_m2).toLocaleString('fr-FR')} FCFA/m²</div>` : ''}
-      ${z.price_source ? `<div class="zone-source">${t.source} : ${z.price_source}${z.price_date ? ' — ' + z.price_date : ''}</div>` : ''}
-      ${currentUser ? `<div class="zone-actions"><button class="btn-tiny danger" onclick="deleteZone('${z.id}')">Supprimer</button></div>` : ''}
+      ${z.price_source ? `<div class="zone-source">${t.source} : ${esc(z.price_source)}${z.price_date ? ' — ' + new Date(z.price_date + 'T00:00:00').toLocaleDateString(currentLang==='fr'?'fr-FR':'en-GB') : ''}</div>` : ''}
+      ${currentUser && z.id ? `<div class="zone-actions"><button class="btn-tiny danger" onclick="deleteZone('${z.id}')">Supprimer</button></div>` : ''}
     `;
     el.appendChild(card);
   });
@@ -338,10 +379,16 @@ async function deleteZone(id){
 
 /* ---- Boot ---- */
 (async function boot(){
-  if (!configured) return;
-  const { data } = await sb.auth.getSession();
-  if (data.session) { await onLoggedIn(); } else { document.getElementById('admin-link').classList.remove('hidden'); }
+  renderAll();
+  if (!configured) { pret = true; renderNote(); return; }
+  document.getElementById('admin-link').classList.remove('hidden');
+  try {
+    const { data } = await sb.auth.getSession();
+    if (data.session) await onLoggedIn();
+  } catch (e) { console.warn(e); }
   await loadZones();
+  pret = true;
+  renderNote();
 })();
 </script>
 </body>
