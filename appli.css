@@ -90,3 +90,17 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .attente i{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);flex:none;animation:tourne 1s linear infinite;}
 @keyframes tourne{to{transform:rotate(360deg);}}
 @media (prefers-reduced-motion:reduce){.attente i{animation-duration:4s;}}
+
+.prix{display:grid;grid-template-columns:1fr auto;gap:3px 12px;padding:11px 0;border-top:1px solid var(--line);font-size:15px;align-items:baseline;}
+.prix b{font-weight:600;}
+.prix strong{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums;}
+.prix small{grid-column:1/-1;color:var(--ink-soft);font-size:13px;line-height:1.45;}
+.province .sec{margin-top:22px;}
+.graphe{margin:0 0 8px;}
+.graphe ol{list-style:none;margin:14px 0 12px;padding:0;display:grid;gap:12px;}
+.graphe li{display:grid;grid-template-columns:1fr auto;gap:5px 12px;font-size:14.5px;align-items:baseline;}
+.graphe em{font-style:normal;font-weight:600;font-variant-numeric:tabular-nums;}
+.graphe i{grid-column:1/-1;height:10px;background:linear-gradient(var(--gold),var(--gold)) left/var(--w) 100% no-repeat,var(--surface-2);border-radius:0 4px 4px 0;}
+.graphe small{grid-column:1/-1;color:var(--ink-soft);font-size:12.5px;}
+.graphe li:hover i,.graphe li:focus-visible i{background-image:linear-gradient(#FFD666,#FFD666);}
+.anime details[open] .graphe i{transform-origin:left;animation:etire .6s calc(var(--i)*.06s) cubic-bezier(.2,.8,.3,1) both;}

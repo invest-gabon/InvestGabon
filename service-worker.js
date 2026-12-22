@@ -2,7 +2,7 @@
    Réseau d'abord (4 s max), sinon la copie enregistrée. Supabase n'est jamais mis en cache ici.
    Nouvelle version : changer VERSION ici, dans version.json et dans appli.js (APP_VERSION). */
 'use strict';
-const VERSION = '3.1.1';
+const VERSION = '3.2.0';
 const PREFIXE = 'invest-gabon-';
 const CACHE = PREFIXE + VERSION;
 const FICHIERS = ['./', './manifest.json', './appli.js', './appli.css', './vendor/supabase.js', './vendor/leaflet.js', './vendor/leaflet.css', './icones/icone-192.png', './icones/icone-512.png'];
