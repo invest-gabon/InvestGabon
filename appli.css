@@ -85,3 +85,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 [hidden]{display:none !important;}
 #toast{bottom:calc(84px + env(safe-area-inset-bottom));}
 #actions{margin-bottom:24px;}
+
+.attente{display:flex;gap:14px;align-items:center;font-size:15px;}
+.attente i{width:26px;height:26px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);flex:none;animation:tourne 1s linear infinite;}
+@keyframes tourne{to{transform:rotate(360deg);}}
+@media (prefers-reduced-motion:reduce){.attente i{animation-duration:4s;}}

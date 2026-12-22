@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.0.0';
+const APP_VERSION = '3.1.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -44,7 +44,11 @@ const T = {
   anuttc: ["ANUTTC (urbanisme et topographie)", 'ANUTTC (town planning and surveying)'], cadastre: ['Cadastre', 'Land registry'], cadastreP: ["Service assuré par l'ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Ancien standard : à essayer si le portable ne répond pas.", 'Handled by ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Older switchboard: try it if the mobile number does not answer.'], ministere: ["Ministère du Logement, de l'Habitat, de l'Urbanisme et du Cadastre", 'Ministry of Housing, Urban Planning and Land Registry'], mairie: ['Mairie', 'Town hall'], mairieKm: ['Mairie répertoriée la plus proche, à {k} km. Numéro non publié.', 'Nearest listed town hall, {k} km away. Number not published.'], mairieNon: ['Aucune mairie localisée à proximité dans les relevés.', 'No town hall located nearby in the listings.'],
   pdf: ['Télécharger la fiche en PDF', 'Download as PDF'], pdfC: ['Création du PDF…', 'Creating PDF…'], pdfOk: ['PDF téléchargé.', 'PDF downloaded.'], pdfKo: ['Le PDF n\'a pas pu être créé. Vérifiez votre réseau et réessayez.', 'The PDF could not be created. Check your network and try again.'],
   avert: ['Informations indicatives. Avant tout achat ou engagement, faites vérifier le terrain par l\'ANUTTC et la mairie.', 'For guidance only. Before any purchase or commitment, have the land checked by ANUTTC and the town hall.'],
-  payT: ['Débloquer ce lieu', 'Unlock this place'], payP: ['{p} FCFA, une seule fois. La fiche reste ensuite accessible.', '{p} FCFA, once. The page then stays available.'], pay1: ['1. Envoyez {p} FCFA à ce numéro', '1. Send {p} FCFA to this number'], titulaire: ['Au nom de', 'Account name'], pay2: ['2. Indiquez votre paiement', '2. Tell us about your payment'], payTel: ['Numéro qui a payé', 'Number that paid'], payRef: ['Référence reçue par SMS', 'Reference received by SMS'], paySend: ["J'ai payé, vérifier", 'I have paid, check it'], payOk: ['Paiement transmis. La fiche s\'ouvrira dès qu\'il sera vérifié.', 'Payment sent for checking. The page will open once it is verified.'], payAtt: ['Votre paiement est en cours de vérification. Touchez Actualiser dans quelques minutes.', 'Your payment is being checked. Tap Refresh in a few minutes.'], payRefus: ['Votre dernier paiement n\'a pas été retrouvé. Vérifiez la référence et recommencez.', 'Your last payment was not found. Check the reference and try again.'],
+  payT: ['Débloquer ce lieu', 'Unlock this place'], payP: ['{p} FCFA, une seule fois. La fiche reste ensuite accessible.', '{p} FCFA, once. The page then stays available.'], pay1: ['1. Envoyez {p} FCFA à ce numéro', '1. Send {p} FCFA to this number'], titulaire: ['Au nom de', 'Account name'], pay2: ['2. Indiquez votre paiement', '2. Tell us about your payment'], payTel: ['Numéro qui a payé', 'Number that paid'], payRef: ['Référence reçue par SMS', 'Reference received by SMS'], paySend: ["J'ai payé, vérifier", 'I have paid, check it'], payOk: ['Paiement transmis. La fiche s\'ouvrira dès qu\'il sera vérifié.', 'Payment sent for checking. The page will open once it is verified.'],  payAtt: ['Vérification de votre paiement… La fiche s\'ouvrira toute seule dès sa confirmation. Vous pouvez aussi quitter cette page et revenir plus tard.', 'Checking your payment… The page will open by itself once it is confirmed. You can also leave and come back later.'],
+  merciT: ['Merci pour votre paiement', 'Thank you for your payment'], merciP: ['Vos {p} FCFA ont bien été reçus et {l} est débloqué. Votre facture {n} se télécharge. Bonne réussite dans votre projet !', 'Your {p} FCFA have been received and {l} is unlocked. Your invoice {n} is downloading. Good luck with your project!'],
+  voirLieu: ['Voir le lieu', 'See the place'], retelecharger: ['Télécharger la facture', 'Download the invoice'], factures: ['Mes factures', 'My invoices'], factVide: ['Aucun paiement pour le moment.', 'No payment yet.'],
+  facture: ['Facture', 'Invoice'], fNo: ['Numéro', 'Number'], fDate: ['Date du paiement', 'Payment date'], fVendeur: ['Vendeur', 'Seller'], fClient: ['Client', 'Customer'], fDesc: ['Description', 'Description'], fMontant: ['Montant', 'Amount'], fTotal: ['Total payé', 'Total paid'], fAcces: ['Accès à la fiche : {l}', 'Access to the page: {l}'], fMoyen: ['Moyen de paiement', 'Payment method'], fRef: ['Référence', 'Reference'], fPayeur: ['Numéro payeur', 'Paying number'], fPaye: ['PAYÉE', 'PAID'],
+  fMerci: ['Merci pour votre confiance. Nous vous souhaitons une belle réussite dans votre projet au Gabon.', 'Thank you for your trust. We wish you every success with your project in Gabon.'], payRefus: ['Votre dernier paiement n\'a pas été retrouvé. Vérifiez la référence et recommencez.', 'Your last payment was not found. Check the reference and try again.'],
   REFERENCE_INVALIDE: ['La référence doit avoir 6 caractères au minimum, comme dans le SMS.', 'The reference needs at least 6 characters, as in the SMS.'], REFERENCE_DEJA_UTILISEE: ['Cette référence a déjà été utilisée.', 'This reference has already been used.'], DEJA_DECLARE: ['Un paiement est déjà déclaré pour ce lieu.', 'A payment is already declared for this place.'], TROP_EN_ATTENTE: ['Attendez la vérification de vos paiements précédents.', 'Wait for your earlier payments to be checked.'],
   deconnexion: ['Se déconnecter', 'Sign out'], supprimer: ['Supprimer mon compte', 'Delete my account'], supprimerQ: ['Votre compte, vos lieux débloqués et vos paiements seront effacés. C\'est définitif.', 'Your account, unlocked places and payments will be erased. This cannot be undone.'], annuler: ['Annuler', 'Cancel'], supprime: ['Compte supprimé.', 'Account deleted.'], oubli: ['Mot de passe oublié ? Contactez l\'administrateur de l\'application.', 'Forgot your password? Contact the app administrator.']
 };
@@ -209,7 +213,8 @@ async function ouvrirLieu(id) {
     const { data, error } = await sb.rpc('acceder_lieu', { p_lieu: id });
     if (error) throw error;
     f = data.fiche; p = data.paiement;
-    if (f) { const g = lire('fiches') || {}; g[id] = f; garder('fiches', g); if (!cat.ouverts.includes(id)) { cat.ouverts.unshift(id); garder('cat', cat); } }
+    if (f && !cat.admin) remettreFacture(id);
+    if (f) { cat.attente = cat.attente.filter(x => x !== id); const g = lire('fiches') || {}; g[id] = f; garder('fiches', g); if (!cat.ouverts.includes(id)) { cat.ouverts.unshift(id); garder('cat', cat); } }
   } catch (e) {
     f = (lire('fiches') || {})[id]; local = !!f;
     if (!f) { if (moi !== jeton) return; poser(`${tete}<h2 class="titre">${esc(l.n)}</h2><p class="vide">${t(code(e))}</p>`, false); brancher(); return; }
@@ -322,7 +327,7 @@ async function creerPdf(f) {
 /* ===================== PAIEMENT ===================== */
 function vuePaiement(l, p, tete) {
   const ops = [['airtel', 'Airtel Money', p.airtel], ['moov', 'Moov Money (Mobicash)', p.moov]].filter(o => o[2]);
-  if (p.attente) { poser(`${tete}<h2 class="titre">${esc(l.n)}</h2><div class="avis">${t('payAtt')}</div>`); return; }
+  if (p.attente) { poser(`${tete}<h2 class="titre">${esc(l.n)}</h2><div class="avis attente"><i></i><span>${t('payAtt')}</span></div>`); guetter(l.id); return; }
   poser(`${tete}<h2 class="titre">${t('payT')}</h2><p class="sous"><b>${esc(l.n)}</b> · ${t('payP', { p: nb(p.prix) })}</p>${p.refuse ? `<div class="avis">${t('payRefus')}</div>` : ''}
   <form class="carte form" id="f-pay" novalidate><b>${t('pay1', { p: nb(p.prix) })}</b>
     <div class="pays" style="margin:12px 0 20px">${ops.map((o, i) => `<label class="case" style="margin:0"><input type="radio" name="op" value="${o[0]}" ${i ? '' : 'checked'}><span>${o[1]}<br><span class="numero">${esc(o[2])}</span></span></label>`).join('')}${p.titulaire ? `<p class="aide">${t('titulaire')} : ${esc(p.titulaire)}</p>` : ''}</div>
@@ -335,17 +340,66 @@ function vuePaiement(l, p, tete) {
     try {
       const { error } = await sb.rpc('declarer_paiement', { p_lieu: l.id, p_operateur: document.querySelector('[name=op]:checked').value, p_telephone: normaliser($('p-tel').value), p_reference: $('p-ref').value });
       if (error) throw error;
-      cat.attente.push(l.id); toast(t('payOk'), 6000); ouvrirLieu(l.id);
+      cat.attente.push(l.id); ouvrirLieu(l.id);
     } catch (x) { $('err').textContent = t(code(x)); b.disabled = false; }
   };
 }
 
+/* Pendant l'attente, on redemande la fiche : toutes les 5 s, puis plus lentement */
+async function guetter(id) {
+  const moi = jeton;
+  for (let n = 0; moi === jeton && n < 200; n++) {
+    await new Promise(ok => setTimeout(ok, n < 24 ? 5000 : 15000));
+    if (moi !== jeton || document.hidden) continue;
+    try { const { data, error } = await sb.rpc('acceder_lieu', { p_lieu: id }); if (moi === jeton && !error && (data.fiche || !data.paiement.attente)) return ouvrirLieu(id); } catch { /* réseau : on réessaie */ }
+  }
+}
+const nomOp = o => o === 'airtel' ? 'Airtel Money' : 'Moov Money';
+async function remettreFacture(id) {
+  try {
+    const { data, error } = await sb.rpc('mes_factures'); if (error) return;
+    const f = data.find(x => x.lieu_id === id && !x.remise); if (!f) return;
+    await sb.rpc('facture_remise', { p_no: f.no });
+    dialogue(t('merciT'), `<p>${t('merciP', { p: nb(f.montant), l: esc(f.lieu), n: esc(f.no) })}</p>`, [[t('voirLieu')], [t('retelecharger'), () => creerFacture(f)]]);
+    creerFacture(f);
+  } catch { /* la facture reste disponible dans Compte */ }
+}
+async function creerFacture(f) {
+  try {
+    if (!window.jspdf) await charger('vendor/jspdf.umd.min.js');
+    const p = new window.jspdf.jsPDF({ unit: 'mm', format: 'a5' }), W = 148, M = 14, v = f.vendeur || {};
+    const net = x => String(x ?? '').replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u202F\u00A0]/g, ' ').replace(/œ/g, 'oe');
+    const e = (x, X, Y, o = {}) => { p.setFont('helvetica', o.gras ? 'bold' : 'normal'); p.setFontSize(o.t || 10.500); p.setTextColor(...(o.c || [25, 25, 25])); const l = p.splitTextToSize(net(x), o.w || W - 2 * M); p.text(l, X, Y, { align: o.a || 'left' }); return Y + l.length * (o.t || 10.500) * .45; };
+    const gris = [95, 95, 95], vert = [18, 59, 44], or = [242, 195, 61];
+    p.setFillColor(...vert); p.rect(0, 0, W, 27, 'F'); e('Invest Gabon', M, 17, { gras: 1, t: 17, c: or }); e(t('facture'), W - M, 17, { gras: 1, t: 15, c: [255, 255, 255], a: 'right' });
+    let y = 38; e(`${t('fNo')} : ${f.no}`, M, y, { gras: 1 }); e(`${t('fDate')} : ${new Date(f.le).toLocaleString(langue ? 'en-GB' : 'fr-FR', { timeZone: 'Africa/Libreville', dateStyle: 'short', timeStyle: 'short' })}`, W - M, y, { a: 'right' });
+    y = 50; e(t('fVendeur'), M, y, { c: gris, t: 9 }); e(t('fClient'), 80, y, { c: gris, t: 9 }); y += 5.500;
+    let a = e(v.nom || 'Invest Gabon', M, y, { gras: 1, w: 60 }); a = e(v.telephone || '', M, a + .5, { w: 60 }); if (v.mentions) a = e(v.mentions, M, a + .5, { w: 60, t: 9 });
+    const b = e(f.client ? '+' + f.client : '-', 80, y, { gras: 1, w: 54 });
+    y = Math.max(a, b) + 7; p.setFillColor(235, 240, 236); p.rect(M, y - 5.500, W - 2 * M, 8.500, 'F'); e(t('fDesc'), M + 3, y, { gras: 1 }); e(t('fMontant'), W - M - 3, y, { gras: 1, a: 'right' });
+    y += 10; e(`${nb(f.montant)} FCFA`, W - M - 3, y, { a: 'right' }); y = e(t('fAcces', { l: [f.lieu, f.commune, f.province].filter(Boolean).join(', ') }), M + 3, y, { w: 82 });
+    y += 3; p.setDrawColor(200); p.line(M, y, W - M, y); y += 8; e(t('fTotal'), M + 3, y, { gras: 1, t: 13 }); e(`${nb(f.montant)} FCFA`, W - M - 3, y, { gras: 1, t: 13, a: 'right' });
+    y += 13; [[t('fMoyen'), nomOp(f.operateur)], [t('fRef'), f.reference], [t('fPayeur'), '+' + f.telephone]].forEach(([k, x]) => { e(k, M, y, { c: gris }); e(x, 58, y); y += 6.500; });
+    p.setDrawColor(46, 125, 80); p.setLineWidth(.8); p.roundedRect(W - M - 32, y - 9, 32, 12, 2, 2); e(t('fPaye'), W - M - 16, y - 1.300, { gras: 1, t: 13, c: [46, 125, 80], a: 'center' });
+    y += 15; y = e(t('fMerci'), M, y, { gras: 1, c: vert, t: 11.500 });
+    e('Invest Gabon - invest-gabon.github.io/InvestGabon', W / 2, 201, { c: gris, t: 8.500, a: 'center' });
+    p.save(`Facture ${f.no}.pdf`);
+  } catch (x) { console.error(x); toast(t('pdfKo')); }
+}
+
 /* ===================== COMPTE ET ADMINISTRATION ===================== */
 function vueCompte(entre) {
-  poser(`<h2 class="titre">${t('compte')}</h2><p class="sous">${cat.admin ? 'Administrateur' : '+' + esc(cat.telephone)}</p><div id="admin"></div>
+  poser(`<h2 class="titre">${t('compte')}</h2><p class="sous">${cat.admin ? 'Administrateur' : '+' + esc(cat.telephone)}</p><div id="admin"></div>${cat.admin ? '' : `<h3 class="sec">${t('factures')}</h3><div id="factures" style="margin-bottom:26px"><p class="aide">${t('chargement')}</p></div>`}
   <p><button type="button" class="btn btn-secondary large" id="b-sortir">${t('deconnexion')}</button></p><p><button type="button" class="lien" id="b-confid" style="min-height:44px">${t('confid')}</button></p>${cat.admin ? '' : `<p><button type="button" class="lien" id="b-suppr" style="min-height:44px">${t('supprimer')}</button></p>`}<p class="aide">Version ${APP_VERSION}</p>`, entre);
   $('b-sortir').onclick = sortir; $('b-confid').onclick = confidentialite;
+  if (!cat.admin) vueFactures();
   if (cat.admin) vueAdmin(); else $('b-suppr').onclick = () => dialogue(t('supprimer'), `<p>${t('supprimerQ')}</p>`, [[t('supprimer'), async () => { const { error } = await sb.rpc('supprimer_mon_compte'); if (error) return toast(t(code(error))); await sortir(); toast(t('supprime')); }], [t('annuler')]]);
+}
+async function vueFactures() {
+  let l = []; try { const { data, error } = await sb.rpc('mes_factures'); if (error) throw error; l = data; } catch (e) { if ($('factures')) $('factures').innerHTML = `<p class="aide">${t(code(e))}</p>`; return; }
+  const z = $('factures'); if (!z) return;
+  z.innerHTML = l.length ? l.map((f, i) => `<div class="contact"><b>${esc(f.lieu)} · ${nb(f.montant)} FCFA</b><small>${esc(f.no)} · ${new Date(f.le).toLocaleDateString(langue ? 'en-GB' : 'fr-FR')}</small><button type="button" class="btn btn-secondary" data-f="${i}">${t('retelecharger')}</button></div>`).join('') : `<p class="aide">${t('factVide')}</p>`;
+  z.querySelectorAll('[data-f]').forEach(b => b.onclick = () => creerFacture(l[+b.dataset.f]));
 }
 async function sortir() { try { await sb.auth.signOut({ scope: 'local' }); } catch { /* déjà déconnecté */ } session = null; cat = null; ['cat', 'fiches'].forEach(k => garder(k, null)); onglet = 'explorer'; mode = 'connecter'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); afficher(); }
 async function vueAdmin() {
@@ -356,12 +410,21 @@ async function vueAdmin() {
   <h3 class="sec">Paiements à vérifier</h3>${d.attente.length ? d.attente.map(p => `<div class="contact"><b>${esc(p.lieu)} · ${nb(p.montant)} FCFA</b><small>${p.operateur === 'airtel' ? 'Airtel Money' : 'Moov Money'} · +${esc(p.telephone)}<br>Référence : <span class="numero" style="font-size:15px">${esc(p.reference)}</span><br>${new Date(p.le).toLocaleString('fr-FR')}</small><div class="btns"><button type="button" class="btn btn-primary" style="width:auto" data-ok="${p.id}">Argent reçu, débloquer</button><button type="button" class="btn btn-secondary" data-non="${p.id}">Non reçu</button></div></div>`).join('') : '<p class="aide">Aucun paiement en attente.</p>'}
   <h3 class="sec">Réglages du paiement</h3><form class="carte form" id="f-reg"><label class="case" style="margin-top:0"><input type="checkbox" id="r-actif" ${r.paiement_actif ? 'checked' : ''}><span>Faire payer chaque lieu</span></label>
   <div class="field"><label for="r-prix">Prix par lieu (FCFA)</label><input id="r-prix" type="number" min="1" value="${r.prix}"></div><div class="field"><label for="r-airtel">Numéro Airtel Money</label><input id="r-airtel" type="tel" value="${esc(r.airtel_numero)}"></div><div class="field"><label for="r-moov">Numéro Moov Money (Mobicash)</label><input id="r-moov" type="tel" value="${esc(r.moov_numero)}"></div><div class="field"><label for="r-tit">Nom affiché du titulaire</label><input id="r-tit" value="${esc(r.titulaire)}"></div><button class="btn btn-primary">Enregistrer</button></form>
+  <h3 class="sec">Déblocage automatique</h3><p class="aide">Votre téléphone Android transfère les SMS Airtel Money à l'application, qui débloque le lieu sans vous. Installez l'application MacroDroid, puis copiez ces trois éléments dans la macro.</p>
+  <div class="contact"><b>1. Adresse</b><small style="word-break:break-all">${URL_SB}/functions/v1/sms-paiement</small><button type="button" class="btn btn-secondary" data-copie="${URL_SB}/functions/v1/sms-paiement">Copier</button></div>
+  <div class="contact"><b>2. Clé secrète (en-tête x-cle)</b><small>Ne la montrez à personne : elle permet de débloquer des lieux.</small><div class="btns"><button type="button" class="btn btn-secondary" data-copie="${esc(r.cle_sms)}">Copier la clé</button><button type="button" class="btn btn-secondary" id="b-cle">Changer la clé</button></div></div>
+  <div class="contact"><b>3. Contenu du message</b><small>{sms_number}<br>{sms_message}</small><button type="button" class="btn btn-secondary" data-copie="{sms_number}\n{sms_message}">Copier</button></div>
+  <h3 class="sec">Derniers SMS reçus par l'application</h3>${d.sms.length ? d.sms.map(x => `<div class="contact"><b>${{ recu: 'En attente du client', utilise: 'Lieu débloqué', rejete: 'Ignoré' }[x.etat]}${x.montant ? ' · ' + nb(x.montant) + ' FCFA' : ''}</b><small>Expéditeur : ${esc(x.expediteur)} · ${new Date(x.le).toLocaleString('fr-FR')}<br>${esc(x.texte)}</small></div>`).join('') : '<p class="aide">Aucun SMS reçu pour le moment.</p>'}
+  <form class="carte form" id="f-auto" style="margin-top:14px"><div class="field"><label for="a-exp">Expéditeurs acceptés</label><input id="a-exp" value="${esc(r.expediteurs)}"><p class="aide">Le nom exact affiché en haut des SMS Airtel Money. Séparez par une virgule. Un numéro de téléphone ordinaire est toujours refusé.</p></div><div class="field"><label for="a-men">Mentions sur la facture (NIF, RCCM, adresse)</label><input id="a-men" value="${esc(r.mentions)}"></div><button class="btn btn-primary">Enregistrer</button></form>
   <h3 class="sec">Projets et prix repérés</h3><form class="carte form" id="f-zone"><div class="field"><label for="z-v">Ville</label><select id="z-v">${cat.lieux.filter(l => l.t === 'ville').map(l => `<option>${esc(l.n)}</option>`).join('')}</select></div><div class="field"><label for="z-q">Quartier ou zone</label><input id="z-q" required></div><div class="field"><label for="z-s">Secteur</label><select id="z-s">${secteurs.map(s => `<option value="${s.code}">${esc(s.nom)}</option>`).join('')}</select></div><div class="field"><label for="z-i">Projet ou constat</label><input id="z-i" required></div><div class="field"><label for="z-o">Source et date</label><input id="z-o" required></div><div class="field"><label for="z-p">Prix au m² (FCFA, facultatif)</label><input id="z-p" type="number" min="0"></div><div class="field"><label for="z-po">Source du prix</label><input id="z-po"></div><button class="btn btn-primary">Ajouter</button></form>
   <details style="margin:14px 0 24px"><summary class="lien" style="min-height:44px;padding:12px 0">Voir et supprimer (${(z.data || []).length})</summary>${(z.data || []).map(x => `<div class="contact"><b>${esc(x.neighborhood)}</b><small>${esc(x.city)} · ${esc(nomSecteur(x.sector))}</small><button type="button" class="btn-tiny danger" data-zone="${x.id}">Supprimer</button></div>`).join('')}</details>`;
   const agir = async (q, ok) => { const { error } = await q; toast(error ? (String(error.message).includes('NUMERO_REQUIS') ? 'Indiquez au moins un numéro pour recevoir les paiements.' : t(code(error))) : ok); if (!error) vueAdmin(); };
   h.querySelectorAll('[data-ok]').forEach(b => b.onclick = () => { b.disabled = true; agir(sb.rpc('admin_traiter', { p_id: +b.dataset.ok, p_ok: true }), 'Lieu débloqué.'); });
   h.querySelectorAll('[data-non]').forEach(b => b.onclick = () => dialogue('Paiement non reçu ?', '<p>La personne devra déclarer un nouveau paiement.</p>', [['Confirmer', () => agir(sb.rpc('admin_traiter', { p_id: +b.dataset.non, p_ok: false }), 'Paiement refusé.')], [t('annuler')]]));
   h.querySelectorAll('[data-zone]').forEach(b => b.onclick = () => dialogue('Supprimer ce projet ?', '<p>Il disparaîtra des fiches.</p>', [['Supprimer', () => agir(sb.from('zones').delete().eq('id', b.dataset.zone), 'Projet supprimé.')], [t('annuler')]]));
+  h.querySelectorAll('[data-copie]').forEach(b => b.onclick = async () => { try { await navigator.clipboard.writeText(b.dataset.copie); toast('Copié.'); } catch { toast('Copie impossible sur ce navigateur. Ouvrez la page dans Chrome.'); } });
+  $('b-cle').onclick = () => dialogue('Changer la clé ?', '<p>Il faudra copier la nouvelle clé dans MacroDroid, sinon les paiements ne se débloqueront plus tout seuls.</p>', [['Changer la clé', () => agir(sb.rpc('admin_auto', { p_expediteurs: $('a-exp').value, p_mentions: $('a-men').value, p_nouvelle_cle: true }), 'Clé changée.')], [t('annuler')]]);
+  $('f-auto').onsubmit = e => { e.preventDefault(); agir(sb.rpc('admin_auto', { p_expediteurs: $('a-exp').value, p_mentions: $('a-men').value, p_nouvelle_cle: false }), 'Réglages enregistrés.'); };
   $('f-reg').onsubmit = e => { e.preventDefault(); agir(sb.rpc('admin_reglages', { p_actif: $('r-actif').checked, p_prix: Math.max(1, +$('r-prix').value || 100), p_airtel: $('r-airtel').value, p_moov: $('r-moov').value, p_titulaire: $('r-tit').value }), 'Réglages enregistrés.'); };
   $('f-zone').onsubmit = e => { e.preventDefault(); agir(sb.from('zones').insert({ city: $('z-v').value, neighborhood: $('z-q').value.trim(), sector: $('z-s').value, signal: $('z-i').value.trim(), signal_source: $('z-o').value.trim(), price_m2: $('z-p').value ? +$('z-p').value : null, price_source: $('z-po').value.trim() || null, price_date: $('z-p').value ? new Date().toISOString().slice(0, 10) : null }), 'Projet ajouté.'); };
 }
