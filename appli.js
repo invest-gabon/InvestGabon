@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.2.0';
+const APP_VERSION = '3.3.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -24,7 +24,7 @@ const T = {
   tel: ['Numéro de téléphone', 'Phone number'], telAide: ['Exemple : 077 12 34 56. Hors du Gabon, commencez par + et l\'indicatif du pays.', 'Example: 077 12 34 56. Outside Gabon, start with + and the country code.'], mdp: ['Mot de passe', 'Password'], mdpAide: ['8 caractères au minimum. Notez-le : il ne peut pas être renvoyé par SMS.', 'At least 8 characters. Write it down: it cannot be sent by SMS.'], voir: ['Afficher', 'Show'], cacher: ['Masquer', 'Hide'],
   accord: ["J'accepte que mon numéro serve à gérer mon compte.", 'I agree that my number is used to manage my account.'], confid: ['Lire la confidentialité', 'Read the privacy notice'],
   confidT: ['Confidentialité', 'Privacy'],
-  confidP: ["<p>Nous enregistrons votre numéro, votre mot de passe chiffré, les lieux consultés et vos paiements déclarés.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri.</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>We store your number, your encrypted password, the places you open and the payments you declare.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri.</p><p>You can delete your account and data at any time in the Account tab.</p>'],
+  confidP: ["<p>Nous enregistrons votre numéro, votre mot de passe chiffré, les lieux consultés et vos paiements déclarés.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri et le plan d'OpenFreeMap.</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>We store your number, your encrypted password, the places you open and the payments you declare.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri and the map from OpenFreeMap.</p><p>You can delete your account and data at any time in the Account tab.</p>'],
   TELEPHONE_INVALIDE: ['Ce numéro n\'est pas valide. Vérifiez les chiffres.', 'This number is not valid. Check the digits.'], MOT_DE_PASSE_COURT: ['Le mot de passe doit avoir 8 caractères au minimum.', 'The password needs at least 8 characters.'], MOT_DE_PASSE_FAIBLE: ['Ce mot de passe est trop facile à deviner. Choisissez-en un autre.', 'This password is too easy to guess. Choose another one.'], ACCORD_REQUIS: ['Cochez la case pour continuer.', 'Tick the box to continue.'],
   DEJA_INSCRIT: ['Ce numéro a déjà un compte. Touchez « Se connecter ».', 'This number already has an account. Tap “Sign in”.'], TROP_ESSAIS: ['Trop d\'essais. Réessayez dans une heure.', 'Too many attempts. Try again in an hour.'], IDENTIFIANTS: ['Numéro ou mot de passe incorrect.', 'Wrong number or password.'], RESEAU: ['Pas de connexion. Vérifiez votre réseau et réessayez.', 'No connection. Check your network and try again.'], ERREUR: ['Une erreur est survenue. Réessayez dans un instant.', 'Something went wrong. Try again in a moment.'],
   gpsT: ['Activez la localisation', 'Turn on location'], gpsP: ["L'application en a besoin pour tracer l'itinéraire entre vous et le lieu choisi. Votre position n'est pas enregistrée.", 'The app needs it to draw the route between you and the place you choose. Your location is not stored.'], gpsB: ['Activer la localisation', 'Turn on location'], gpsC: ['Recherche de votre position…', 'Finding your location…'],
@@ -42,7 +42,14 @@ const T = {
   manqT: ['Activités absentes des relevés', 'Activities missing from the listings'], manqP: ['Aucun établissement répertorié à moins de {r} km. À confirmer sur le terrain.', 'No business listed within {r} km. To be confirmed on site.'], manqNon: ['Toutes les activités suivies ont au moins un établissement répertorié.', 'Every tracked activity has at least one listed business.'],  prixT: ['Prix des terrains au m²', 'Land prices per m²'], regularisation: ["Tarif de l'État", 'State rate'], officiel: ['Prix officiel', 'Official price'], ancien: ['Ancienne grille officielle', 'Older official price list'], annonce: ['Prix demandé dans {n} annonce(s)', 'Asking price in {n} listing(s)'],
   marche: ['Marché privé : de {a} à {b} FCFA/m² demandés dans {n} annonces. Le détail par quartier est dans chaque fiche.', 'Private market: {a} to {b} FCFA/m² asked in {n} listings. Details per neighbourhood are in each page.'], marcheNon: ['Pas assez d\'annonces fiables pour donner un prix du marché privé.', 'Not enough reliable listings to give a private market price.'],
   prixAvis: ['Un prix demandé n\'est pas un prix de vente. Il varie selon le titre foncier, l\'accès et la surface.', 'An asking price is not a sale price. It depends on the land title, access and size.'], toutProv: ['Toute la province', 'Whole province'],
-  potT: ['Opportunités dans la province', 'Opportunities in the province'], potP: ['Note sur 100. Plus la barre est longue, plus l\'activité est rare dans la province par rapport au reste du pays, et porteuse au Gabon.', 'Score out of 100. The longer the bar, the rarer the activity is here compared with the rest of the country, and the stronger the sector is in Gabon.'], potN: ['{n} répertorié(s)', '{n} listed'], potFaible: ['À prendre avec prudence : seulement {n} établissements répertoriés dans la province.', 'Use with caution: only {n} businesses listed in the province.'], potSrc: ['Calcul Invest Gabon sur {n} établissements OpenStreetMap, 2026.', 'Invest Gabon calculation on {n} OpenStreetMap businesses, 2026.'],
+  potT: ['Activités en vogue dans la province', 'Trending activities in the province'], potP: ['Note sur 100, avec les mêmes couleurs que la carte.', 'Score out of 100, with the same colours as the map.'], potN: ['{n} répertorié(s)', '{n} listed'], potE: ['Estimation, sans relevé de commerces', 'Estimate, no business listing'], potPlus: ['Voir toutes les activités en vogue', 'Show all trending activities'], potFaible: ['À prendre avec prudence : seulement {n} établissements répertoriés dans la province.', 'Use with caution: only {n} businesses listed in the province.'], potSrc: ['Calcul Invest Gabon, 2026. Activités relevées : rareté dans la province et dynamique du secteur, sur {n} établissements OpenStreetMap. Estimations : filières connues ou population de la province, et dynamique du secteur.', 'Invest Gabon calculation, 2026. Listed activities: scarcity in the province and sector momentum, from {n} OpenStreetMap businesses. Estimates: known industries or population of the province, and sector momentum.'],
+  carteT: ['Carte des opportunités', 'Opportunity map'], activite: ['Activité en vogue', 'Trending activity'], toutes: ['Toutes les activités en vogue', 'All trending activities'],
+  niv3: ['Attrayante', 'Attractive'], niv2: ['Peu attrayante', 'Less attractive'], niv1: ['Pas attrayante', 'Not attractive'], niv0: ['Non notée', 'Not rated'],
+  carteP: ['Touchez une province. Zoomez pour voir les villes, puis les quartiers.', 'Tap a province. Zoom in to see towns, then neighbourhoods.'], carteA: ['Repère relatif : chaque lieu est comparé aux autres lieux du Gabon. Ce n\'est pas une garantie de réussite.', 'Relative guide: each place is compared with other places in Gabon. It is not a guarantee of success.'],
+  carteNon: ['La carte ne peut pas s\'afficher. Vérifiez votre réseau, puis actualisez. Les graphiques par province restent disponibles plus bas.', 'The map cannot be shown. Check your network, then refresh. Province charts are still available below.'],
+  verts: ['{n} activités en vogue sur {m} y sont attrayantes.', '{n} of {m} trending activities are attractive here.'], noteP: ['{s} : {i}/100', '{s}: {i}/100'], voirGraphe: ['Voir le graphique', 'See the chart'], ouvrirFiche: ['Ouvrir la fiche', 'Open the page'], toutPays: ['Tout le Gabon', 'All of Gabon'],
+  projT: ['Grands projets', 'Major projects'], approx: ['Position approximative.', 'Approximate location.'], voirCarte: ['Voir sur la carte', 'See on the map'],
+  deuxDoigts: ['Utilisez deux doigts pour déplacer la carte', 'Use two fingers to move the map'], ctrl: ['Ctrl + molette pour zoomer', 'Ctrl + scroll to zoom'], plein: ['Plein écran', 'Full screen'], quitter: ['Quitter le plein écran', 'Exit full screen'], plus: ['Zoomer', 'Zoom in'], moins: ['Dézoomer', 'Zoom out'], plan: ['Plan', 'Map'], satellite: ['Satellite', 'Satellite'],
   filT: ['Filières de la province', 'Main industries of the province'],
   sigT: ['Projets et prix repérés', 'Projects and prices spotted'], contT: ['Contacter une administration', 'Contact an authority'], appeler: ['Appeler', 'Call'], ecrire: ['Écrire', 'Email'], situer: ['Situer', 'Locate'], chercherMairie: ['Chercher sur la carte', 'Search on the map'],
   anuttc: ["ANUTTC (urbanisme et topographie)", 'ANUTTC (town planning and surveying)'], cadastre: ['Cadastre', 'Land registry'], cadastreP: ["Service assuré par l'ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Ancien standard : à essayer si le portable ne répond pas.", 'Handled by ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Older switchboard: try it if the mobile number does not answer.'], ministere: ["Ministère du Logement, de l'Habitat, de l'Urbanisme et du Cadastre", 'Ministry of Housing, Urban Planning and Land Registry'], mairie: ['Mairie', 'Town hall'], mairieKm: ['Mairie répertoriée la plus proche, à {k} km. Numéro non publié.', 'Nearest listed town hall, {k} km away. Number not published.'], mairieNon: ['Aucune mairie localisée à proximité dans les relevés.', 'No town hall located nearby in the listings.'],
@@ -179,17 +186,23 @@ const boutonLieu = l => { const c = l.c && lieu(l.c); return `<button type="butt
 const fourchette = x => x.a === x.b ? nb(x.a) : nb(x.a) + ' – ' + nb(x.b);
 const nomType = x => t(x.t, { n: x.n });
 const lignePrix = x => `<div class="prix"><b>${esc(x.z === 'Toute la province' ? t('toutProv') : x.z)}</b><strong>${fourchette(x)} FCFA</strong><small>${nomType(x)}${x.d ? '. ' + esc(x.d) : ''}<br>${t('source')} : ${esc(x.s)}, ${esc(x.q)}</small></div>`;
+/* Niveaux : 3 attrayante, 2 peu attrayante, 1 pas attrayante. La carte et le graphique utilisent la même note. */
+const niveauNote = i => i >= 65 ? 3 : i >= 45 ? 2 : 1;
+const legende = () => `<p class="legende">${[3, 2, 1].map(n => `<span class="n${n}"><i></i>${t('niv' + n)}</span>`).join('')}</p>`;
+const barre = (x, i) => { const n = niveauNote(x.i); return `<li class="n${n}" style="--w:${x.i}%;--i:${i}"><span>${esc(nomSecteur(x.s))}</span><em>${x.i}</em><i></i><small>${t('niv' + n)} · ${x.n == null ? t('potE') : t('potN', { n: nb(x.n) })}</small></li>`; };
 const blocProvince = p => `${p.prix ? `<h3 class="sec">${t('prixT')}</h3>${p.prix.map(lignePrix).join('')}<p class="aide">${p.marche ? t('marche', { a: nb(p.marche.a), b: nb(p.marche.b), n: p.marche.n }) : t('marcheNon')}</p>` : ''}
-  ${p.pot ? `<figure class="graphe"><figcaption><h3 class="sec">${t('potT')}</h3><p class="aide">${t('potP')}</p></figcaption><ol>${p.pot.map((x, i) => `<li tabindex="0" style="--w:${x.i}%;--i:${i}"><span>${esc(nomSecteur(x.s))}</span><em>${x.i}</em><i></i><small>${t('potN', { n: nb(x.n) })}</small></li>`).join('')}</ol><p class="aide">${p.nb < 60 ? `<b>${t('potFaible', { n: nb(p.nb) })}</b> ` : ''}${t('potSrc', { n: nb(p.nb) })}</p></figure>` : ''}`;
+  ${p.pot ? `<figure class="graphe"><figcaption><h3 class="sec">${t('potT')}</h3><p class="aide">${t('potP')}</p></figcaption>${legende()}<ol>${p.pot.slice(0, 6).map(barre).join('')}</ol>${p.pot.length > 6 ? `<details class="suite"><summary class="lien">${t('potPlus')}</summary><ol>${p.pot.slice(6).map(barre).join('')}</ol></details>` : ''}<p class="aide">${p.nb < 60 ? `<b>${t('potFaible', { n: nb(p.nb) })}</b> ` : ''}${t('potSrc', { n: nb(p.nb) })}</p></figure>` : ''}`;
 const compte = (n, k) => n + ' ' + (n > 1 ? t(k) : t(k).replace(/s$/, ''));
 const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function vueExplorer(entre) {
   const r = cat.reglages;
   poser(`${note()}<p class="sous">${r.paiement_actif ? t('prixLieu', { p: nb(r.prix) }) : t('lancement')}</p>
+  ${cat.cles ? blocCarte() : ''}
   <input class="recherche" id="q" type="search" placeholder="${t('chercher')}" aria-label="${t('chercher')}"><div id="liste"></div>`, entre);
+  if (cat.cles) lancerCarte();
   const provinces = () => cat.provinces.map(p => {
     const v = cat.lieux.filter(l => l.p === p.nom && l.t === 'ville'), q = cat.lieux.filter(l => l.p === p.nom && l.t === 'quartier');
-    return `<details class="province"><summary><span><b>${esc(p.nom)}</b><small>${esc(p.chef_lieu)} · ${nb(p.population)} ${t('hab')} · ${compte(v.length, 'nVilles')}${q.length ? ', ' + compte(q.length, 'nQuartiers') : ''}</small></span><span class="fl">${ic('droite')}</span></summary>
+    return `<details class="province" data-p="${esc(p.nom)}"><summary><span><b>${esc(p.nom)}</b><small>${esc(p.chef_lieu)} · ${nb(p.population)} ${t('hab')} · ${compte(v.length, 'nVilles')}${q.length ? ', ' + compte(q.length, 'nQuartiers') : ''}</small></span><span class="fl">${ic('droite')}</span></summary>
     <p class="filieres">${esc(p.filieres)}</p>${blocProvince(p)}<h3 class="sec">${langue ? 'Towns' : 'Villes'}</h3>${v.map(l => boutonLieu(l) + (q.some(x => x.c === l.id) ? `<div class="quartiers">${q.filter(x => x.c === l.id).map(x => `<button type="button" class="puce ${cat.ouverts.includes(x.id) ? 'ouvert' : ''}" data-lieu="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div>` : '')).join('')}</details>`;
   }).join('');
   $('liste').innerHTML = provinces();
@@ -199,6 +212,53 @@ function vueExplorer(entre) {
     const res = cat.lieux.filter(l => sansAccent(l.n).includes(s)).slice(0, 40);
     $('liste').innerHTML = res.length ? res.map(boutonLieu).join('') : `<p class="vide">${t('rien')}</p>`;
   };
+}
+
+/* ---- Carte des opportunités ---- */
+let filtre = '';
+const textesCarte = () => ({ deuxDoigts: t('deuxDoigts'), ctrl: t('ctrl'), plein: t('plein'), quitter: t('quitter'), plus: t('plus'), moins: t('moins'), plan: t('plan'), sat: t('satellite'), fermer: t('fermer') });
+const verts = p => (p.pot || []).filter(x => x.i >= 65).length;
+function niveauProvince(p) {
+  if (filtre) { const x = (p.pot || []).find(y => y.s === filtre); return x ? niveauNote(x.i) : 0; }
+  const n = verts(p); return !p.pot ? 0 : n >= 8 ? 3 : n >= 5 ? 2 : 1;
+}
+function niveauLieu(l) {
+  if (!l.v) return 0;
+  if (filtre) return +l.v[cat.cles.indexOf(filtre)] || 0;
+  const n = l.v.split('3').length - 1; return n >= 8 ? 3 : n >= 3 ? 2 : 1;
+}
+const activites = () => cat.cles.filter(c => cat.provinces.some(p => (p.pot || []).some(x => x.s === c))).sort((a, b) => nomSecteur(a).localeCompare(nomSecteur(b), langue ? 'en' : 'fr'));
+const blocCarte = () => `<section class="opp"><h2 class="titre">${t('carteT')}</h2>
+  <div class="field"><label for="activite">${t('activite')}</label><select id="activite"><option value="">${t('toutes')}</option>${activites().map(c => `<option value="${esc(c)}" ${c === filtre ? 'selected' : ''}>${esc(nomSecteur(c))}</option>`).join('')}</select></div>
+  ${legende()}<div id="plan" class="nat"><p class="vide">${t('chargement')}</p></div><div id="choix" aria-live="polite"><p class="aide">${t('carteP')}</p></div>
+  <h3 class="sec">${t('projT')}</h3><div class="quartiers">${(cat.projets || []).map((p, i) => `<button type="button" class="puce" data-projet="${i}">${esc(p.n)}</button>`).join('')}</div><p class="aide" style="margin-bottom:22px">${t('carteA')}</p></section>`;
+const blocProjet = p => `<b>${esc(p.n)}</b><span class="statut">${esc(p.e)} · ${esc(p.p)}</span><p>${esc(p.d)}${p.x ? ' ' + t('approx') : ''}</p><small>${t('source')} : ${esc(p.o)}, ${esc(p.q)}</small>`;
+async function lancerCarte() {
+  const boite = $('plan'); let choisi = null;
+  const donner = () => ({ provinces: cat.provinces.map(p => ({ nom: p.nom, v: niveauProvince(p) })), lieux: cat.lieux.filter(l => l.lo != null).map(l => ({ id: l.id, t: l.t, lo: +l.lo, la: +l.la, v: niveauLieu(l) })), projets: cat.projets || [], textes: { 0: t('niv0'), 1: t('niv1'), 2: t('niv2'), 3: t('niv3') } });
+  const badge = n => `<span class="legende"><span class="n${n}"><i></i>${t('niv' + n)}</span></span>`;
+  const montrer = () => {
+    const z = $('choix'); if (!z) return;
+    if (!choisi) { z.innerHTML = `<p class="aide">${t('carteP')}</p>`; return; }
+    const [type, id] = choisi;
+    if (type === 'projet') z.innerHTML = `<div class="choix">${blocProjet(cat.projets.find(p => p.n === id))}<button type="button" class="btn btn-secondary" data-pays>${t('toutPays')}</button></div>`;
+    else if (type === 'lieu') { const l = lieu(id), c = l.c && lieu(l.c); z.innerHTML = `<div class="choix"><b>${esc(l.n)}</b><span class="statut">${c ? esc(c.n) + ' · ' : ''}${esc(l.p)}</span>${badge(niveauLieu(l))}<p>${filtre ? esc(nomSecteur(filtre)) : t('toutes')}</p><button type="button" class="btn btn-primary" data-lieu="${esc(l.id)}">${t('ouvrirFiche')}</button></div>`; }
+    else { const p = cat.provinces.find(x => x.nom === id), x = filtre && (p.pot || []).find(y => y.s === filtre); z.innerHTML = `<div class="choix"><b>${esc(p.nom)}</b>${badge(niveauProvince(p))}<p>${x ? t('noteP', { s: esc(nomSecteur(filtre)), i: x.i }) : t('verts', { n: verts(p), m: (p.pot || []).length })}</p><button type="button" class="btn btn-secondary" data-graphe="${esc(p.nom)}">${t('voirGraphe')}</button></div>`; }
+  };
+  const choisir = (type, id) => { choisi = [type, id]; montrer(); };
+  let c = null;
+  $('activite').onchange = e => { filtre = e.target.value; if (c) c.actualiser(); montrer(); };
+  document.querySelector('.opp').onclick = e => {
+    const b = e.target.closest('[data-projet],[data-graphe],[data-pays]'); if (!b) return;
+    if (b.dataset.projet) { const p = cat.projets[b.dataset.projet]; choisir('projet', p.n); if (c) c.aller(p.lo, p.la, 7.6); boite.scrollIntoView({ block: 'center', behavior: ANIME ? 'smooth' : 'auto' }); }
+    else if (b.dataset.graphe) { $('q').value = ''; $('q').oninput(); const d = [...document.querySelectorAll('details.province')].find(x => x.dataset.p === b.dataset.graphe); d.open = true; d.querySelector('.graphe').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); }
+    else { choisi = null; montrer(); if (c) c.pays(); }
+  };
+  try {
+    c = await Cartes.nationale(boite, donner, choisir, textesCarte()).catch(e => { if (e.message === 'webgl' && window.L) return paysSimple(boite, donner, choisir); throw e; });
+    if (c && !boite.isConnected) c.remove(); else if (c) { carte = c; c.actualiser(); }
+  }
+  catch { if (boite.isConnected) boite.innerHTML = `<p class="vide">${t('carteNon')}</p>`; }
 }
 
 /* ---- Secteurs ---- */
@@ -245,6 +305,7 @@ function vueFiche(f, tete, local) {
   <div>${f.potentiels.slice(0, 5).map(ligne).join('')}</div><details><summary class="lien" style="padding:14px 0;min-height:44px">${t('tout')}</summary>${f.potentiels.slice(5).map(ligne).join('')}</details>
   <h3 class="sec">${t('manqT')}</h3>${abs.length ? `<p class="aide" style="margin-bottom:12px">${t('manqP', { r: nb(r) })}</p><div class="quartiers">${abs.map(x => `<span class="puce fixe">${esc(nomSecteur(x.s))}</span>`).join('')}</div>` : `<p class="aide">${t('manqNon')}</p>`}
   <h3 class="sec">${t('filT')}</h3><p class="filieres" style="margin-left:0">${esc(f.filieres)}</p>
+  ${(cat.projets || []).some(p => p.p === f.province) ? `<h3 class="sec">${t('projT')}</h3>${cat.projets.filter(p => p.p === f.province).map(p => `<div class="choix">${blocProjet(p)}</div>`).join('')}` : ''}
   ${f.signaux.length ? `<h3 class="sec">${t('sigT')}</h3>${f.signaux.map(s => `<div class="secteur"><div class="tete"><b>${esc(s.zone)}</b><span class="niveau">${esc(nomSecteur(s.secteur))}</span></div><p>${esc(s.signal)}</p><small>${t('source')} : ${esc(s.source || '—')}</small>${s.prix ? `<div class="zone-price">${nb(s.prix)} FCFA/m²</div><small>${t('source')} : ${esc(s.prix_source || '—')}${s.prix_date ? ' · ' + dateFr(s.prix_date) : ''}</small>` : ''}</div>`).join('')}` : ''}
   <h3 class="sec">${t('contT')}</h3>${contacts(f)}
   <p style="margin-top:26px"><button type="button" class="btn btn-primary large" id="b-pdf">${ic('bas')}<span>${t('pdf')}</span></button></p><p class="aide">${t('avert')}</p>`);
@@ -267,29 +328,52 @@ const contacts = f => listeContacts(f).map(c => `<div class="contact"><b>${esc(c
 const TUILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
 function distance(a, b) { const R = 6371, r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
 function duree(s) { const m = Math.max(1, Math.round(s / 60)), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }
-async function tracer(f) {
-  if (!window.L) { $('trajet').textContent = t('RESEAU'); return; }
-  const c = carte = L.map('plan', { zoomControl: true, scrollWheelZoom: false }).setView([f.lat, f.lon], f.type === 'ville' ? 13 : 15);
-  L.tileLayer(TUILES, { maxZoom: 19, maxNativeZoom: 17, attribution: 'Images © Esri, Maxar · Données © OpenStreetMap' }).addTo(c);
+/* Secours pour les téléphones sans WebGL : cartes Leaflet */
+async function paysSimple(boite, donner, choisir) {
+  const geo = await fetch('provinces.geojson').then(r => { if (!r.ok) throw new Error('RESEAU'); return r.json(); });
+  if (!boite.isConnected) return null;
+  boite.innerHTML = ''; boite.classList.add('simple');
+  const c = L.map(boite, { scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: .25 }), cadre = [[-4.05, 8.6], [2.4, 14.6]]; c.fitBounds(cadre);
+  L.tileLayer(TUILES, { maxZoom: 19, maxNativeZoom: 18, attribution: '© Esri, Maxar · © OpenStreetMap' }).addTo(c);
+  let calque = null;
+  const dessiner = () => {
+    if (calque) calque.remove(); calque = L.layerGroup().addTo(c);
+    const d = donner(), z = c.getZoom(), coul = v => Cartes.COUL[v] || '#8A9690';
+    L.geoJSON(geo, { style: f => ({ color: '#fff', weight: 2, fillColor: coul(d.provinces.find(p => p.nom === f.properties.nom).v), fillOpacity: 1, className: 'bat' }), onEachFeature: (f, k) => k.on('click', () => choisir('province', f.properties.nom)) }).addTo(calque);
+    for (const l of d.lieux) if (l.v && (l.t === 'ville' ? z >= 7 : z >= 11)) L.circleMarker([l.la, l.lo], { radius: 9, color: '#fff', weight: 2.5, fillColor: coul(l.v), fillOpacity: 1 }).on('click', () => choisir('lieu', l.id)).addTo(calque);
+    if (z < 7) for (const f of geo.features) { const v = d.provinces.find(p => p.nom === f.properties.nom).v; L.marker([f.properties.y, f.properties.x], { interactive: false, icon: L.divIcon({ className: 'nom-prov', html: `<b>${esc(f.properties.nom)}</b><small>${esc(d.textes[v])}</small>`, iconSize: [112, 40] }) }).addTo(calque); }
+    for (const p of d.projets) L.marker([p.la, p.lo], { alt: p.n, title: p.n, icon: L.divIcon({ className: 'projet', html: '<i></i>', iconSize: [32, 32] }) }).on('click', () => choisir('projet', p.n)).addTo(calque);
+  };
+  c.on('zoomend', dessiner);
+  return { remove: () => c.remove(), actualiser: dessiner, aller: (lo, la, z) => c.setView([la, lo], z), pays: () => c.fitBounds(cadre) };
+}
+function carteSimple(f) {
+  const c = L.map('plan', { scrollWheelZoom: false }).setView([f.lat, f.lon], f.type === 'ville' ? 13 : 15);
+  L.tileLayer(TUILES, { maxZoom: 19, maxNativeZoom: 18, detectRetina: true, attribution: 'Images © Esri, Maxar · Données © OpenStreetMap' }).addTo(c);
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 16 }).addTo(c);
-  L.marker([f.lat, f.lon], { icon: L.divIcon({ className: '', html: '<div class="point-lieu"></div>', iconSize: [30, 30], iconAnchor: [15, 15] }), title: f.nom, alt: f.nom }).addTo(c);
+  const m = (p, cls, n) => L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', html: `<div class="${cls}"></div>`, iconSize: [30, 30], iconAnchor: [15, 15] }), alt: n }).addTo(c);
+  m(f, 'point-lieu', f.nom); if (position) m(position, 'point-moi', 'GPS');
+  return { remove: () => c.remove(), ligne(pts, plein, cadrer) { const q = pts.map(p => [p[1], p[0]]); L.polyline(q, { color: '#fff', weight: 9, opacity: .9 }).addTo(c); L.polyline(q, { color: '#1F7BFF', weight: 5.5, dashArray: plein ? null : '8 10' }).addTo(c); if (cadrer) c.fitBounds(q, { padding: [44, 44], maxZoom: 16 }); } };
+}
+async function tracer(f) {
+  const boite = $('plan'); let c = null;
+  try { c = await Cartes.fiche(boite, f, position, textesCarte()); } catch { if (window.L && boite.isConnected) c = carteSimple(f); }
+  if (!boite.isConnected) { if (c) c.remove(); return; }
+  carte = c;
   if (!position) { $('trajet').textContent = t('sansPos'); return; }
-  L.marker([position.lat, position.lon], { icon: L.divIcon({ className: '', html: '<div class="point-moi"></div>', iconSize: [24, 24], iconAnchor: [12, 12] }), alt: 'GPS' }).addTo(c);
   const d = distance(position, f);
-  let pts = [[position.lat, position.lon], [f.lat, f.lon]], route = null;
+  let pts = [[position.lon, position.lat], [f.lon, f.lat]], route = null;
   if (d < 1500) try {
     const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${position.lon.toFixed(5)},${position.lat.toFixed(5)};${f.lon},${f.lat}?overview=${d > 60 ? 'simplified' : 'full'}&geometries=geojson`, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
     const j = await r.json(); if (j.code === 'Ok') route = j.routes[0];
     // le réseau routier s'arrête parfois loin du but (îles, forêts) : dans ce cas, pas d'itinéraire trompeur
     if (route) { const fin = route.geometry.coordinates.at(-1), deb = route.geometry.coordinates[0]; if (distance({ lat: fin[1], lon: fin[0] }, f) > 5 || distance({ lat: deb[1], lon: deb[0] }, position) > 5) route = null; }
   } catch { /* itinéraire indisponible */ }
-  if (c !== carte) return;
-  if (route) pts = route.geometry.coordinates.map(p => [p[1], p[0]]);
-  L.polyline(pts, { color: '#fff', weight: 8, opacity: .55 }).addTo(c);
-  L.polyline(pts, { color: '#2F8CFF', weight: 5, dashArray: route ? null : '8 10' }).addTo(c);
+  if (!boite.isConnected) return;
+  if (route) pts = route.geometry.coordinates;
   $('trajet').textContent = route ? t('trajet', { d: nb((route.distance / 1000).toFixed(route.distance < 10000 ? 1 : 0)), h: duree(route.duration) }) : t('volOiseau', { d: nb(Math.round(d)) });
   f.trajet = $('trajet').textContent;
-  if (d < 60) c.fitBounds(pts, { padding: [30, 30], maxZoom: 16 });
+  if (c) c.ligne(pts, !!route, d < 60);
 }
 
 /* ---- PDF ---- */

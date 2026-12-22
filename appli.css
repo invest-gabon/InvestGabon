@@ -138,3 +138,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .choix p{font-size:14.5px;line-height:1.5;margin:8px 0;}
 .choix small{display:block;font-size:12.5px;color:var(--ink-soft);}
 .choix .btn{margin-top:10px;min-height:46px;}
+#plan .bat{fill-opacity:.55;}
+.anime #plan .bat{animation:bat 1s ease-in-out infinite alternate;}
+@keyframes bat{from{fill-opacity:.3;}to{fill-opacity:.8;}}
+#plan.simple .projet{justify-content:center;}
+.maplibregl-ctrl.fonds button[aria-pressed=true],.maplibregl-ctrl.fonds button[aria-pressed=true]:hover{background:#123B2C;color:#fff;}
+#plan:not(.pres):not(.simple) .projet:not([data-s=mines]){display:none;}

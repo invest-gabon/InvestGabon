@@ -1,6 +1,0 @@
-<!DOCTYPE html><html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Essai carte</title><link rel="stylesheet" href="appli.css"><style>body{margin:0;background:#0A2419;display:flex;gap:10px;font-family:sans-serif}.c{width:390px}#plan{height:480px}</style></head><body><div class="c"><div id="plan"></div></div><script src="carte.js"></script><script>
-const tx={deuxDoigts:'2',ctrl:'c',plein:'p',quitter:'q',plus:'+',moins:'-',plan:'Plan',sat:'Satellite',fermer:'x'},b=document.getElementById('plan'),q=new URLSearchParams(location.search),v=q.get('v');
-const N=['Estuaire','Haut-Ogooué','Moyen-Ogooué','Ngounié','Nyanga','Ogooué-Ivindo','Ogooué-Lolo','Ogooué-Maritime','Woleu-Ntem'];
-if(v==='pays')Cartes.nationale(b,()=>({provinces:N.map((n,i)=>({nom:n,v:i%3+1})),lieux:[{id:'a',t:'ville',lo:11.02,la:-2.86,v:3},{id:'b',t:'ville',lo:11.38,la:-3.12,v:2}],projets:[{n:'Fer de Milingui',s:'mines',lo:11.018,la:-2.725}],textes:{1:'Pas attrayante',2:'Peu attrayante',3:'Attrayante'}}),()=>{},tx).then(c=>{if(q.get('z'))c.aller(11.018,-2.725,+q.get('z'))});
-else Cartes.fiche(b,{lon:+q.get('lo'),lat:+q.get('la'),type:'quartier',nom:'Essai'},null,tx).then(c=>{if(v==='plan')setTimeout(()=>b.querySelector('[data-s="0"]').click(),1500)});
-</script></body></html>

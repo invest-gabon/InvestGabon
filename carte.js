@@ -76,7 +76,6 @@ const Cartes = (() => {
     c.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     c.addControl(new maplibregl.FullscreenControl(), 'top-right');
     c.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
-    c.addControl(new maplibregl.ScaleControl({ unit: 'metric' }), 'bottom-right');
     // Bouton Plan / Satellite
     const z = document.createElement('div'); z.className = 'maplibregl-ctrl fonds';
     z.innerHTML = [[0, tx.plan], [1, tx.sat]].map(([s, n]) => `<button type="button" data-s="${s}" aria-pressed="${!!s === o.sat}">${n}</button>`).join('');
