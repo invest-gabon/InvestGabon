@@ -1,0 +1,20 @@
+{
+  "name": "Invest Gabon",
+  "short_name": "Invest Gabon",
+  "description": "Zones à fort potentiel économique au Gabon, sourcées et datées.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0A2419",
+  "theme_color": "#0A2419",
+  "categories": ["business", "finance"],
+  "related_applications": [{ "platform": "webapp", "url": "https://invest-gabon.github.io/InvestGabon/manifest.json" }],
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

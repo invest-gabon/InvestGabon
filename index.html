@@ -6,7 +6,21 @@
 <title>Invest Gabon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icones/icone-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="description" content="Zones à fort potentiel économique au Gabon, sourcées et datées.">
+<script>
+/* Avant l'affichage : garder l'invitation d'installation, et ne jouer l'ouverture qu'une fois par visite */
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__invitation = e; });
+(function (h) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  h.classList.add('anime');
+  try { if (sessionStorage.getItem('ig-intro')) return; sessionStorage.setItem('ig-intro', '1'); } catch (e) {}
+  h.classList.add('intro');
+})(document.documentElement);
+</script>
+<script defer src="vendor/supabase.js"></script>
 <meta name="theme-color" content="#0A2419">
 <style>
   :root{
@@ -25,12 +39,12 @@
   .brand{display:flex;align-items:center;gap:12px;}
   .brand-mark{width:38px;height:38px;flex-shrink:0;}
   .brand h1{margin:0;font-size:19px;}
-  .brand span{display:block;font-family:'IBM Plex Sans';font-size:11px;color:var(--ink-soft);margin-top:2px;}
+  .brand span{display:block;font-family:'IBM Plex Sans',sans-serif;font-size:11px;color:var(--ink-soft);margin-top:2px;}
   .header-actions{display:flex;align-items:center;gap:10px;}
-  .lang-toggle{background:transparent;border:1px solid var(--line);color:var(--ink-soft);padding:7px 12px;border-radius:6px;font-size:12.5px;cursor:pointer;font-family:'IBM Plex Sans';font-weight:600;}
+  .lang-toggle{background:transparent;border:1px solid var(--line);color:var(--ink-soft);padding:7px 12px;border-radius:6px;font-size:12.5px;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;font-weight:600;}
   .lang-toggle.active-lang{border-color:var(--gold);color:var(--gold);}
-  .admin-link{background:transparent;border:none;color:var(--ink-soft);font-size:12px;cursor:pointer;text-decoration:underline;font-family:'IBM Plex Sans';}
-  .logout{background:transparent;border:1px solid var(--line);color:var(--ink-soft);padding:7px 14px;border-radius:6px;font-size:12.5px;cursor:pointer;font-family:'IBM Plex Sans';}
+  .admin-link{background:transparent;border:none;color:var(--ink-soft);font-size:12px;cursor:pointer;text-decoration:underline;font-family:'IBM Plex Sans',sans-serif;}
+  .logout{background:transparent;border:1px solid var(--line);color:var(--ink-soft);padding:7px 14px;border-radius:6px;font-size:12.5px;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;}
 
   main{max-width:1100px;margin:0 auto;padding:24px 20px 60px;}
   .hidden{display:none !important;}
@@ -39,24 +53,24 @@
   .hero p{color:var(--ink-soft);font-size:14px;max-width:600px;line-height:1.5;}
 
   .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px;}
-  .filters select{background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:10px 14px;border-radius:6px;font-size:13.5px;font-family:'IBM Plex Sans';}
+  .filters select{background:var(--surface);border:1px solid var(--line);color:var(--ink);padding:10px 14px;border-radius:6px;font-size:13.5px;font-family:'IBM Plex Sans',sans-serif;}
 
   .kpi-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:26px;}
   .kpi{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:var(--radius);padding:14px 16px;}
-  .kpi b{font-size:22px;display:block;font-family:'IBM Plex Mono';}
+  .kpi b{font-size:22px;display:block;font-family:'IBM Plex Mono',monospace;}
   .kpi span{font-size:11.5px;color:var(--ink-soft);}
 
   .zones-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
   .zone-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;}
   .zone-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px;}
-  .zone-top b{font-family:'Space Grotesk';font-size:16px;}
+  .zone-top b{font-family:'Space Grotesk',sans-serif;font-size:16px;}
   .zone-city{font-size:11px;color:var(--ink-soft);margin-bottom:8px;}
   .sector-badge{background:rgba(242,195,61,.15);color:var(--gold);font-size:11px;font-weight:600;padding:4px 9px;border-radius:5px;flex-shrink:0;white-space:nowrap;}
   .zone-signal{font-size:13px;line-height:1.5;color:var(--ink);margin:10px 0;}
-  .zone-price{font-family:'IBM Plex Mono';font-size:15px;color:var(--gold);font-weight:600;margin-top:8px;}
+  .zone-price{font-family:'IBM Plex Mono',monospace;font-size:15px;color:var(--gold);font-weight:600;margin-top:8px;}
   .zone-source{font-size:11px;color:var(--ink-soft);margin-top:4px;font-style:italic;}
   .zone-actions{margin-top:12px;display:flex;gap:8px;}
-  .btn-tiny{padding:6px 11px;border-radius:5px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:11.5px;cursor:pointer;font-family:'IBM Plex Sans';}
+  .btn-tiny{padding:6px 11px;border-radius:5px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);font-size:11.5px;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;}
   .btn-tiny.danger{color:var(--bad);border-color:rgba(229,87,63,.35);}
 
   .empty-note{color:var(--ink-soft);font-size:13px;padding:30px 0;text-align:center;}
@@ -67,9 +81,9 @@
   #auth-screen .sub{color:var(--ink-soft);font-size:13px;margin-bottom:18px;}
   .field{margin-bottom:12px;}
   .field label{font-size:12.5px;color:var(--ink-soft);display:block;margin-bottom:5px;}
-  .field input, .field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-family:'IBM Plex Sans';background:var(--surface-2);color:var(--ink);}
+  .field input, .field select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:6px;font-size:14px;font-family:'IBM Plex Sans',sans-serif;background:var(--surface-2);color:var(--ink);}
   .field input:focus, .field select:focus{outline:none;border-color:var(--gold);}
-  .btn{padding:11px 16px;border-radius:6px;border:none;font-size:13.8px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans';}
+  .btn{padding:11px 16px;border-radius:6px;border:none;font-size:13.8px;font-weight:600;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;}
   .btn-primary{background:var(--gold);color:#1A1400;width:100%;}
   .btn-primary:hover{background:#FFD666;}
   .btn-secondary{background:transparent;border:1px solid var(--line);color:var(--ink);}
@@ -78,19 +92,89 @@
 
   form.inline-form{margin:16px 0 26px;padding:18px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);}
   form.inline-form .field{margin-bottom:10px;}
+
+  /* ---- Barre d'actions ---- */
+  .actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:0 0 24px;}
+  .actions .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:auto;}
+  .actions svg{width:18px;height:18px;flex:none;}
+  .maj-info{font-size:12.5px;color:var(--ink-soft);}
+  .btn:disabled{opacity:.65;cursor:default;}
+  .btn:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:2px;}
+  #btn-maj.nouveau{border-color:var(--gold);color:var(--gold);}
+  .lang-toggle,.admin-link,.logout,.filters select{min-height:44px;}
+  .lang-toggle{min-width:44px;}
+  .btn-tiny{min-height:40px;}
+
+  #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));z-index:60;width:max-content;max-width:calc(100% - 32px);transform:translate(-50%,24px);opacity:0;visibility:hidden;background:var(--ink);color:#0A2419;font-size:14px;font-weight:500;line-height:1.4;padding:12px 16px;border-radius:var(--radius);transition:transform .35s cubic-bezier(.2,.9,.3,1),opacity .25s,visibility 0s .35s;}
+  #toast.visible{transform:translate(-50%,0);opacity:1;visibility:visible;transition-delay:0s;}
+
+  dialog{width:min(420px,calc(100% - 32px));background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:22px;}
+  dialog::backdrop{background:rgba(4,16,11,.72);}
+  dialog h2{margin:0 0 12px;font-size:19px;}
+  dialog p,dialog li{font-size:14.5px;line-height:1.55;}
+  dialog ol{padding-left:20px;margin:0 0 16px;}
+  dialog li{margin-bottom:8px;}
+  dialog .btn{min-height:44px;width:100%;margin-top:8px;}
+
+  /* ---- Fond : courbes de niveau ---- */
+  .relief{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;}
+  .relief svg{position:absolute;width:120%;height:120%;left:-10%;top:-10%;stroke:var(--gold);fill:none;stroke-width:1.2;opacity:.07;}
+
+  /* ---- Ouverture ---- */
+  #ouverture{display:none;}
+  .intro #ouverture{position:fixed;inset:0;z-index:100;display:grid;place-content:center;justify-items:center;gap:14px;background:var(--bg);animation:rideau .5s 1.65s cubic-bezier(.7,0,.2,1) forwards;}
+  #ouverture svg{width:132px;height:132px;overflow:visible;}
+  #ouverture b{font-family:'Space Grotesk',sans-serif;font-size:28px;letter-spacing:-.01em;}
+  @keyframes rideau{to{transform:translateY(-100%);visibility:hidden;}}
+  .barre{transform-box:fill-box;transform-origin:50% 100%;}
+  .repere{transform-box:fill-box;transform-origin:50% 50%;}
+  .intro #ouverture .barre{animation:pousse .55s calc(.1s + var(--i)*.11s) cubic-bezier(.2,1.2,.4,1) both;}
+  .intro #ouverture .repere{animation:chute .5s .72s cubic-bezier(.3,1.5,.5,1) both;}
+  .intro #ouverture .onde{opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:onde .8s 1.05s ease-out forwards;}
+  .intro #ouverture b{animation:monte .45s .8s cubic-bezier(.2,.8,.3,1) both;}
+  @keyframes pousse{from{transform:scaleY(0);}}
+  @keyframes chute{from{transform:translateY(-70px);opacity:0;}}
+  @keyframes onde{from{transform:scale(.6);opacity:.9;}to{transform:scale(3.4);opacity:0;}}
+  @keyframes monte{from{transform:translateY(14px);opacity:0;}}
+
+  /* ---- Mouvement dans l'application ---- */
+  .anime .relief svg{animation:derive 40s ease-in-out infinite alternate;}
+  @keyframes derive{to{transform:translate(4%,-3%);}}
+  .anime .zone-card.attend{opacity:0;transform:translateY(22px);}
+  .anime .zone-card{transition:opacity .45s var(--d,0s),transform .5s var(--d,0s) cubic-bezier(.2,.8,.3,1),border-color .2s;}
+  .anime .zone-card .sector-badge{transition:transform .4s calc(var(--d,0s) + .18s) cubic-bezier(.3,1.5,.5,1);}
+  .anime .zone-card.attend .sector-badge{transform:scale(.6);}
+  .anime .btn,.anime .lang-toggle,.anime .btn-tiny{transition:transform .15s,background .2s,border-color .2s,color .2s;}
+  .anime .btn:active,.anime .lang-toggle:active,.anime .btn-tiny:active{transform:scale(.96);}
+  .anime .en-cours svg{animation:tourne .8s linear infinite;}
+  @keyframes tourne{to{transform:rotate(360deg);}}
+  .anime #auth-screen:not(.hidden),.anime form.inline-form:not(.hidden),.anime dialog[open]{animation:monte .35s cubic-bezier(.2,.8,.3,1);}
+  .anime .saute .barre{animation:pousse .5s calc(var(--i)*.07s) cubic-bezier(.2,1.2,.4,1) both;}
+  .anime .saute .repere{animation:chute .45s .35s cubic-bezier(.3,1.5,.5,1) both;}
+  @media (hover:hover){.zone-card:hover{border-color:var(--gold-dim);}}
 </style>
 </head>
 <body>
+<div class="relief" aria-hidden="true"><svg viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice">
+  <path d="M-20 120Q180 20 380 130T820 90M-20 180Q190 80 390 190T820 150M-20 250Q200 150 400 260T820 220M-20 330Q190 240 400 340T820 300"/>
+  <path d="M300 520Q420 420 560 480T640 640T440 700T300 520ZM350 535Q430 465 540 510T595 625T450 660T350 535ZM400 555Q450 510 520 540T550 610T460 625T400 555Z"/>
+  <path d="M-20 560Q100 500 170 600T120 820M-20 620Q70 570 120 650T70 820"/>
+</svg></div>
+<div id="ouverture" aria-hidden="true">
+  <svg viewBox="40 20 130 176"><g fill="#F2C33D"><rect class="barre" style="--i:0" x="52" y="146" width="20" height="46" rx="3"/><rect class="barre" style="--i:1" x="80" y="122" width="20" height="70" rx="3"/><rect class="barre" style="--i:2" x="108" y="94" width="20" height="98" rx="3"/><rect class="barre" style="--i:3" x="136" y="64" width="20" height="128" rx="3"/></g>
+  <circle class="onde" cx="146" cy="40" r="12" fill="none" stroke="#F2C33D" stroke-width="2"/><g class="repere"><circle cx="146" cy="40" r="12" fill="none" stroke="#F2C33D" stroke-width="3"/><circle cx="146" cy="40" r="5" fill="#F2C33D"/></g></svg>
+  <b>Invest Gabon</b>
+</div>
 <header>
   <div class="brand">
     <svg class="brand-mark" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
       <rect x="4" y="4" width="232" height="232" rx="44" fill="#123B2C"/>
-      <rect x="52" y="146" width="20" height="46" rx="3" fill="#F2C33D"/>
-      <rect x="80" y="122" width="20" height="70" rx="3" fill="#F2C33D"/>
-      <rect x="108" y="94" width="20" height="98" rx="3" fill="#F2C33D"/>
-      <rect x="136" y="64" width="20" height="128" rx="3" fill="#F2C33D"/>
-      <circle cx="146" cy="48" r="12" fill="none" stroke="#F2C33D" stroke-width="3"/>
-      <circle cx="146" cy="48" r="5" fill="#F2C33D"/>
+      <rect class="barre" style="--i:0" x="52" y="146" width="20" height="46" rx="3" fill="#F2C33D"/>
+      <rect class="barre" style="--i:1" x="80" y="122" width="20" height="70" rx="3" fill="#F2C33D"/>
+      <rect class="barre" style="--i:2" x="108" y="94" width="20" height="98" rx="3" fill="#F2C33D"/>
+      <rect class="barre" style="--i:3" x="136" y="64" width="20" height="128" rx="3" fill="#F2C33D"/>
+      <circle class="repere" cx="146" cy="40" r="12" fill="none" stroke="#F2C33D" stroke-width="3"/>
+      <circle class="repere" cx="146" cy="40" r="5" fill="#F2C33D"/>
     </svg>
     <div>
       <h1>Invest Gabon</h1>
@@ -114,6 +198,12 @@
   <div id="public-view">
     <div class="hero">
       <p id="hero-text">Zones à fort potentiel économique au Gabon, identifiées à partir de signaux réels (infrastructures, démographie, chantiers en cours) — sourcées et datées.</p>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary hidden" id="btn-installer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span id="txt-installer">Télécharger l'application</span></button>
+      <button class="btn btn-secondary" id="btn-maj" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.9 5M20 4v7h-7"/></svg><span id="txt-maj">Actualiser</span></button>
+      <span class="maj-info" id="maj-info"></span>
     </div>
 
     <div class="kpi-row">
@@ -172,13 +262,24 @@
     <button class="btn btn-secondary" style="margin-top:10px;width:100%;" onclick="hideAuth()">Retour</button>
   </div>
 </main>
+<div id="toast" role="status" aria-live="polite"></div>
+<dialog id="dialogue" aria-labelledby="dlg-titre"><h2 id="dlg-titre"></h2><div id="dlg-corps"></div><div id="dlg-boutons"></div></dialog>
 
 <script>
+const APP_VERSION = "2.0.0"; // à changer aussi dans version.json et service-worker.js
+document.addEventListener('DOMContentLoaded', () => {
 /* ==========================================================
    1) CONFIGURATION — projet Supabase dédié à Invest Gabon
    ========================================================== */
 const SUPABASE_URL = "https://aeekehstialdzevoetny.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f";
+
+const ANIME = document.documentElement.classList.contains('anime');
+const INTRO = document.documentElement.classList.contains('intro');
+let derniereListe = '';
+const veilleur = ANIME ? new IntersectionObserver(vus => vus.forEach(v => {
+  if (v.isIntersecting) { v.target.classList.remove('attend'); veilleur.unobserve(v.target); }
+}), { rootMargin: '0px 0px -20px 0px' }) : null;
 
 let sb = null;
 let configured = SUPABASE_URL.startsWith("http") && SUPABASE_ANON_KEY.length > 20;
@@ -198,7 +299,19 @@ const I18N = {
     kpiTotal: "zones référencées", kpiCities: "villes couvertes", kpiSectors: "secteurs couverts",
     allCities: "Toutes les villes", allSectors: "Tous les secteurs",
     source: "Source", empty: "Aucune zone pour ces critères.",
-    offline: "Base de données injoignable : voici les zones enregistrées dans l'application.",
+    offline: "Base de données injoignable : voici les dernières zones enregistrées.",
+    installer: "Télécharger l'application", attente: "Préparation…", encore: "Touchez encore pour installer",
+    maj: "Actualiser", majEnCours: "Actualisation…", majNouvelle: "Installer la mise à jour",
+    majHeure: h => `Zones à jour à ${h}`, majOk: n => `${n} zones à jour, application à jour.`, majKo: "Pas de connexion : réessayez dans un instant.",
+    majTrouvee: "Nouvelle version trouvée, chargement…", installee: "Application installée. Ouvrez-la depuis l'icône Invest Gabon.",
+    compris: "J'ai compris", fermer: "Fermer", ouvrirChrome: "Ouvrir dans Chrome",
+    dejaT: "Application déjà installée", dejaP: "Ouvrez-la avec l'icône Invest Gabon de votre téléphone ou de votre ordinateur.",
+    integre: "Ce lien est ouvert dans WhatsApp ou Facebook, qui ne peuvent pas installer l'application.",
+    integreA: "Ouvrez-le dans Chrome, puis touchez de nouveau « Télécharger l'application ».", integreI: "Ouvrez-le dans Safari, puis touchez de nouveau « Télécharger l'application ».",
+    etapesIos: ["Ouvrez cette page dans Safari.", "Touchez le bouton Partager (carré avec une flèche).", "Touchez « Sur l'écran d'accueil », puis « Ajouter »."],
+    etapesSamsung: ["Touchez le menu ≡ en bas à droite.", "Touchez « Ajouter la page à », puis « Écran d'accueil ».", "Confirmez avec « Ajouter »."],
+    etapesAndroid: ["Ouvrez cette page dans Chrome.", "Touchez le menu ⋮ en haut à droite.", "Touchez « Ajouter à l'écran d'accueil », puis « Installer »."],
+    etapesPc: ["Ouvrez cette page dans Chrome ou Edge.", "Cliquez sur l'icône d'installation dans la barre d'adresse.", "Confirmez avec « Installer »."],
     sectors: { 'station-service':'Station-service','pharmacie':'Pharmacie','quincaillerie':'Quincaillerie','boulangerie':'Boulangerie','clinique-medicale':'Clinique médicale','lavage-auto':'Lavage auto','hotellerie':'Hôtellerie','restauration':'Restauration','autre':'Autre' }
   },
   en: {
@@ -207,7 +320,19 @@ const I18N = {
     kpiTotal: "zones listed", kpiCities: "cities covered", kpiSectors: "sectors covered",
     allCities: "All cities", allSectors: "All sectors",
     source: "Source", empty: "No zones match these filters.",
-    offline: "Database unreachable: showing the zones saved in the app.",
+    offline: "Database unreachable: showing the last saved zones.",
+    installer: "Download the app", attente: "Preparing…", encore: "Tap again to install",
+    maj: "Refresh", majEnCours: "Refreshing…", majNouvelle: "Install the update",
+    majHeure: h => `Zones updated at ${h}`, majOk: n => `${n} zones up to date, app up to date.`, majKo: "No connection: try again in a moment.",
+    majTrouvee: "New version found, loading…", installee: "App installed. Open it from the Invest Gabon icon.",
+    compris: "Got it", fermer: "Close", ouvrirChrome: "Open in Chrome",
+    dejaT: "App already installed", dejaP: "Open it from the Invest Gabon icon on your phone or computer.",
+    integre: "This link is open inside WhatsApp or Facebook, which cannot install the app.",
+    integreA: "Open it in Chrome, then tap “Download the app” again.", integreI: "Open it in Safari, then tap “Download the app” again.",
+    etapesIos: ["Open this page in Safari.", "Tap the Share button (square with an arrow).", "Tap “Add to Home Screen”, then “Add”."],
+    etapesSamsung: ["Tap the ≡ menu at the bottom right.", "Tap “Add page to”, then “Home screen”.", "Confirm with “Add”."],
+    etapesAndroid: ["Open this page in Chrome.", "Tap the ⋮ menu at the top right.", "Tap “Add to Home screen”, then “Install”."],
+    etapesPc: ["Open this page in Chrome or Edge.", "Click the install icon in the address bar.", "Confirm with “Install”."],
     sectors: { 'station-service':'Gas station','pharmacie':'Pharmacy','quincaillerie':'Hardware store','boulangerie':'Bakery','clinique-medicale':'Medical clinic','lavage-auto':'Car wash','hotellerie':'Hospitality','restauration':'Restaurant','autre':'Other' }
   }
 };
@@ -224,6 +349,7 @@ function setLang(lang){
   document.getElementById('kpi-cities-label').textContent = t.kpiCities;
   document.getElementById('kpi-sectors-label').textContent = t.kpiSectors;
   document.documentElement.lang = lang;
+  majTextes();
   renderAll();
 }
 
@@ -249,7 +375,11 @@ function esc(v){
   return String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-let zones = ZONES_SECOURS;
+/* Dernières zones reçues, gardées sur l'appareil pour l'usage sans réseau */
+const lireLocal = () => { try { const z = JSON.parse(localStorage.getItem('ig-zones')); return Array.isArray(z) && z.length ? z : null; } catch { return null; } };
+const garderLocal = z => { try { localStorage.setItem('ig-zones', JSON.stringify(z)); } catch { /* stockage indisponible */ } };
+
+let zones = lireLocal() || ZONES_SECOURS;
 let horsLigne = true;
 let currentUser = null;
 
@@ -290,8 +420,10 @@ async function logout(){
 async function loadZones(){
   const { data, error } = await sb.from('zones').select('*').order('created_at', { ascending: true });
   horsLigne = !!error;
-  if (!error) zones = data || [];
+  if (!error) { zones = data || []; garderLocal(zones); derniereMaj = new Date(); }
+  majTextes();
   renderAll();
+  return !error;
 }
 
 function renderAll(){
@@ -319,9 +451,9 @@ function populateFilters(){
 }
 
 function renderKpis(){
-  document.getElementById('kpi-total').textContent = zones.length;
-  document.getElementById('kpi-cities').textContent = new Set(zones.map(z=>z.city)).size;
-  document.getElementById('kpi-sectors').textContent = new Set(zones.map(z=>z.sector)).size;
+  compter('kpi-total', zones.length);
+  compter('kpi-cities', new Set(zones.map(z=>z.city)).size);
+  compter('kpi-sectors', new Set(zones.map(z=>z.sector)).size);
 }
 
 function renderZones(){
@@ -331,11 +463,17 @@ function renderZones(){
   const sectorFilter = document.getElementById('filter-sector').value;
   const t = I18N[currentLang];
   const filtered = zones.filter(z => (!cityFilter || z.city===cityFilter) && (!sectorFilter || z.sector===sectorFilter));
-  if (!filtered.length){ el.innerHTML = `<div class="empty-note">${t.empty}</div>`; return; }
+  if (!filtered.length){ derniereListe = ''; el.innerHTML = `<div class="empty-note">${t.empty}</div>`; return; }
+  // on n'anime que si la liste affichée change vraiment
+  const cle = filtered.map(z => z.city + z.neighborhood + z.sector).join('|');
+  const animer = ANIME && cle !== derniereListe;
+  derniereListe = cle;
+  if (veilleur) veilleur.disconnect();
   el.innerHTML = '';
-  filtered.forEach(z=>{
+  filtered.forEach((z, i)=>{
     const card = document.createElement('div');
-    card.className = 'zone-card';
+    card.className = 'zone-card' + (animer ? ' attend' : '');
+    card.style.setProperty('--d', (i % 3) * 0.07 + 's');
     card.innerHTML = `
       <div class="zone-top">
         <b>${esc(z.neighborhood)}</b>
@@ -349,6 +487,7 @@ function renderZones(){
       ${currentUser && z.id ? `<div class="zone-actions"><button class="btn-tiny danger" onclick="deleteZone('${z.id}')">Supprimer</button></div>` : ''}
     `;
     el.appendChild(card);
+    if (animer) veilleur.observe(card);
   });
 }
 
@@ -377,6 +516,147 @@ async function deleteZone(id){
   await loadZones();
 }
 
+/* ==========================================================
+   MOUVEMENT
+   ========================================================== */
+function compter(id, but){
+  const el = document.getElementById(id), de = Number(el.dataset.v || 0);
+  el.dataset.v = but;
+  if (!ANIME || de === but) { el.textContent = but; return; }
+  const t0 = performance.now() + (INTRO ? Math.max(0, 1700 - performance.now()) : 0);
+  (function pas(t){
+    if (Number(el.dataset.v) !== but) return;
+    const p = Math.min(1, Math.max(0, (t - t0) / 800));
+    el.textContent = Math.round(de + (but - de) * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(pas);
+  })(performance.now());
+}
+function sauterLogo(){
+  const l = document.querySelector('.brand-mark');
+  l.classList.remove('saute'); void l.getBoundingClientRect(); l.classList.add('saute');
+}
+document.getElementById('ouverture').addEventListener('animationend', e => {
+  if (e.animationName === 'rideau') document.documentElement.classList.remove('intro');
+});
+
+/* ==========================================================
+   MESSAGES
+   ========================================================== */
+let minuteur;
+function toast(texte, ms = 4000){
+  const t = document.getElementById('toast');
+  t.textContent = texte; t.classList.add('visible');
+  clearTimeout(minuteur); minuteur = setTimeout(() => t.classList.remove('visible'), ms);
+}
+function dialogue(titre, html, boutons){
+  const d = document.getElementById('dialogue'), zone = document.getElementById('dlg-boutons');
+  document.getElementById('dlg-titre').textContent = titre;
+  document.getElementById('dlg-corps').innerHTML = html;
+  zone.innerHTML = '';
+  boutons.forEach(([texte, action], i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn ' + (i ? 'btn-secondary' : 'btn-primary'); b.textContent = texte;
+    b.onclick = () => { d.close(); if (action) action(); };
+    zone.appendChild(b);
+  });
+  d.showModal();
+}
+
+/* ==========================================================
+   TÉLÉCHARGER L'APPLICATION
+   ========================================================== */
+let invitation = window.__invitation || null;
+let etatInstaller = 'installer';
+const UA = navigator.userAgent;
+const IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+const ANDROID = /Android/i.test(UA);
+const INTEGRE = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Snapchat|TikTok|Telegram/i.test(UA) || (ANDROID && /; wv\)/.test(UA));
+const btnInst = document.getElementById('btn-installer');
+const ouverteEnAppli = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+btnInst.classList.toggle('hidden', ouverteEnAppli());
+
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); invitation = e; });
+addEventListener('appinstalled', () => { invitation = null; btnInst.classList.add('hidden'); toast(I18N[currentLang].installee, 7000); });
+
+function attendreInvitation(ms){
+  if (invitation) return Promise.resolve();
+  return new Promise(ok => {
+    const fin = () => { removeEventListener('beforeinstallprompt', plusTard); ok(); };
+    const plusTard = () => setTimeout(fin, 0);
+    addEventListener('beforeinstallprompt', plusTard);
+    setTimeout(fin, ms);
+  });
+}
+function etatBouton(etat){ etatInstaller = etat; btnInst.disabled = etat === 'attente'; majTextes(); }
+
+btnInst.addEventListener('click', async () => {
+  const t = I18N[currentLang];
+  if (INTEGRE) {
+    const lien = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(location.href)};end`;
+    dialogue(t.installer, `<p>${t.integre}</p><p>${ANDROID ? t.integreA : t.integreI}</p>`,
+      ANDROID ? [[t.ouvrirChrome, () => { location.href = lien; }], [t.fermer]] : [[t.compris]]);
+    return;
+  }
+  const touche = Date.now();
+  if (!invitation && 'onbeforeinstallprompt' in window) { etatBouton('attente'); await attendreInvitation(4000); etatBouton('installer'); }
+  if (invitation) {
+    // Chrome n'ouvre sa fenêtre que juste après un toucher : sinon on en demande un autre
+    if (Date.now() - touche > 3500) { etatBouton('encore'); return; }
+    const inv = invitation;
+    try { await inv.prompt(); await inv.userChoice; invitation = null; etatBouton('installer'); return; }
+    catch (e) { if (e && e.name === 'NotAllowedError') { etatBouton('encore'); return; } invitation = null; etatBouton('installer'); }
+  }
+  try {
+    if (navigator.getInstalledRelatedApps && (await navigator.getInstalledRelatedApps()).length) { dialogue(t.dejaT, `<p>${t.dejaP}</p>`, [[t.compris]]); return; }
+  } catch { /* non pris en charge */ }
+  const etapes = IOS ? t.etapesIos : /SamsungBrowser/.test(UA) ? t.etapesSamsung : ANDROID ? t.etapesAndroid : t.etapesPc;
+  dialogue(t.installer, `<ol>${etapes.map(e => `<li>${e}</li>`).join('')}</ol>`, [[t.compris]]);
+});
+
+/* ==========================================================
+   ACTUALISER
+   ========================================================== */
+let derniereMaj = null, majEnCours = false, versionDispo = null;
+const btnMaj = document.getElementById('btn-maj');
+
+function majTextes(){
+  const t = I18N[currentLang];
+  document.getElementById('txt-installer').textContent = t[etatInstaller];
+  document.getElementById('txt-maj').textContent = majEnCours ? t.majEnCours : versionDispo ? t.majNouvelle : t.maj;
+  btnMaj.classList.toggle('nouveau', !!versionDispo);
+  document.getElementById('maj-info').textContent = derniereMaj ? t.majHeure(derniereMaj.toLocaleTimeString(currentLang === 'fr' ? 'fr-FR' : 'en-GB', { hour: '2-digit', minute: '2-digit' })) : '';
+}
+async function chercherVersion(){
+  try {
+    const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store', signal: AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined });
+    if (!r.ok) return false;
+    const { version } = await r.json();
+    versionDispo = version && version !== APP_VERSION ? version : null;
+    majTextes();
+    return true;
+  } catch { return false; }
+}
+btnMaj.addEventListener('click', async () => {
+  if (majEnCours) return;
+  majEnCours = true; btnMaj.disabled = true; btnMaj.classList.add('en-cours'); majTextes(); sauterLogo();
+  // la petite requête de version d'abord : sans réseau, on répond tout de suite
+  const [versionOk] = await Promise.all([chercherVersion(), new Promise(ok => setTimeout(ok, 600))]);
+  const zonesOk = versionOk && !versionDispo && configured ? await loadZones() : false;
+  majEnCours = false; btnMaj.disabled = false; btnMaj.classList.remove('en-cours'); majTextes();
+  if (versionDispo) {
+    toast(I18N[currentLang].majTrouvee);
+    try { const reg = await navigator.serviceWorker.getRegistration(); if (reg) await reg.update(); } catch { /* sans service worker */ }
+    location.replace(location.pathname + '?maj=' + encodeURIComponent(versionDispo) + '-' + Date.now());
+    return;
+  }
+  toast(versionOk && zonesOk ? I18N[currentLang].majOk(zones.length) : I18N[currentLang].majKo);
+});
+document.addEventListener('visibilitychange', () => { if (!document.hidden) chercherVersion(); });
+if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('service-worker.js').catch(() => {});
+
+/* Fonctions appelées par les boutons de la page */
+Object.assign(window, { setLang, showAuth, hideAuth, logout, toggleEl, renderZones, addZone, deleteZone, handleAuth });
+
 /* ---- Boot ---- */
 (async function boot(){
   renderAll();
@@ -389,7 +669,9 @@ async function deleteZone(id){
   await loadZones();
   pret = true;
   renderNote();
+  chercherVersion();
 })();
+});
 </script>
 </body>
 </html>
