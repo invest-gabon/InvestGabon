@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.13.0';
+const APP_VERSION = '3.14.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -59,12 +59,12 @@ const T = {
   sigT: ['Projets et prix repérés', 'Projects and prices spotted'], contT: ['Contacter une administration', 'Contact an authority'], appeler: ['Appeler', 'Call'], ecrire: ['Écrire', 'Email'], situer: ['Situer', 'Locate'], chercherMairie: ['Chercher sur la carte', 'Search on the map'],
   anuttc: ["ANUTTC (urbanisme et topographie)", 'ANUTTC (town planning and surveying)'], cadastre: ['Cadastre', 'Land registry'], cadastreP: ["Service assuré par l'ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Ancien standard : à essayer si le portable ne répond pas.", 'Handled by ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Older switchboard: try it if the mobile number does not answer.'], ministere: ["Ministère du Logement, de l'Habitat, de l'Urbanisme et du Cadastre", 'Ministry of Housing, Urban Planning and Land Registry'], mairie: ['Mairie', 'Town hall'], mairieKm: ['Mairie répertoriée la plus proche, à {k} km. Numéro non publié.', 'Nearest listed town hall, {k} km away. Number not published.'], mairieNon: ['Aucune mairie localisée à proximité dans les relevés.', 'No town hall located nearby in the listings.'],
   pdf: ['Télécharger la fiche en PDF', 'Download as PDF'], pdfC: ['Création du PDF…', 'Creating PDF…'], pdfOk: ['PDF téléchargé.', 'PDF downloaded.'], pdfKo: ['Le PDF n\'a pas pu être créé. Vérifiez votre réseau et réessayez.', 'The PDF could not be created. Check your network and try again.'],
-  chT: ['Choisir mon activité', 'Choose my business'], chP: ['Répondez à trois questions. L\'application propose trois activités adaptées à ce lieu.', 'Answer three questions. The app suggests three businesses suited to this place.'],
+  chT: ['Choisir mon activité', 'Choose my business'], chP: ['Répondez à trois questions. Vos trois activités s\'affichent juste après la dernière réponse.', 'Answer three questions. Your three businesses appear right after the last answer.'],
   chQ1: ['Comment voulez-vous démarrer ?', 'How do you want to start?'], chQ2: ['Qu\'aimez-vous faire ?', 'What do you like doing?'], chQ2a: ['Choisissez une ou plusieurs réponses.', 'Choose one or more answers.'], chQ3: ['Votre nationalité', 'Your nationality'], chQ3a: ['Certains métiers sont réservés aux Gabonais. Cette réponse reste sur votre téléphone.', 'Some trades are reserved for Gabonese nationals. This answer stays on your phone.'],
   ch1: ['Seul, avec peu de matériel', 'Alone, with little equipment'], ch2: ['Petit local et outillage', 'Small premises and tools'], ch3: ['Stock, machines ou véhicule', 'Stock, machines or vehicle'], ch4: ['Bâtiment et équipe', 'Building and team'],
   chG: ['Gabonaise', 'Gabonese'], chE: ['Autre', 'Other'],
   g_vendre: ['Vendre', 'Sell'], g_cuisiner: ['Cuisiner', 'Cook'], g_cultiver: ['Cultiver, élever, pêcher', 'Farm or fish'], g_construire: ['Construire', 'Build'], g_bricoler: ['Réparer', 'Repair'], g_embellir: ['Coiffer, soigner le linge', 'Hair and clothes care'], g_accueillir: ['Accueillir', 'Host people'], g_conduire: ['Conduire', 'Drive'], g_enseigner: ['Enseigner', 'Teach'], g_ordinateur: ['Ordinateur', 'Computers'], g_soigner: ['Métier de la santé', 'Health profession'],
-  chB: ['Voir mes 3 activités', 'See my 3 businesses'], chMq: ['Répondez aux trois questions.', 'Answer the three questions.'], chAu: ['Autre piste pour ce lieu, hors de vos goûts', 'Another option for this place, outside your interests'],
+  chB: ['Voir mes 3 activités', 'See my 3 businesses'], chCo: ['Continuer', 'Continue'], chOub: ['Répondez à cette question pour voir vos activités.', 'Answer this question to see your businesses.'], chRes: ['Vos 3 activités pour {l}', 'Your 3 businesses for {l}'], chAu: ['Autre piste pour ce lieu, hors de vos goûts', 'Another option for this place, outside your interests'],
   chLoc: ['{i}/100 dans ce lieu', '{i}/100 in this place'], chProv: ['Estimation pour la province', 'Province-level estimate'], chSans: ['Pas encore notée ici', 'Not scored here yet'],
   chW: ['Pourquoi ici', 'Why here'], chC: ['Concurrence', 'Competition'], chCn: ['{n} établissement(s) répertorié(s) à moins de {r} km.', '{n} business(es) listed within {r} km.'], chC0: ['Aucun établissement répertorié à moins de {r} km. Il peut en exister : vérifiez sur place.', 'None listed within {r} km. Some may exist: check on site.'], chCx: ['Pas de relevé pour ce lieu. Comptez vous-même les concurrents sur place.', 'No data for this place. Count competitors yourself on site.'],
   chD: ['Par où commencer', 'Where to start'], chR: ['À surveiller', 'Watch out for'], chL: ['Règle à respecter', 'Rule to follow'], chBu: ['Budget relevé', 'Budget found'], chBn: ['Aucun chiffre fiable trouvé pour le Gabon. Demandez trois devis avant de vous lancer.', 'No reliable figure found for Gabon. Get three quotes before starting.'],
@@ -504,32 +504,45 @@ const noteChoix = x => x.i == null ? t('chSans') : x.loc ? t('chLoc', { i: x.i }
 function blocChoix(f) {
   if (!f.choix) return '';
   const p = (k, v, l, on) => `<button type="button" class="puce${on ? ' ouvert' : ''}" aria-pressed="${!!on}" data-k="${k}" data-v="${v}">${l}</button>`, c = monChoix;
+  const q = (n, titre, aide, boutons, plus = '') => `<div class="etape" id="etape-${n}" role="group" aria-labelledby="et-${n}"><p class="chq" id="et-${n}"><span class="rang">${n}/3</span>${t(titre)}</p>${aide ? `<p class="aide">${t(aide)}</p>` : ''}<div class="quartiers">${boutons}</div>${plus}<p class="erreur oubli" role="alert"></p></div>`;
   return `<section id="choisir"><h3 class="sec">${t('chT')}</h3><p class="aide">${t('chP')}</p>
-  <p class="chq">${t('chQ1')}</p><div class="quartiers">${[1, 2, 3, 4].map(i => p('t', i, t('ch' + i), c.t === i)).join('')}</div>
-  <p class="chq">${t('chQ2')}</p><p class="aide">${t('chQ2a')}</p><div class="quartiers">${GOUTS.map(g => p('g', g, t('g_' + g), c.g.includes(g))).join('')}</div>
-  <p class="chq">${t('chQ3')}</p><p class="aide">${t('chQ3a')}</p><div class="quartiers">${p('n', 'g', t('chG'), c.n === 'g')}${p('n', 'e', t('chE'), c.n === 'e')}</div>
+  ${q(1, 'chQ1', '', [1, 2, 3, 4].map(i => p('t', i, t('ch' + i), c.t === i)).join(''))}
+  ${q(2, 'chQ2', 'chQ2a', GOUTS.map(g => p('g', g, t('g_' + g), c.g.includes(g))).join(''), `<button type="button" class="btn btn-secondary" id="b-suite">${t('chCo')}</button>`)}
+  ${q(3, 'chQ3', 'chQ3a', p('n', 'g', t('chG'), c.n === 'g') + p('n', 'e', t('chE'), c.n === 'e'))}
   <button type="button" class="btn btn-primary large" id="b-choix">${t('chB')}</button><div id="r-choix" aria-live="polite"></div></section>`;
 }
 function brancherChoix(f) {
   const z = $('choisir'); if (!z) return;
   if (monChoix.lieu !== f.id) monChoix.lieu = '';
-  z.querySelectorAll('.puce').forEach(b => b.onclick = () => {
-    const { k, v } = b.dataset;
-    if (k === 'g') monChoix.g = monChoix.g.includes(v) ? monChoix.g.filter(x => x !== v) : [...monChoix.g, v]; else monChoix[k] = k === 't' ? +v : v;
-    z.querySelectorAll(`.puce[data-k="${k}"]`).forEach(q => { const on = k === 'g' ? monChoix.g.includes(q.dataset.v) : String(monChoix[k]) === q.dataset.v; q.classList.toggle('ouvert', on); q.setAttribute('aria-pressed', on); });
-    monChoix.lieu = ''; $('r-choix').innerHTML = '';
-  });
+  const repondu = n => n === 1 ? !!monChoix.t : n === 2 ? !!monChoix.g.length : !!monChoix.n;
+  const aller = e => e.scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' });
+  const signaler = (n, oui) => { const e = $('etape-' + n); e.classList.toggle('manque', oui); e.querySelector('.oubli').textContent = oui ? t('chOub') : ''; };
+  const marquer = () => [1, 2, 3].forEach(n => { $('etape-' + n).classList.toggle('faite', repondu(n)); if (repondu(n)) signaler(n, false); });
   const montrer = () => {
     const { top, retires } = proposer(f, monChoix);
-    $('r-choix').innerHTML = `${retires.length ? `<div class="avis">${t('chRet', { l: esc(retires.map(x => nomSecteur(x.s)).join(', ')) })}</div>` : ''}
+    $('r-choix').innerHTML = `<h4 class="chres">${t('chRes', { l: esc(f.nom) })}</h4>${retires.length ? `<div class="avis">${t('chRet', { l: esc(retires.map(x => nomSecteur(x.s)).join(', ')) })}</div>` : ''}
     ${top.map((x, i) => `<article class="carte chx"><h4>${i + 1}. ${esc(nomSecteur(x.s))}</h4><p class="chn">${x.autre ? t('chAu') + '<br>' : ''}${noteChoix(x)}</p>${detailsChoix(f, x).map(q => `<p><b>${t(q[0])}</b>${esc(q[1])}${q[2] ? `<small>${t('source')} : ${esc(q[2])}</small>` : ''}</p>`).join('')}</article>`).join('')}
     ${top.length ? `<div class="carte chx"><h4>${t('chS')}</h4><p>${t('chS1')}</p><p>${t('chS2')}</p><p>${t('chS3')}</p></div><p class="aide">${t('chAv')}</p>` : ''}`;
   };
-  $('b-choix').onclick = () => {
-    if (!monChoix.t || !monChoix.g.length || !monChoix.n) return toast(t('chMq'));
-    monChoix.lieu = f.id; montrer(); $('r-choix').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  /* Affiche les activités, ou montre en rouge la première question oubliée. */
+  const terminer = () => {
+    const oublis = [1, 2, 3].filter(n => !repondu(n)); [1, 2, 3].forEach(n => signaler(n, oublis.includes(n)));
+    if (oublis.length) return aller($('etape-' + oublis[0]));
+    monChoix.lieu = f.id; montrer(); aller($('r-choix'));
   };
-  if (monChoix.lieu) montrer();
+  const suivante = n => { const q = [1, 2, 3].slice(n).find(x => !repondu(x)); q ? aller($('etape-' + q)) : terminer(); };
+  z.querySelectorAll('.puce').forEach(b => b.onclick = () => {
+    const { k, v } = b.dataset, affiche = !!monChoix.lieu;
+    if (k === 'g') monChoix.g = monChoix.g.includes(v) ? monChoix.g.filter(x => x !== v) : [...monChoix.g, v]; else monChoix[k] = k === 't' ? +v : v;
+    z.querySelectorAll(`.puce[data-k="${k}"]`).forEach(q => { const on = k === 'g' ? monChoix.g.includes(q.dataset.v) : String(monChoix[k]) === q.dataset.v; q.classList.toggle('ouvert', on); q.setAttribute('aria-pressed', on); });
+    marquer();
+    if (affiche && repondu(2)) return k === 'g' ? montrer() : terminer(); // réponse changée : résultat mis à jour
+    if (affiche) { monChoix.lieu = ''; $('r-choix').innerHTML = ''; return; }
+    if (k === 't') suivante(1); else if (k === 'n') terminer();
+  });
+  $('b-suite').onclick = () => { if (!repondu(2)) return signaler(2, true); suivante(2); };
+  $('b-choix').onclick = terminer;
+  marquer(); if (monChoix.lieu) montrer();
 }
 function vueFiche(f, tete, local) {
   const r = f.rayon_m / 1000, abs = f.potentiels.filter(x => !x.nb), v = f.type === 'quartier';

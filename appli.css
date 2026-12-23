@@ -251,3 +251,15 @@ button.offre[aria-pressed=true]{border-color:var(--gold);background:var(--surfac
 .mentions h3{font-size:15px;margin:16px 0 4px;}
 .mentions p{margin:0;overflow-wrap:anywhere;}
 dialog{max-height:calc(100dvh - 40px);overflow-y:auto;}
+
+/* ---- Choisir mon activité : trois étapes ---- */
+.etape{border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin:12px 0;scroll-margin-top:72px;}
+.etape .chq{margin:0 0 8px;display:flex;align-items:center;gap:10px;}
+.etape .quartiers{margin:10px 0 0;}
+.etape .btn{margin-top:14px;min-height:44px;}
+.etape .oubli:empty{display:none;}
+.rang{flex:none;background:var(--surface-2);color:var(--ink-soft);border-radius:14px;padding:3px 10px;font-size:13px;font-weight:600;}
+.etape.faite .rang{background:var(--gold);color:#1A1400;}
+.etape.manque{border:2px solid #FF9C8A;padding:13px;}
+#r-choix{scroll-margin-top:72px;}
+.chres{font-size:19px;margin:22px 0 12px;}
