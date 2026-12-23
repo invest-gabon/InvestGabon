@@ -271,3 +271,6 @@ dialog{max-height:calc(100dvh - 40px);overflow-y:auto;}
 .presentation dl div{border-top:1px solid var(--line);padding:12px 0;}
 .presentation dt{font-weight:600;font-size:16px;color:var(--gold);}
 .presentation dd{margin:3px 0 0;font-size:14.5px;line-height:1.5;}
+
+.offres.seule{grid-template-columns:1fr;}
+.offres.seule .offre{cursor:default;}
