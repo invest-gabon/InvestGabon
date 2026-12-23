@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.4.0';
+const APP_VERSION = '3.5.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -95,10 +95,19 @@ const IC = {
   droite: '<path d="m9 5 7 7-7 7"/>', gauche: '<path d="m15 5-7 7 7 7"/>', bas: '<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+/* ---- Mouvement « Relief » : tout monte du sol. Les barres poussent quand elles arrivent à l'écran. ---- */
+const oeil = ANIME && window.IntersectionObserver ? new IntersectionObserver(l => l.forEach(x => { if (x.isIntersecting) { x.target.classList.add('vu'); oeil.unobserve(x.target); } }), { threshold: .2 }) : null;
+const observer = z => z.querySelectorAll('.cols,.jauge').forEach(e => oeil ? oeil.observe(e) : e.classList.add('vu'));
+function relief() { const s = document.querySelector('.relief svg'); if (!ANIME || !s) return; s.classList.remove('dessine'); void s.getBoundingClientRect(); s.classList.add('dessine'); }
+let rang = -1;
+function placerRepere(n) { const o = $('onglets'); if (n === rang) return; o.style.setProperty('--n', n); if (rang >= 0 && ANIME) { o.classList.remove('saute'); void o.offsetWidth; o.classList.add('saute'); } rang = n; }
+const colonnes = n => `<span class="cols" aria-hidden="true">${[1, 2, 3, 4, 5].map(j => `<i class="${j > n ? 'off' : ''}" style="--j:${j}"></i>`).join('')}</span>`;
+const CADENAS = '<svg class="cadenas" viewBox="0 0 268 190" aria-hidden="true"><circle class="onde" cx="134" cy="128" r="38"/><path class="anse" d="M112 100V72a22 22 0 0 1 44 0v28"/><rect x="90" y="94" width="88" height="72" rx="14" fill="#F2C33D"/><circle cx="134" cy="124" r="8" fill="#0A2419"/><rect x="130.500" y="126" width="7" height="19" rx="3.500" fill="#0A2419"/><g class="piece"><circle cx="134" cy="110" r="32"/><text x="134" y="117">100 F</text></g></svg>';
 function poser(html, entre = true) {
   if (carte) { carte.remove(); carte = null; }
   const v = $('vue'); v.innerHTML = html; v.classList.remove('entre');
-  if (entre) { void v.offsetWidth; v.classList.add('entre'); }
+  if (entre) { void v.offsetWidth; v.classList.add('entre'); relief(); }
+  observer(v);
 }
 function afficher(entre = true) {
   document.documentElement.lang = langue ? 'en' : 'fr';
@@ -113,6 +122,7 @@ function afficher(entre = true) {
   if (!cat) return poser(`<p class="vide">${t('chargement')}</p>`, false);
   if (!position) return vueGps(entre);
   $('onglets').innerHTML = ['explorer', 'secteurs', 'mesLieux', 'compte'].map(o => `<button type="button" data-onglet="${o}" ${o === onglet && !idLieu() ? 'aria-current="page"' : ''}>${ic(o)}<span>${t(o)}</span></button>`).join('');
+  placerRepere(['explorer', 'secteurs', 'mesLieux', 'compte'].indexOf(onglet));
   if (idLieu()) return ouvrirLieu(idLieu());
   ficheOuverte = null;
   ({ explorer: vueExplorer, secteurs: vueSecteurs, mesLieux: vueMesLieux, compte: vueCompte })[onglet](entre);
@@ -263,11 +273,11 @@ async function lancerCarte() {
 
 /* ---- Secteurs ---- */
 function vueSecteurs(entre) {
-  poser(`<h2 class="titre">${t('secT')}</h2><p class="sous">${t('secP')}</p>${secteurs.map(s => `<div class="secteur"><div class="tete"><b>${esc(langue ? s.nom_en : s.nom)}</b><span class="niveau ${s.tendance > 3 ? 'haut' : ''}">${t('n' + s.tendance)}</span></div><p>${esc(s.explication)}</p><small>${t('source')} : ${esc(s.source)} · ${esc(s.date_source)}</small></div>`).join('')}`, entre);
+  poser(`<h2 class="titre">${t('secT')}</h2><p class="sous">${t('secP')}</p>${secteurs.map(s => `<div class="secteur"><div class="tete"><b>${esc(langue ? s.nom_en : s.nom)}</b><span class="niveau ${s.tendance > 3 ? 'haut' : ''}">${t('n' + s.tendance)}</span>${colonnes(s.tendance)}</div><p>${esc(s.explication)}</p><small>${t('source')} : ${esc(s.source)} · ${esc(s.date_source)}</small></div>`).join('')}`, entre);
 }
 function vueMesLieux(entre) {
   const l = [...cat.attente, ...cat.ouverts].map(lieu).filter(Boolean);
-  poser(`${note()}<h2 class="titre">${t('mesLieux')}</h2>${l.length ? l.map(boutonLieu).join('') : `<p class="vide">${t('mesVide')}</p>`}`, entre);
+  poser(`${note()}<h2 class="titre">${t('mesLieux')}</h2>${l.length ? `<div class="mes">${l.map((x, i) => `<div style="--i:${Math.min(i, 8)}">${boutonLieu(x)}</div>`).join('')}</div>` : `<p class="vide">${t('mesVide')}</p>`}`, entre);
 }
 
 /* ===================== FICHE D'UN LIEU ===================== */
@@ -455,7 +465,7 @@ async function remettreFacture(id) {
     const { data, error } = await sb.rpc('mes_factures'); if (error) return;
     const f = data.find(x => x.lieu_id === id && !x.remise); if (!f) return;
     await sb.rpc('facture_remise', { p_no: f.no });
-    dialogue(t('merciT'), `<p>${t('merciP', { p: nb(f.montant), l: esc(f.lieu), n: esc(f.no) })}</p>`, [[t('voirLieu')], [t('retelecharger'), () => creerFacture(f)]]);
+    dialogue(t('merciT'), `${CADENAS}<p>${t('merciP', { p: nb(f.montant), l: esc(f.lieu), n: esc(f.no) })}</p>`, [[t('voirLieu')], [t('retelecharger'), () => creerFacture(f)]]);
     creerFacture(f);
   } catch { /* la facture reste disponible dans Compte */ }
 }
@@ -484,7 +494,7 @@ async function creerFacture(f) {
 
 /* ===================== COMPTE ET ADMINISTRATION ===================== */
 function vueCompte(entre) {
-  poser(`<h2 class="titre">${t('compte')}</h2><p class="sous">${cat.admin ? 'Administrateur' : '+' + esc(cat.telephone)}</p><div id="admin"></div>${cat.admin ? '' : `<h3 class="sec">${t('factures')}</h3><div id="factures" style="margin-bottom:26px"><p class="aide">${t('chargement')}</p></div>`}
+  poser(`<h2 class="titre">${t('compte')}</h2><svg class="profil" viewBox="0 0 132 132" aria-hidden="true">${[24, 36, 48, 60].map((r, i) => `<path class="anneau" pathLength="1" style="--i:${i};opacity:${1 - i * .22}" d="M66 ${66 - r}a${r} ${r} 0 1 1-.01 0"/>`).join('')}<g transform="translate(48 47) scale(1.5)">${IC.compte}</g></svg><p class="sous centre">${cat.admin ? 'Administrateur' : '+' + esc(cat.telephone)}</p><div id="admin"></div>${cat.admin ? '' : `<h3 class="sec">${t('factures')}</h3><div id="factures" style="margin-bottom:26px"><p class="aide">${t('chargement')}</p></div>`}
   <p><button type="button" class="btn btn-secondary large" id="b-sortir">${t('deconnexion')}</button></p><p><button type="button" class="lien" id="b-confid" style="min-height:44px">${t('confid')}</button></p>${cat.admin ? '' : `<p><button type="button" class="lien" id="b-suppr" style="min-height:44px">${t('supprimer')}</button></p>`}<p class="aide">Version ${APP_VERSION}</p>`, entre);
   $('b-sortir').onclick = sortir; $('b-confid').onclick = confidentialite;
   if (!cat.admin) vueFactures();

@@ -90,17 +90,35 @@ const Cartes = (() => {
   async function fiche(boite, f, moi, tx) {
     await charger(); if (!boite.isConnected) return null;
     const c = creer(boite, { sat: true, centre: [f.lon, f.lat], zoom: f.type === 'ville' ? 13 : 15 }, tx);
+    // La carte s'ouvre en cercle depuis le lieu, une fois ses images arrivées (2,5 s au plus)
+    boite.classList.add('attend');
+    const visible = new Promise(ok => { c.once('load', ok); setTimeout(ok, 2500); }).then(() => boite.classList.replace('attend', 'prete'));
+    let image = 0;
     new maplibregl.Marker({ element: repere('point-lieu', f.nom) }).setLngLat([f.lon, f.lat]).addTo(c);
     if (moi) new maplibregl.Marker({ element: repere('point-moi', 'GPS') }).setLngLat([moi.lon, moi.lat]).addTo(c);
     return {
-      remove: () => c.remove(),
+      remove: () => { cancelAnimationFrame(image); c.remove(); },
       async ligne(pts, plein, cadrer) {
         await charge(c); if (!boite.isConnected) return;
-        c.addSource('trajet', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: pts } } });
+        const tracé = p => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: p } });
+        c.addSource('trajet', { type: 'geojson', data: tracé(cadrer && !MOUV.matches ? pts.slice(0, 2).map(() => pts[0]) : pts) });
         const j = { 'line-cap': 'round', 'line-join': 'round' };
         c.addLayer({ id: 'trajet-c', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#FFFFFF', 'line-width': 9, 'line-opacity': .9 } });
         c.addLayer({ id: 'trajet-l', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#1F7BFF', 'line-width': 5.5, ...(plein ? {} : { 'line-dasharray': [1.2, 1.8] }) } });
         if (cadrer) { const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend(p)); c.fitBounds(b, { padding: { top: 84, bottom: 48, left: 48, right: 64 }, maxZoom: 16, duration: 0 }); }
+        if (!cadrer || MOUV.matches) return;
+        // Un point parcourt la route pendant que la ligne se trace
+        await visible; if (!boite.isConnected) return;
+        const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+        const total = cum.at(-1), src = c.getSource('trajet'), mob = new maplibregl.Marker({ element: repere('point-mobile', '') }).setLngLat(pts[0]).addTo(c), debut = performance.now() + 450;
+        const pas = h => {
+          const u = Math.min(1, Math.max(0, (h - debut) / 1500)), v = total * (u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2);
+          if (u >= 1 || !total) { src.setData(tracé(pts)); mob.remove(); return; }
+          let i = 1; while (i < pts.length - 1 && cum[i] < v) i++;
+          const k = (v - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), p = [0, 1].map(a => pts[i - 1][a] + (pts[i][a] - pts[i - 1][a]) * k);
+          src.setData(tracé([...pts.slice(0, i), p])); mob.setLngLat(p); image = requestAnimationFrame(pas);
+        };
+        image = requestAnimationFrame(pas);
       }
     };
   }
@@ -112,14 +130,15 @@ const Cartes = (() => {
     if (!boite.isConnected) return null;
     const c = creer(boite, { sat: false, centre: [11.6, -.8], zoom: 5.4 }, tx), noms = {}, projets = [];
     const cadre = [[8.6, -4.05], [14.6, 2.4]]; c.fitBounds(cadre, { padding: 14, duration: 0 });
-    const zones = d => ({ ...geo, features: geo.features.map(f => ({ ...f, properties: { nom: f.properties.nom, v: (d.provinces.find(p => p.nom === f.properties.nom) || {}).v || 0 } })) });
+    const rangs = {}; [...geo.features].sort((a, b) => b.properties.y - a.properties.y).forEach((f, i) => { rangs[f.properties.nom] = i; });
+    const zones = d => ({ ...geo, features: geo.features.map(f => ({ ...f, properties: { nom: f.properties.nom, i: rangs[f.properties.nom], v: (d.provinces.find(p => p.nom === f.properties.nom) || {}).v || 0 } })) });
     const points = d => ({ type: 'FeatureCollection', features: d.lieux.map(l => ({ type: 'Feature', properties: { id: l.id, t: l.t, v: l.v }, geometry: { type: 'Point', coordinates: [l.lo, l.la] } })) });
     const teinte = ['match', ['get', 'v'], 1, COUL[1], 2, COUL[2], 3, COUL[3], '#8A9690'];
     let minuteur = 0, d = donner();
     await charge(c); if (!boite.isConnected) { c.remove(); return null; }
     c.addSource('zones', { type: 'geojson', data: zones(d) }); c.addSource('points', { type: 'geojson', data: points(d) });
     const avant = 'p-r1c', tr = { duration: 950, delay: 0 };
-    c.addLayer({ id: 'z-fond', type: 'fill', source: 'zones', maxzoom: 9, paint: { 'fill-color': teinte, 'fill-opacity': .5, 'fill-opacity-transition': tr } }, avant);
+    c.addLayer({ id: 'z-fond', type: 'fill', source: 'zones', maxzoom: 9, paint: { 'fill-color': teinte, 'fill-opacity': MOUV.matches ? .5 : 0, 'fill-opacity-transition': tr } }, avant);
     c.addLayer({ id: 'z-bord', type: 'line', source: 'zones', paint: { 'line-color': '#FFFFFF', 'line-width': 2.2 } }, avant);
     for (const [t, min] of [['ville', 6.7], ['quartier', 10.3]]) {
       const o = { type: 'circle', source: 'points', minzoom: min, filter: ['==', ['get', 't'], t] };
@@ -129,7 +148,7 @@ const Cartes = (() => {
     for (const f of geo.features) {
       const e = document.createElement('button'); e.type = 'button'; e.onclick = ev => { ev.stopPropagation(); choisir('province', f.properties.nom); };
       const w = document.createElement('div'); w.appendChild(e);
-      noms[f.properties.nom] = e; new maplibregl.Marker({ element: w }).setLngLat([f.properties.x, f.properties.y]).addTo(c);
+      e.style.setProperty('--i', rangs[f.properties.nom]); noms[f.properties.nom] = e; new maplibregl.Marker({ element: w }).setLngLat([f.properties.x, f.properties.y]).addTo(c);
     }
     for (const p of d.projets) {
       const e = document.createElement('button'); e.type = 'button'; e.className = 'projet'; e.dataset.s = p.s; e.innerHTML = `<i></i><span></span>`; e.querySelector('span').textContent = p.n; e.setAttribute('aria-label', p.n);
@@ -147,7 +166,10 @@ const Cartes = (() => {
     /* Clignotement doux : un cycle toutes les 2 secondes, à l'arrêt si le téléphone demande moins d'animations ou si la page est cachée */
     let haut = false;
     const battre = () => { if (document.hidden) return; haut = !haut; const loin = c.getZoom() < 7; c.setPaintProperty('z-fond', 'fill-opacity', haut ? (loin ? .8 : .45) : (loin ? .32 : .15)); for (const t of ['ville', 'quartier']) { c.setPaintProperty('h-' + t, 'circle-radius', haut ? 20 : 9); c.setPaintProperty('h-' + t, 'circle-opacity', haut ? .12 : .6); } };
-    if (!MOUV.matches) minuteur = setInterval(battre, 1000); else c.setPaintProperty('z-fond', 'fill-opacity', .62);
+    // D'abord, les provinces apparaissent du nord au sud ; ensuite seulement, le clignotement
+    let n = 0;
+    const lever = () => { if (n > 9) { clearInterval(minuteur); battre(); minuteur = setInterval(battre, 1000); return; } c.setPaintProperty('z-fond', 'fill-opacity', ['case', ['<', ['get', 'i'], n], .8, 0]); n++; };
+    if (!MOUV.matches) minuteur = setInterval(lever, 110); else c.setPaintProperty('z-fond', 'fill-opacity', .62);
     return {
       remove: () => { clearInterval(minuteur); c.remove(); },
       actualiser() { d = donner(); c.getSource('zones').setData(zones(d)); c.getSource('points').setData(points(d)); habiller(); },

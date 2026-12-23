@@ -62,7 +62,6 @@ details.province[open]>summary .fl{transform:rotate(90deg);}
 .ligne strong{font-family:'IBM Plex Mono',monospace;color:var(--gold);}
 .ligne .jauge{grid-column:1/-1;height:6px;border-radius:3px;background:var(--surface-2);overflow:hidden;}
 .ligne .jauge i{display:block;height:100%;background:var(--gold);border-radius:3px;transform-origin:left;}
-.anime .ligne .jauge i{animation:etire .7s cubic-bezier(.2,.8,.3,1) both;}
 @keyframes etire{from{transform:scaleX(0);}}
 .ligne small{grid-column:1/-1;color:var(--ink-soft);font-size:12.5px;}
 .avis{border:1px solid var(--gold-dim);border-radius:var(--radius);padding:12px 14px;font-size:13.5px;line-height:1.5;margin:14px 0;}
@@ -76,7 +75,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .numero{font-family:'IBM Plex Mono',monospace;font-size:20px;color:var(--gold);user-select:all;}
 .pays{display:grid;gap:12px;}
 .vide{color:var(--ink-soft);font-size:15px;line-height:1.5;padding:20px 0;}
-.anime .vue.entre{animation:monte .35s cubic-bezier(.2,.8,.3,1);}
 .leaflet-container{font-family:'IBM Plex Sans',sans-serif;}
 .point-lieu{width:22px;height:22px;border-radius:50%;background:var(--gold);border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6);}
 .point-moi{width:18px;height:18px;border-radius:50%;background:#2F8CFF;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6);}
@@ -144,3 +142,53 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 #plan.simple .projet{justify-content:center;}
 .maplibregl-ctrl.fonds button[aria-pressed=true],.maplibregl-ctrl.fonds button[aria-pressed=true]:hover{background:#123B2C;color:#fff;}
 #plan:not(.pres):not(.simple) .projet:not([data-s=mines]){display:none;}
+
+/* Mouvement « Relief » */
+@keyframes leve{from{opacity:0;transform:translateY(26px);}}
+@keyframes grandit{from{transform:scaleY(0);}}
+@keyframes ondule{0%{opacity:0;transform:scale(.6);}8%{opacity:.9;}100%{opacity:0;transform:scale(2.8);}}
+.anime .vue.entre>*{animation:leve .5s cubic-bezier(.2,.8,.3,1) backwards;}
+.anime .vue.entre>:nth-child(2){animation-delay:.06s;}.anime .vue.entre>:nth-child(3){animation-delay:.12s;}.anime .vue.entre>:nth-child(4){animation-delay:.18s;}.anime .vue.entre>:nth-child(5){animation-delay:.24s;}.anime .vue.entre>:nth-child(6){animation-delay:.3s;}.anime .vue.entre>:nth-child(7){animation-delay:.36s;}.anime .vue.entre>:nth-child(n+8){animation-delay:.42s;}
+.relief svg.dessine path{stroke-dasharray:1;animation:trace 1.4s cubic-bezier(.5,0,.2,1);}
+.onglets::before,.onglets::after{content:"";box-sizing:border-box;position:absolute;top:-13px;left:calc(6px + (100% - 12px)*(var(--n,0) + .5)/4 - 9px);width:18px;height:18px;border-radius:50%;background:var(--bg);border:3px solid var(--gold);pointer-events:none;}
+.onglets::after{top:-7px;margin-left:6px;width:6px;height:6px;border:none;background:var(--gold);}
+.anime .onglets::before,.anime .onglets::after{transition:left .5s cubic-bezier(.5,0,.2,1);}
+.anime .onglets.saute::before,.anime .onglets.saute::after{animation:bond .5s cubic-bezier(.4,0,.4,1);}
+@keyframes bond{50%{transform:translateY(-24px);}}
+.cols{display:flex;gap:3px;align-items:flex-end;height:26px;flex:none;align-self:center;}
+.cols i{width:6px;height:calc(var(--j)*20%);border-radius:2px;background:var(--gold);transform-origin:50% 100%;}
+.cols i.off{background:var(--surface-2);}
+.secteur .tete b{flex:1;}
+.anime .cols:not(.vu) i{transform:scaleY(0);}
+.anime .cols.vu i{animation:grandit .5s calc(var(--j)*.06s) cubic-bezier(.2,1.3,.4,1) backwards;}
+.anime .jauge:not(.vu) i{transform:scaleX(0);}
+.anime .jauge.vu i{animation:etire .7s cubic-bezier(.2,.8,.3,1) backwards;}
+.mes .lieu::before{content:"";width:18px;height:18px;border-radius:50%;background:var(--gold);border:4px solid #fff;flex:none;}
+.anime .entre .mes>div{animation:leve .5s calc(.1s + var(--i)*.07s) cubic-bezier(.2,.8,.3,1) backwards;}
+.anime .entre .mes .lieu::before{animation:tombe .5s calc(.3s + var(--i)*.11s) cubic-bezier(.4,0,.6,1.4) backwards;}
+@keyframes tombe{from{opacity:0;transform:translateY(-80px);}}
+.profil{display:block;width:132px;height:132px;margin:4px auto 8px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;}
+.profil .anneau{stroke:var(--gold);stroke-width:2;}
+.anime .entre .profil .anneau{stroke-dasharray:1;animation:trace .9s calc(.15s + var(--i)*.13s) cubic-bezier(.5,0,.2,1) backwards;}
+.sous.centre{text-align:center;max-width:none;}
+.anime #plan.attend .maplibregl-canvas-container{opacity:0;}
+.anime #plan.prete .maplibregl-canvas-container{animation:ouvre .9s cubic-bezier(.5,0,.2,1) backwards;}
+.maplibregl-canvas-container{width:100%;height:100%;}
+@keyframes ouvre{from{clip-path:circle(0 at 50% 50%);}to{clip-path:circle(120% at 50% 50%);}}
+.point-mobile{width:22px;height:22px;border-radius:50%;background:#fff;border:6px solid #1F7BFF;box-shadow:0 1px 6px rgba(0,0,0,.6);z-index:2;}
+.point-lieu::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--gold);opacity:0;}
+.anime .point-lieu::after{animation:ondule 1s 1.3s ease-out 2;}
+.anime #plan:not(.simple) .nom-prov{animation:leve .45s calc(.15s + var(--i,0)*.11s) cubic-bezier(.2,.8,.3,1) backwards;}
+.anime #plan:not(.simple) .projet i{animation:plante .5s 1.2s cubic-bezier(.4,0,.6,1.4) backwards;}
+@keyframes plante{from{opacity:0;transform:translateY(-60px) rotate(45deg) scale(.8);}}
+.cadenas{display:block;width:100%;max-width:240px;margin:-6px auto 6px;}
+.cadenas .anse{fill:none;stroke:var(--ink);stroke-width:10;stroke-linecap:round;transform-box:fill-box;transform-origin:100% 100%;transform:translateY(-10px) rotate(24deg);}
+.cadenas .onde{fill:none;stroke:var(--gold);stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center;}
+.cadenas .piece{opacity:0;transform-box:fill-box;transform-origin:center;}
+.cadenas .piece circle{fill:var(--gold);stroke:#FFE596;stroke-width:4;}
+.cadenas .piece text{fill:#1A1400;text-anchor:middle;font:700 20px 'Space Grotesk',sans-serif;}
+.anime .cadenas .piece{animation:piece .95s .35s cubic-bezier(.5,0,.6,1);}
+.anime .cadenas .anse{animation:anse .4s 1.3s cubic-bezier(.3,1.6,.5,1) backwards;}
+.anime .cadenas .onde{animation:ondule .9s 1.25s ease-out;}
+@keyframes piece{0%{opacity:0;transform:translateY(-100px);}15%{opacity:1;}45%{transform:translateY(-50px) scaleX(.15);}80%{opacity:1;transform:none;}100%{opacity:0;transform:translateY(8px) scale(.4);}}
+@keyframes anse{from{transform:none;}}
