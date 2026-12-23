@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.5.0';
+const APP_VERSION = '3.6.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -24,7 +24,7 @@ const T = {
   tel: ['Numéro de téléphone', 'Phone number'], telAide: ['Exemple : 077 12 34 56. Hors du Gabon, commencez par + et l\'indicatif du pays.', 'Example: 077 12 34 56. Outside Gabon, start with + and the country code.'], mdp: ['Mot de passe', 'Password'], mdpAide: ['8 caractères au minimum. Notez-le : il ne peut pas être renvoyé par SMS.', 'At least 8 characters. Write it down: it cannot be sent by SMS.'], voir: ['Afficher', 'Show'], cacher: ['Masquer', 'Hide'],
   accord: ["J'accepte que mon numéro serve à gérer mon compte.", 'I agree that my number is used to manage my account.'], confid: ['Lire la confidentialité', 'Read the privacy notice'],
   confidT: ['Confidentialité', 'Privacy'],
-  confidP: ["<p>Nous enregistrons votre numéro, votre mot de passe chiffré, les lieux consultés et vos paiements déclarés.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri et le plan d'OpenFreeMap.</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>We store your number, your encrypted password, the places you open and the payments you declare.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri and the map from OpenFreeMap.</p><p>You can delete your account and data at any time in the Account tab.</p>'],
+  confidP: ["<p>Nous enregistrons votre numéro, votre mot de passe chiffré, les lieux consultés et vos paiements déclarés.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri, le plan d'OpenFreeMap et le relief d'Amazon (Terrain Tiles).</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>We store your number, your encrypted password, the places you open and the payments you declare.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri, the map from OpenFreeMap and the relief from Amazon (Terrain Tiles).</p><p>You can delete your account and data at any time in the Account tab.</p>'],
   TELEPHONE_INVALIDE: ['Ce numéro n\'est pas valide. Vérifiez les chiffres.', 'This number is not valid. Check the digits.'], MOT_DE_PASSE_COURT: ['Le mot de passe doit avoir 8 caractères au minimum.', 'The password needs at least 8 characters.'], MOT_DE_PASSE_FAIBLE: ['Ce mot de passe est trop facile à deviner. Choisissez-en un autre.', 'This password is too easy to guess. Choose another one.'], ACCORD_REQUIS: ['Cochez la case pour continuer.', 'Tick the box to continue.'],
   DEJA_INSCRIT: ['Ce numéro a déjà un compte. Touchez « Se connecter ».', 'This number already has an account. Tap “Sign in”.'], TROP_ESSAIS: ['Trop d\'essais. Réessayez dans une heure.', 'Too many attempts. Try again in an hour.'], IDENTIFIANTS: ['Numéro ou mot de passe incorrect.', 'Wrong number or password.'], RESEAU: ['Pas de connexion. Vérifiez votre réseau et réessayez.', 'No connection. Check your network and try again.'], ERREUR: ['Une erreur est survenue. Réessayez dans un instant.', 'Something went wrong. Try again in a moment.'],
   gpsT: ['Activez la localisation', 'Turn on location'], gpsP: ["L'application en a besoin pour tracer l'itinéraire entre vous et le lieu choisi. Votre position n'est pas enregistrée.", 'The app needs it to draw the route between you and the place you choose. Your location is not stored.'], gpsB: ['Activer la localisation', 'Turn on location'], gpsC: ['Recherche de votre position…', 'Finding your location…'],
@@ -49,6 +49,7 @@ const T = {
   carteNon: ['La carte ne peut pas s\'afficher. Vérifiez votre réseau, puis actualisez. Les graphiques par province restent disponibles plus bas.', 'The map cannot be shown. Check your network, then refresh. Province charts are still available below.'],
   verts: ['{n} activités en vogue sur {m} y sont attrayantes.', '{n} of {m} trending activities are attractive here.'], noteP: ['{s} : {i}/100', '{s}: {i}/100'], voirGraphe: ['Voir le graphique', 'See the chart'], ouvrirFiche: ['Ouvrir la fiche', 'Open the page'], toutPays: ['Tout le Gabon', 'All of Gabon'],
   projT: ['Grands projets', 'Major projects'], approx: ['Position approximative.', 'Approximate location.'], voirCarte: ['Voir sur la carte', 'See on the map'],
+  vue3d: ['Vue en deux ou trois dimensions', 'Two or three dimensional view'], relief: ['Relief amplifié en 3D pour mieux voir les hauteurs. En plein écran, inclinez la carte avec deux doigts.', 'Relief is exaggerated in 3D to show heights better. In full screen, tilt the map with two fingers.'],
   deuxDoigts: ['Utilisez deux doigts pour déplacer la carte', 'Use two fingers to move the map'], ctrl: ['Ctrl + molette pour zoomer', 'Ctrl + scroll to zoom'], plein: ['Plein écran', 'Full screen'], quitter: ['Quitter le plein écran', 'Exit full screen'], plus: ['Zoomer', 'Zoom in'], moins: ['Dézoomer', 'Zoom out'], plan: ['Plan', 'Map'], satellite: ['Satellite', 'Satellite'],
   filT: ['Filières de la province', 'Main industries of the province'],
   sigT: ['Projets et prix repérés', 'Projects and prices spotted'], contT: ['Contacter une administration', 'Contact an authority'], appeler: ['Appeler', 'Call'], ecrire: ['Écrire', 'Email'], situer: ['Situer', 'Locate'], chercherMairie: ['Chercher sur la carte', 'Search on the map'],
@@ -226,7 +227,7 @@ function vueExplorer(entre) {
 
 /* ---- Carte des opportunités ---- */
 let filtre = '';
-const textesCarte = () => ({ deuxDoigts: t('deuxDoigts'), ctrl: t('ctrl'), plein: t('plein'), quitter: t('quitter'), plus: t('plus'), moins: t('moins'), plan: t('plan'), sat: t('satellite'), fermer: t('fermer') });
+const textesCarte = () => ({ deuxDoigts: t('deuxDoigts'), ctrl: t('ctrl'), plein: t('plein'), quitter: t('quitter'), plus: t('plus'), moins: t('moins'), plan: t('plan'), sat: t('satellite'), vue3d: t('vue3d'), fermer: t('fermer') });
 const verts = p => (p.pot || []).filter(x => x.i >= 65).length;
 function niveauProvince(p) {
   if (filtre) { const x = (p.pot || []).find(y => y.s === filtre); return x ? niveauNote(x.i) : 0; }
@@ -306,7 +307,7 @@ function vueFiche(f, tete, local) {
   const r = f.rayon_m / 1000, abs = f.potentiels.filter(x => !x.nb), v = f.type === 'quartier';
   const ligne = x => `<div class="ligne"><span>${esc(nomSecteur(x.s))}</span><strong>${x.i}/100</strong><div class="jauge"><i style="width:${x.i}%"></i></div><small>${t('deja', { n: x.nb, r: nb(r) })}</small></div>`;
   poser(`${tete}${local ? `<div class="avis">${t('horsLigne')}</div>` : ''}<h2 class="titre">${esc(f.nom)}</h2><p class="sous">${f.chef_lieu ? t('chefLieu') : t(f.type)}${f.commune ? ' · ' + esc(f.commune) : ''} · ${esc(f.province)}</p>
-  <div id="plan"></div><p class="trajet"><i></i><span id="trajet">${t('trajetC')}</span></p>
+  <div id="plan"></div><p class="trajet"><i></i><span id="trajet">${t('trajetC')}</span></p><p class="aide">${t('relief')}</p>
   <p><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}">${t('naviguer')}</a></p>
   <div class="duo"><div class="kpi"><b>${f.population ? nb(f.population) : t('nonPub')}</b><span>${f.population_de ? t('popDe', { v: esc(f.population_de) }) : t('popInc')}</span><small>${esc(f.population_source || '')}${v ? (f.population_source ? '. ' : '') + t('pasQuartier') : ''}</small></div>
   <div class="kpi"><b>${nb(f.province_population)}</b><span>${t('popProv')}</span><small>RGPL 2026</small></div></div>

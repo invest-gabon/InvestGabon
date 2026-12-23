@@ -32,6 +32,7 @@ const Cartes = (() => {
     c('p-piste-avion', 'line', 'aeroway', { 'line-color': '#C9C6D4', 'line-width': taille(10, 1, 14, 8, 17, 40) }, { ...P, filter: ['==', ['geometry-type'], 'LineString'] });
     c('p-bati', 'fill', 'building', { 'fill-color': '#D9D0C1', 'fill-outline-color': '#BFB4A2', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1] }, { ...P, minzoom: 13.5 });
     // Satellite
+    c('s-fond', 'background', null, { 'background-color': '#C9CDB4' }, { layout: v(true) });
     L.push({ id: 's-image', type: 'raster', source: 'esri', layout: v(true), paint: { 'raster-saturation': .08, 'raster-contrast': .08, 'raster-fade-duration': 150 } });
     // Routes, avec un contour pour rester lisibles sur les deux fonds
     for (const s of [false, true]) {
@@ -65,15 +66,51 @@ const Cartes = (() => {
   }
   function basculer(c, sat) { for (const l of c.getStyle().layers) if (/^[ps]-/.test(l.id)) c.setLayoutProperty(l.id, 'visibility', (l.id[0] === 's') === sat ? 'visible' : 'none'); }
 
+  /* ---- Relief 3D : altitudes Terrain Tiles (AWS Open Data), ciel, bâtiments en volume ---- */
+  const choix3D = { lire() { try { return localStorage.getItem('ig3-3d'); } catch { return null; } }, garder(v) { try { localStorage.setItem('ig3-3d', v ? '1' : '0'); } catch { /* stockage indisponible */ } } };
+  // Téléphone modeste, réseau lent ou économie de données : on reste en 2D, le bouton 3D reste disponible
+  const capable = () => { const r = navigator.connection || {}; return !(navigator.deviceMemory <= 2) && !(navigator.hardwareConcurrency <= 2) && !r.saveData && (!r.effectiveType || r.effectiveType === '4g'); };
+  const auto3D = () => { const v = choix3D.lire(); return v === '1' || (v !== '0' && capable() && !MOUV.matches); };
+  // De loin, le relief du Gabon serait invisible : il est amplifié, puis se rapproche du réel en zoomant
+  const ampleur = z => Math.max(1.5, Math.min(14, 14 * 2 ** (-(z - 5) * .55)));
+  function relief(c, oui) {
+    if (oui === !!c.trois) return;
+    c.trois = oui;
+    if (oui) {
+      const dem = { type: 'raster-dem', encoding: 'terrarium', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], tileSize: 256, maxzoom: 12, attribution: 'Relief : Mapzen, USGS, NOAA' };
+      if (!c.getSource('dem')) { c.addSource('dem', dem); c.addSource('dem-ombre', dem); }
+      const sat = c.getLayoutProperty('s-image', 'visibility') === 'visible', haut = ['max', ['coalesce', ['get', 'render_height'], 5], 3];
+      for (const [f, coul, op] of [['p', '#D3C6B0', .92], ['s', '#E9E2D2', .8]]) c.addLayer({ id: f + '-volume', type: 'fill-extrusion', source: 'osm', 'source-layer': 'building', minzoom: 14, layout: { visibility: (f === 's') === sat ? 'visible' : 'none' }, paint: { 'fill-extrusion-color': coul, 'fill-extrusion-height': haut, 'fill-extrusion-opacity': op, 'fill-extrusion-vertical-gradient': true } }, f + '-nr');
+      c.addLayer({ id: 'p-ombre', type: 'hillshade', source: 'dem-ombre', layout: { visibility: sat ? 'none' : 'visible' }, paint: { 'hillshade-exaggeration': .45, 'hillshade-shadow-color': '#3A5141', 'hillshade-highlight-color': '#FFFDF2' } }, 'p-eau');
+      c.setTerrain({ source: 'dem', exaggeration: ampleur(c.getZoom()) });
+      c.setSky({ 'sky-color': '#3F8FD2', 'horizon-color': '#F6E3B8', 'fog-color': '#DCE9E4', 'sky-horizon-blend': .6, 'horizon-fog-blend': .6, 'fog-ground-blend': .35, 'atmosphere-blend': 0 });
+      c.dragRotate.enable(); c.touchZoomRotate.enableRotation();
+    } else {
+      c.setTerrain(null); for (const l of ['p-volume', 's-volume', 'p-ombre']) if (c.getLayer(l)) c.removeLayer(l);
+      c.dragRotate.disable(); c.touchZoomRotate.disableRotation();
+    }
+    if (c.boutons3D) c.boutons3D.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', (b.dataset.d === '3') === oui));
+  }
+  const finMouvement = c => new Promise(ok => c.once('moveend', ok));
+  /* Rotation lente autour du lieu : 24 s, arrêtée au premier toucher */
+  function orbite(c) {
+    if (MOUV.matches || c.libre || !c.trois) return;
+    const t0 = performance.now(), b0 = c.getBearing(), p0 = c.getPitch();
+    const pas = h => { if (c.libre || !c.trois || c.fini || document.hidden) return; const u = Math.min(1, (h - t0) / 24000); const s = (1 - Math.cos(Math.PI * u)) / 2; c.jumpTo({ bearing: b0 + 50 * s, pitch: p0 + (72 - p0) * Math.min(1, s * 2.5) }); if (u < 1) c.image3D = requestAnimationFrame(pas); };
+    c.image3D = requestAnimationFrame(pas);
+  }
+
   function creer(boite, o, tx) {
     boite.innerHTML = '';
     const c = new maplibregl.Map({
-      container: boite, style: style(o.sat), center: o.centre, zoom: o.zoom, minZoom: 4.2, maxZoom: 19, attributionControl: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, fadeDuration: 150,
+      container: boite, style: style(o.sat), center: o.centre, zoom: o.zoom, minZoom: 4.2, maxZoom: 19, maxPitch: 80, attributionControl: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, fadeDuration: 150,
       locale: { 'CooperativeGesturesHandler.MobileHelpText': tx.deuxDoigts, 'CooperativeGesturesHandler.WindowsHelpText': tx.ctrl, 'CooperativeGesturesHandler.MacHelpText': tx.ctrl, 'FullscreenControl.Enter': tx.plein, 'FullscreenControl.Exit': tx.quitter, 'NavigationControl.ZoomIn': tx.plus, 'NavigationControl.ZoomOut': tx.moins, 'Popup.Close': tx.fermer }
     });
     c.stylePret = new Promise(ok => c.once('style.load', ok));
     c.touchZoomRotate.disableRotation();
     c.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+    // Les crédits restent accessibles par le bouton « i », repliés après quelques secondes
+    setTimeout(() => { const a = boite.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }, 7000);
     c.addControl(new maplibregl.FullscreenControl(), 'top-right');
     c.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     // Bouton Plan / Satellite
@@ -81,6 +118,17 @@ const Cartes = (() => {
     z.innerHTML = [[0, tx.plan], [1, tx.sat]].map(([s, n]) => `<button type="button" data-s="${s}" aria-pressed="${!!s === o.sat}">${n}</button>`).join('');
     z.onclick = e => { const b = e.target.closest('button'); if (!b) return; basculer(c, b.dataset.s === '1'); z.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
     c.addControl({ onAdd: () => z, onRemove: () => z.remove() }, 'top-left');
+    // Bouton 2D / 3D
+    const q = c.boutons3D = document.createElement('div'); q.className = 'maplibregl-ctrl fonds'; q.setAttribute('role', 'group'); q.setAttribute('aria-label', tx.vue3d);
+    q.innerHTML = '<button type="button" data-d="2" aria-pressed="true">2D</button><button type="button" data-d="3" aria-pressed="false">3D</button>';
+    q.onclick = async e => {
+      const b = e.target.closest('button'); if (!b) return; const oui = b.dataset.d === '3'; if (oui === !!c.trois) return;
+      choix3D.garder(oui); await c.stylePret; c.libre = true; relief(c, oui); c.easeTo({ pitch: oui ? o.pente : 0, bearing: oui ? -18 : 0, duration: MOUV.matches ? 0 : 1100 });
+    };
+    c.addControl({ onAdd: () => q, onRemove: () => q.remove() }, 'top-left');
+    c.on('zoom', () => { if (c.trois && c.terrain) c.terrain.exaggeration = ampleur(c.getZoom()); });
+    for (const n of ['pointerdown', 'wheel', 'touchstart']) c.getCanvasContainer().addEventListener(n, () => { c.libre = true; }, { passive: true });
+    c.once('remove', () => { c.fini = true; cancelAnimationFrame(c.image3D); });
     return c;
   }
   const repere = (cls, titre) => { const e = document.createElement('div'); e.className = cls; e.title = titre; e.setAttribute('aria-label', titre); return e; };
@@ -89,11 +137,21 @@ const Cartes = (() => {
   /* ---- Fiche : un lieu et l'itinéraire ---- */
   async function fiche(boite, f, moi, tx) {
     await charger(); if (!boite.isConnected) return null;
-    const c = creer(boite, { sat: true, centre: [f.lon, f.lat], zoom: f.type === 'ville' ? 13 : 15 }, tx);
+    const zoom = f.type === 'ville' ? 13 : 15, trois = auto3D(), but = { center: [f.lon, f.lat], zoom: zoom - .3, pitch: 76, bearing: -22 };
+    const c = creer(boite, { sat: true, pente: 74, centre: [f.lon, f.lat], zoom: trois && !MOUV.matches ? 8.2 : zoom }, tx);
+    if (trois) { await charge(c); if (!boite.isConnected) return { remove: () => c.remove(), ligne() {} }; relief(c, true); }
     // La carte s'ouvre en cercle depuis le lieu, une fois ses images arrivées (2,5 s au plus)
     boite.classList.add('attend');
     const visible = new Promise(ok => { c.once('load', ok); setTimeout(ok, 2500); }).then(() => boite.classList.replace('attend', 'prete'));
     let image = 0;
+    // Survol : la caméra part de la région et se pose sur le lieu. Si le téléphone peine, retour en 2D.
+    const vol = visible.then(async () => {
+      if (!trois || !boite.isConnected || c.libre) return;
+      if (MOUV.matches) { c.jumpTo(but); return; }
+      let images = 0; const compter = () => { images++; }, t0 = performance.now(); c.on('render', compter);
+      c.flyTo({ ...but, duration: 3600, curve: 1.3, essential: true }); await finMouvement(c); c.off('render', compter);
+      if (choix3D.lire() !== '1' && !c.libre && !document.hidden && images / ((performance.now() - t0) / 1000) < 10) { relief(c, false); c.jumpTo({ center: but.center, zoom, pitch: 0, bearing: 0 }); }
+    });
     new maplibregl.Marker({ element: repere('point-lieu', f.nom) }).setLngLat([f.lon, f.lat]).addTo(c);
     if (moi) new maplibregl.Marker({ element: repere('point-moi', 'GPS') }).setLngLat([moi.lon, moi.lat]).addTo(c);
     return {
@@ -105,15 +163,22 @@ const Cartes = (() => {
         const j = { 'line-cap': 'round', 'line-join': 'round' };
         c.addLayer({ id: 'trajet-c', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#FFFFFF', 'line-width': 9, 'line-opacity': .9 } });
         c.addLayer({ id: 'trajet-l', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#1F7BFF', 'line-width': 5.5, ...(plein ? {} : { 'line-dasharray': [1.2, 1.8] }) } });
-        if (cadrer) { const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend(p)); c.fitBounds(b, { padding: { top: 84, bottom: 48, left: 48, right: 64 }, maxZoom: 16, duration: 0 }); }
-        if (!cadrer || MOUV.matches) return;
+        const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend(p));
+        const cadre = { padding: { top: 84, bottom: 48, left: 48, right: 64 }, maxZoom: 16 };
+        if (!c.trois) { if (cadrer) c.fitBounds(b, { ...cadre, duration: 0 }); if (!cadrer || MOUV.matches) return; }
+        else {
+          await vol; if (!boite.isConnected) return;
+          if (!cadrer) return orbite(c);
+          if (!c.libre) { const p = c.cameraForBounds(b, cadre), k = c.trois ? { zoom: p.zoom - .45, pitch: 60, bearing: -14 } : {}; if (MOUV.matches) c.jumpTo({ ...p, ...k }); else { c.easeTo({ ...p, ...k, duration: 1500 }); await finMouvement(c); } }
+          if (MOUV.matches || !boite.isConnected) return;
+        }
         // Un point parcourt la route pendant que la ligne se trace
         await visible; if (!boite.isConnected) return;
         const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
         const total = cum.at(-1), src = c.getSource('trajet'), mob = new maplibregl.Marker({ element: repere('point-mobile', '') }).setLngLat(pts[0]).addTo(c), debut = performance.now() + 450;
         const pas = h => {
           const u = Math.min(1, Math.max(0, (h - debut) / 1500)), v = total * (u < .5 ? 2 * u * u : 1 - (2 - 2 * u) ** 2 / 2);
-          if (u >= 1 || !total) { src.setData(tracé(pts)); mob.remove(); return; }
+          if (u >= 1 || !total) { src.setData(tracé(pts)); mob.remove(); orbite(c); return; }
           let i = 1; while (i < pts.length - 1 && cum[i] < v) i++;
           const k = (v - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1), p = [0, 1].map(a => pts[i - 1][a] + (pts[i][a] - pts[i - 1][a]) * k);
           src.setData(tracé([...pts.slice(0, i), p])); mob.setLngLat(p); image = requestAnimationFrame(pas);
@@ -128,7 +193,7 @@ const Cartes = (() => {
   async function nationale(boite, donner, choisir, tx) {
     const [geo] = await Promise.all([fetch('provinces.geojson').then(r => { if (!r.ok) throw new Error('RESEAU'); return r.json(); }), charger()]);
     if (!boite.isConnected) return null;
-    const c = creer(boite, { sat: false, centre: [11.6, -.8], zoom: 5.4 }, tx), noms = {}, projets = [];
+    const c = creer(boite, { sat: false, pente: 36, centre: [11.6, -.8], zoom: 5.4 }, tx), noms = {}, projets = [];
     const cadre = [[8.6, -4.05], [14.6, 2.4]]; c.fitBounds(cadre, { padding: 14, duration: 0 });
     const rangs = {}; [...geo.features].sort((a, b) => b.properties.y - a.properties.y).forEach((f, i) => { rangs[f.properties.nom] = i; });
     const zones = d => ({ ...geo, features: geo.features.map(f => ({ ...f, properties: { nom: f.properties.nom, i: rangs[f.properties.nom], v: (d.provinces.find(p => p.nom === f.properties.nom) || {}).v || 0 } })) });
@@ -155,6 +220,9 @@ const Cartes = (() => {
       e.onclick = ev => { ev.stopPropagation(); choisir('projet', p.n); };
       projets.push(e); new maplibregl.Marker({ element: e, anchor: 'left', offset: [-9, 0] }).setLngLat([p.lo, p.la]).addTo(c);
     }
+    // En plein écran, la carte du pays passe en relief si le téléphone le permet
+    const plein = () => { if (document.fullscreenElement && !c.trois && auto3D()) { relief(c, true); c.easeTo({ pitch: 36, bearing: -12, duration: MOUV.matches ? 0 : 1400 }); } };
+    document.addEventListener('fullscreenchange', plein); c.once('remove', () => document.removeEventListener('fullscreenchange', plein));
     const habiller = () => { for (const p of d.provinces) if (noms[p.nom]) { noms[p.nom].className = 'nom-prov n' + p.v; noms[p.nom].innerHTML = '<b></b><small></small>'; noms[p.nom].firstChild.textContent = p.nom; noms[p.nom].lastChild.textContent = d.textes[p.v] || ''; } };
     habiller();
     const echelle = () => { const z = c.getZoom(); boite.classList.toggle('pres', z > 6.7); boite.classList.toggle('tres-pres', z > 9); }; c.on('zoom', echelle); echelle();
@@ -174,7 +242,7 @@ const Cartes = (() => {
       remove: () => { clearInterval(minuteur); c.remove(); },
       actualiser() { d = donner(); c.getSource('zones').setData(zones(d)); c.getSource('points').setData(points(d)); habiller(); },
       aller: (lo, la, z) => c.flyTo({ center: [lo, la], zoom: z, duration: MOUV.matches ? 0 : 1200 }),
-      pays: () => c.fitBounds(cadre, { padding: 14, duration: MOUV.matches ? 0 : 900 })
+      pays: () => c.fitBounds(cadre, { padding: 14, pitch: c.trois ? 36 : 0, bearing: c.trois ? -12 : 0, duration: MOUV.matches ? 0 : 900 })
     };
   }
   return { fiche, nationale, COUL };
