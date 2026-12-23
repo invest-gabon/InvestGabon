@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.8.0';
+const APP_VERSION = '3.9.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -21,7 +21,7 @@ const T = {
   integreA: ["Ouvrez-le dans Chrome, puis touchez de nouveau « Télécharger l'application ».", 'Open it in Chrome, then tap “Download the app” again.'], integreI: ["Ouvrez-le dans Safari, puis touchez de nouveau « Télécharger l'application ».", 'Open it in Safari, then tap “Download the app” again.'],
   creer: ['Créer un compte', 'Create account'], connecter: ['Se connecter', 'Sign in'], bienvenue: ['Repérez où lancer votre activité au Gabon', 'See where to start your business in Gabon'],
   bienvenueP: ["9 provinces, leurs chefs-lieux et leurs quartiers : vue satellite, itinéraire, population et commerces déjà présents.", 'All 9 provinces, their capitals and neighbourhoods: satellite view, route, population and existing businesses.'],
-  nomC: ['Nom et prénom', 'Full name'], nomAide: ['Il apparaît seulement chez le gestionnaire de l\'application.', 'Only the app manager can see it.'], nomT: ['Quel est votre nom ?', 'What is your name?'], nomP: ['Votre compte n\'a pas encore de nom. Indiquez-le pour que nous puissions suivre vos paiements.', 'Your account has no name yet. Add it so we can follow up on your payments.'], nomB: ['Enregistrer', 'Save'], nomOk: ['Merci, votre nom est enregistré.', 'Thank you, your name is saved.'], plusTard: ['Plus tard', 'Later'], NOM_INVALIDE: ['Indiquez votre nom et votre prénom.', 'Enter your full name.'], clients: ['Clients', 'Clients'],
+  nomC: ['Nom et prénom', 'Full name'], nomAide: ['Il apparaît seulement chez le gestionnaire de l\'application.', 'Only the app manager can see it.'], nomT: ['Quel est votre nom ?', 'What is your name?'], nomP: ['Votre compte n\'a pas encore de nom. Indiquez-le pour que nous puissions suivre vos paiements.', 'Your account has no name yet. Add it so we can follow up on your payments.'], nomB: ['Enregistrer', 'Save'], nomOk: ['Merci, votre nom est enregistré.', 'Thank you, your name is saved.'], plusTard: ['Plus tard', 'Later'], NOM_INVALIDE: ['Indiquez votre nom et votre prénom.', 'Enter your full name.'], clients: ['Clients', 'Clients'], passer: ['Toucher pour passer', 'Tap to skip'],
   tel: ['Numéro de téléphone', 'Phone number'], telAide: ['Exemple : 077 12 34 56. Hors du Gabon, commencez par + et l\'indicatif du pays.', 'Example: 077 12 34 56. Outside Gabon, start with + and the country code.'], mdp: ['Mot de passe', 'Password'], mdpAide: ['8 caractères au minimum. Notez-le : il ne peut pas être renvoyé par SMS.', 'At least 8 characters. Write it down: it cannot be sent by SMS.'], voir: ['Afficher', 'Show'], cacher: ['Masquer', 'Hide'],
   accord: ["J'accepte que mon numéro serve à gérer mon compte.", 'I agree that my number is used to manage my account.'], confid: ['Lire la confidentialité', 'Read the privacy notice'],
   confidT: ['Confidentialité', 'Privacy'],
@@ -119,6 +119,7 @@ function poser(html, entre = true) {
 function afficher(entre = true) {
   document.documentElement.lang = langue ? 'en' : 'fr';
   $('tagline').textContent = $('ouv-slogan').textContent = t('slogan');
+  $('ouv-passer').textContent = t('passer');
   $('lang-fr').classList.toggle('active-lang', !langue); $('lang-en').classList.toggle('active-lang', !!langue);
   $('lang-fr').setAttribute('aria-pressed', !langue); $('lang-en').setAttribute('aria-pressed', !!langue);
   majBoutons();
@@ -713,6 +714,8 @@ $('lang-fr').onclick = () => { langue = 0; garder('langue', 'fr'); afficher(fals
 $('lang-en').onclick = () => { langue = 1; garder('langue', 'en'); afficher(false); };
 $('onglets').onclick = e => { const b = e.target.closest('[data-onglet]'); if (!b) return; onglet = b.dataset.onglet; scrollTo(0, 0); if (location.hash) location.hash = ''; else afficher(); };
 $('vue').addEventListener('click', e => { const b = e.target.closest('[data-lieu]'); if (b) location.hash = 'lieu=' + encodeURIComponent(b.dataset.lieu); });
+// La page s'anime quand l'ouverture s'efface, pas cachée derrière
+$('ouverture').addEventListener('animationstart', e => { if (e.animationName !== 'rideau') return; const v = $('vue'); if (!v.classList.contains('entre')) return; v.classList.remove('entre'); void v.offsetWidth; v.classList.add('entre'); relief(); });
 $('ouverture').addEventListener('animationend', e => { if (e.animationName === 'rideau') document.documentElement.classList.remove('intro'); });
 (async () => {
   afficher(false);
