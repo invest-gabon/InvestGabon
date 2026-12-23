@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.9.0';
+const APP_VERSION = '3.10.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -512,6 +512,11 @@ async function imageSat(f) {
   g.beginPath(); g.arc(L0 / 2, H / 2, 13, 0, 7); g.fillStyle = '#F2C33D'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
   return cv.toDataURL('image/jpeg', .85);
 }
+/** Logo « On grandit ensemble » dans l'en-tête des PDF. */
+function logoPdf(p, x, y, t) {
+  const k = t / 240; p.setFillColor(234, 241, 251); p.roundedRect(x, y, t, t, t * .22, t * .22, 'F');
+  [[59, 167, 117, [242, 181, 29]], [120, 131, 81, [15, 122, 79]], [181, 95, 45, [31, 85, 176]]].forEach(([X, h, c, coul]) => { p.setFillColor(...coul); p.circle(x + X * k, y + h * k, 25 * k, 'F'); p.rect(x + (X - 25) * k, y + h * k, 50 * k, (204 - h) * k, 'F'); p.circle(x + X * k, y + c * k, 19 * k, 'F'); });
+}
 async function creerPdf(f) {
   const b = $('b-pdf'), s = b.querySelector('span'); b.disabled = true; s.textContent = t('pdfC');
   try {
@@ -521,7 +526,7 @@ async function creerPdf(f) {
     const place = h => { if (y + h > 280) { p.addPage(); y = 18; } };
     const texte = (x, o = {}) => { p.setFont('helvetica', o.gras ? 'bold' : 'normal'); p.setFontSize(o.t || 11); p.setTextColor(o.gris ? 90 : 25); const l = p.splitTextToSize(net(x), o.w || W), i = (o.t || 11) * .47; l.forEach(q => { place(i); p.text(q, M, y); y += i; }); y += o.apres ?? 1.5; };
     const titre = x => { place(16); y += 4; texte(x, { gras: 1, t: 13.5, apres: 2 }); };
-    p.setFillColor(18, 59, 44); p.rect(0, 0, 210, 26, 'F'); p.setTextColor(242, 195, 61); p.setFont('helvetica', 'bold'); p.setFontSize(17); p.text('Invest Gabon', M, 16.500);
+    p.setFillColor(18, 59, 44); p.rect(0, 0, 210, 26, 'F'); logoPdf(p, M, 4.500, 17); p.setTextColor(242, 195, 61); p.setFont('helvetica', 'bold'); p.setFontSize(17); p.text('Invest Gabon', M + 22, 15.500);
     p.setTextColor(255); p.setFont('helvetica', 'normal'); p.setFontSize(10); p.text(net(new Date().toLocaleDateString(langue ? 'en-GB' : 'fr-FR')), 194, 16.500, { align: 'right' });
     y = 38; texte(f.nom, { gras: 1, t: 21, apres: 1 }); texte(`${f.chef_lieu ? t('chefLieu') : t(f.type)}${f.commune ? ' - ' + f.commune : ''} - ${f.province}`, { gris: 1, apres: 3 });
     const img = await imageSat(f); if (img) { p.addImage(img, 'JPEG', M, y, W, W * 560 / 1024); y += W * 560 / 1024 + 4.500; texte('Images © Esri, Maxar', { gris: 1, t: 8.500 }); }
@@ -587,7 +592,7 @@ async function creerFacture(f) {
     const net = x => String(x ?? '').replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u202F\u00A0]/g, ' ').replace(/œ/g, 'oe');
     const e = (x, X, Y, o = {}) => { p.setFont('helvetica', o.gras ? 'bold' : 'normal'); p.setFontSize(o.t || 10.500); p.setTextColor(...(o.c || [25, 25, 25])); const l = p.splitTextToSize(net(x), o.w || W - 2 * M); p.text(l, X, Y, { align: o.a || 'left' }); return Y + l.length * (o.t || 10.500) * .45; };
     const gris = [95, 95, 95], vert = [18, 59, 44], or = [242, 195, 61];
-    p.setFillColor(...vert); p.rect(0, 0, W, 27, 'F'); e('Invest Gabon', M, 17, { gras: 1, t: 17, c: or }); e(t('facture'), W - M, 17, { gras: 1, t: 15, c: [255, 255, 255], a: 'right' });
+    p.setFillColor(...vert); p.rect(0, 0, W, 27, 'F'); logoPdf(p, M, 5, 17); e('Invest Gabon', M + 21, 16, { gras: 1, t: 17, c: or }); e(t('facture'), W - M, 17, { gras: 1, t: 15, c: [255, 255, 255], a: 'right' });
     let y = 38; e(`${t('fNo')} : ${f.no}`, M, y, { gras: 1 }); e(`${t('fDate')} : ${new Date(f.le).toLocaleString(langue ? 'en-GB' : 'fr-FR', { timeZone: 'Africa/Libreville', dateStyle: 'short', timeStyle: 'short' })}`, W - M, y, { a: 'right' });
     y = 50; e(t('fVendeur'), M, y, { c: gris, t: 9 }); e(t('fClient'), 80, y, { c: gris, t: 9 }); y += 5.500;
     let a = e(v.nom || 'Invest Gabon', M, y, { gras: 1, w: 60 }); a = e(v.telephone || '', M, a + .5, { w: 60 }); if (v.mentions) a = e(v.mentions, M, a + .5, { w: 60, t: 9 });
