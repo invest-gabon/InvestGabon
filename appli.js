@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.6.0';
+const APP_VERSION = '3.7.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -32,6 +32,9 @@ const T = {
   explorer: ['Explorer', 'Explore'], secteurs: ['Secteurs', 'Sectors'], mesLieux: ['Mes lieux', 'My places'], compte: ['Compte', 'Account'],
   chercher: ['Chercher une ville ou un quartier', 'Search a town or neighbourhood'], chefLieu: ['Chef-lieu', 'Provincial capital'], ville: ['Ville', 'Town'], quartier: ['Quartier', 'Neighbourhood'], hab: ['habitants', 'residents'], nVilles: ['villes', 'towns'], nQuartiers: ['quartiers', 'neighbourhoods'], ouvert: ['Débloqué', 'Unlocked'], enVerif: ['Paiement en vérification', 'Payment being checked'], rien: ['Aucun lieu trouvé. Essayez un autre nom.', 'No place found. Try another name.'],
   lancement: ['Période de lancement : la consultation est gratuite.', 'Launch period: access is free.'], prixLieu: ['Chaque lieu se débloque une seule fois, pour {p} FCFA.', 'Each place is unlocked once, for {p} FCFA.'],
+  infos: ['Infos', 'News'], infT: ['Infos et opportunités', 'News and opportunities'], infP: ['Relevées automatiquement sur les sites officiels du Gabon et de ses partenaires. Touchez une info pour lire la page d\'origine.', 'Collected automatically from official websites of Gabon and its partners. Tap an item to read the original page.'],
+  infB: ['Chercher les nouveautés', 'Check for updates'], infC: ['Lecture des sites officiels…', 'Reading official websites…'], infL: ['Sites lus le {d}', 'Websites read on {d}'], infN: ['{n} nouvelle(s) information(s) trouvée(s).', '{n} new item(s) found.'], inf0: ['Rien de nouveau depuis la dernière lecture.', 'Nothing new since the last check.'], infKo: ['Les sites n\'ont pas pu être lus. Réessayez dans un instant.', 'The websites could not be read. Try again in a moment.'],
+  yTout: ['Tout', 'All'], yterrain: ['Terrains et prix', 'Land and prices'], yappel: ['Appels d\'offres', 'Tenders'], yprojet: ['Projets', 'Projects'], yeconomie: ['Économie', 'Economy'], infVide: ['Aucune information pour ce choix.', 'Nothing for this choice.'], nouveau: ['Nouveau', 'New'], officielS: ['Site officiel', 'Official website'], presse: ['Presse', 'Press'], avantLe: ['Répondre avant le {d}', 'Reply before {d}'], prixCite: ['Prix cité : {p} FCFA/m²', 'Price quoted: {p} FCFA/m²'], toutesProv: ['Tout le pays', 'Whole country'], provL: ['Province', 'Province'], sourcesT: ['Sites consultés', 'Websites consulted'], sNon: ['ne répond pas en ce moment', 'not responding right now'],
   secT: ["Secteurs d'activité", 'Business sectors'], secP: ['Classés selon leur dynamique récente au Gabon, avec la source et la date.', 'Ranked by recent momentum in Gabon, with source and date.'], n5: ['Très porteur', 'Very strong'], n4: ['Porteur', 'Strong'], n3: ['Stable', 'Steady'], n2: ['En ralentissement', 'Slowing'], n1: ['En recul', 'Declining'], source: ['Source', 'Source'],
   mesVide: ['Vous n\'avez encore ouvert aucun lieu. Choisissez une ville dans Explorer.', 'You have not opened any place yet. Choose a town in Explore.'],
   retour: ['Retour', 'Back'], chargement: ['Chargement…', 'Loading…'], horsLigne: ['Sans réseau : données enregistrées sur ce téléphone.', 'Offline: data saved on this phone.'],
@@ -93,6 +96,7 @@ function dialogue(titre, html, boutons) {
 /* ===================== AFFICHAGE ===================== */
 const IC = {
   explorer: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>', secteurs: '<path d="M4 20V11m6 9V5m6 15v-6m4 6H2"/>', mesLieux: '<path d="M6 3h12v18l-6-4-6 4z"/>', compte: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 15-5 16 0"/>',
+  infos: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-3 2M7.500 9h6M7.500 12.500h6M7.500 16h4"/>',
   droite: '<path d="m9 5 7 7-7 7"/>', gauche: '<path d="m15 5-7 7 7 7"/>', bas: '<path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/>'
 };
 const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -122,12 +126,13 @@ function afficher(entre = true) {
   if (!session) return vueConnexion(entre);
   if (!cat) return poser(`<p class="vide">${t('chargement')}</p>`, false);
   if (!position) return vueGps(entre);
-  $('onglets').innerHTML = ['explorer', 'secteurs', 'mesLieux', 'compte'].map(o => `<button type="button" data-onglet="${o}" ${o === onglet && !idLieu() ? 'aria-current="page"' : ''}>${ic(o)}<span>${t(o)}</span></button>`).join('');
-  placerRepere(['explorer', 'secteurs', 'mesLieux', 'compte'].indexOf(onglet));
+  $('onglets').innerHTML = ONGLETS.map(o => `<button type="button" data-onglet="${o}" ${o === onglet && !idLieu() ? 'aria-current="page"' : ''}>${ic(o)}<span>${t(o)}</span>${o === 'infos' && nbNouv() ? `<em class="pastille">${nbNouv() > 9 ? '9+' : nbNouv()}</em>` : ''}</button>`).join('');
+  placerRepere(ONGLETS.indexOf(onglet));
   if (idLieu()) return ouvrirLieu(idLieu());
   ficheOuverte = null;
-  ({ explorer: vueExplorer, secteurs: vueSecteurs, mesLieux: vueMesLieux, compte: vueCompte })[onglet](entre);
+  ({ explorer: vueExplorer, secteurs: vueSecteurs, infos: vueInfos, mesLieux: vueMesLieux, compte: vueCompte })[onglet](entre);
 }
+const ONGLETS = ['explorer', 'secteurs', 'infos', 'mesLieux', 'compte'];
 const idLieu = () => { const m = location.hash.match(/^#lieu=(.+)$/); return m ? decodeURIComponent(m[1]) : null; };
 addEventListener('hashchange', () => { scrollTo(0, 0); afficher(); });
 const note = () => horsLigne ? `<div class="avis">${t('horsLigne')}</div>` : '';
@@ -275,6 +280,52 @@ async function lancerCarte() {
 /* ---- Secteurs ---- */
 function vueSecteurs(entre) {
   poser(`<h2 class="titre">${t('secT')}</h2><p class="sous">${t('secP')}</p>${secteurs.map(s => `<div class="secteur"><div class="tete"><b>${esc(langue ? s.nom_en : s.nom)}</b><span class="niveau ${s.tendance > 3 ? 'haut' : ''}">${t('n' + s.tendance)}</span>${colonnes(s.tendance)}</div><p>${esc(s.explication)}</p><small>${t('source')} : ${esc(s.source)} · ${esc(s.date_source)}</small></div>`).join('')}`, entre);
+}
+
+/* ---- Infos relevées sur les sites officiels ---- */
+let infos = lire('infos'), infoVue = +(lire('infoVue') || 0), infoAvant = infoVue, infoType = '', infoProv = '', releve = false;
+const nbNouv = () => infos ? infos.infos.filter(x => +new Date(x.v) > infoVue).length : 0;
+const jour = d => new Date(d).toLocaleDateString(langue ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Libreville' });
+const heure = d => new Date(d).toLocaleString(langue ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Libreville' });
+async function chargerInfos() { const { data, error } = await sb.rpc('infos'); if (error) throw error; const avant = infos && new Set(infos.infos.map(x => x.id)); infos = data; garder('infos', infos); return avant ? infos.infos.filter(x => !avant.has(x.id)).length : 0; }
+/** À chaque connexion et sur demande : le serveur relit les sites (une fois par quart d'heure au plus), puis l'appli recharge la liste. */
+async function releverInfos(demande) {
+  if (releve || !sb || !session) return; releve = true; majInfos();
+  let ok = false, n = 0;
+  try {
+    if (!infos) await chargerInfos();
+    const { data, error } = await sb.functions.invoke('infos-officielles', { body: {} });
+    if (session) { n = await chargerInfos(); ok = !error && !(data && data.erreur); }
+  } catch { ok = false; }
+  releve = false; if (!session) return;
+  if (demande || n) toast(ok || n ? (n ? t('infN', { n }) : t('inf0')) : t('infKo'));
+  if (onglet === 'infos' && !idLieu() && cat && position) { if (!document.querySelector('#averifier form[data-touche]')) vueInfos(false); } else majPastille();
+}
+function majPastille() { const b = document.querySelector('[data-onglet=infos]'); if (!b) return; const p = b.querySelector('.pastille'), n = nbNouv(); if (p) p.remove(); if (n) b.insertAdjacentHTML('beforeend', `<em class="pastille">${n > 9 ? '9+' : n}</em>`); }
+function majInfos() { const b = $('b-infos'); if (!b) return; b.disabled = releve; b.textContent = t(releve ? 'infC' : 'infB'); }
+function carteInfo(x) {
+  return `<article class="info"><div class="tete"><span class="genre">${t('y' + x.y)}</span>${+new Date(x.v) > infoAvant ? `<span class="neuf">${t('nouveau')}</span>` : ''}</div><a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.x ? `<p class="prixc">${t('prixCite', { p: nb(x.x) })}</p>` : ''}${x.e ? `<p class="prixc">${t('avantLe', { d: jour(x.e) })}</p>` : ''}<small>${esc(x.s)} · ${t(x.o ? 'officielS' : 'presse')} · ${jour(x.d)}${x.p ? ' · ' + esc(x.p) : ''}</small>${cat.admin ? `<button type="button" class="lien" data-masquer="${x.id}">Masquer</button>` : ''}</article>`;
+}
+function vueInfos(entre) {
+  if (infos) { const m = Math.max(infoVue, ...infos.infos.map(x => +new Date(x.v))); if (m > infoVue) { infoAvant = infoVue; infoVue = m; garder('infoVue', m); } }
+  majPastille();
+  const liste = () => { const l = (infos ? infos.infos : []).filter(x => (!infoType || x.y === infoType) && (!infoProv || x.p === infoProv)); return l.length ? l.map(carteInfo).join('') : `<p class="vide">${t(infos ? 'infVide' : 'chargement')}</p>`; };
+  const av = cat.admin && infos && infos.averifier || [];
+  poser(`${note()}<h2 class="titre">${t('infT')}</h2><p class="sous">${t('infP')}</p>
+  <button type="button" class="btn btn-primary" id="b-infos"></button><p class="aide">${infos && infos.derniere ? t('infL', { d: heure(infos.derniere) }) : ''}</p>
+  ${av.length ? `<section id="averifier"><h3 class="sec">Prix repérés à vérifier (${av.length})</h3><p class="aide">Vous seul voyez ce bloc. Lisez l'article, puis publiez : le prix remplacera celui de la même zone dans l'application.</p>${av.map(x => `<form class="carte form" data-prix="${x.id}"><p style="margin:0 0 8px"><a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(x.t)}</a><br><small class="aide">${esc(x.s)} · ${jour(x.d)}</small></p><div class="field"><label for="v-p${x.id}">Province</label><select id="v-p${x.id}" name="p" required><option value="">Choisir</option>${cat.provinces.map(p => `<option ${p.nom === x.p ? 'selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></div><div class="field"><label for="v-z${x.id}">Zone ou quartier</label><input id="v-z${x.id}" name="z" required maxlength="80" list="zones-prix"></div><div class="field"><label for="v-x${x.id}">Prix (FCFA/m²)</label><input id="v-x${x.id}" name="x" type="number" min="100" max="1000000" required value="${x.x}"></div><button class="btn btn-primary">Publier ce prix</button> <button type="button" class="btn btn-secondary" data-ignorer="${x.id}">Ignorer</button></form>`).join('')}<datalist id="zones-prix">${cat.provinces.flatMap(p => (p.prix || []).filter(z => z.t !== 'regularisation')).map(z => `<option value="${esc(z.z)}">`).join('')}</datalist></section>` : ''}
+  <div class="quartiers" id="genres" style="margin-top:16px">${['', 'terrain', 'appel', 'projet', 'economie'].map(y => `<button type="button" class="puce ${y === infoType ? 'ouvert' : ''}" data-genre="${y}" aria-pressed="${y === infoType}">${t(y ? 'y' + y : 'yTout')}</button>`).join('')}</div>
+  <div class="field" style="margin-top:12px"><label for="i-prov">${t('provL')}</label><select id="i-prov"><option value="">${t('toutesProv')}</option>${cat.provinces.map(p => `<option ${p.nom === infoProv ? 'selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></div>
+  <div id="l-infos">${liste()}</div>
+  ${infos && infos.sources.length ? `<details class="suite"><summary class="lien">${t('sourcesT')}</summary><ul class="aide">${infos.sources.map(s => `<li>${esc(s.n)} (${t(s.o ? 'officielS' : 'presse').toLowerCase()})${s.ok ? '' : ' : ' + t('sNon')}</li>`).join('')}</ul></details>` : ''}`, entre);
+  majInfos(); $('b-infos').onclick = () => releverInfos(true);
+  $('genres').onclick = e => { const b = e.target.closest('[data-genre]'); if (!b) return; infoType = b.dataset.genre; $('genres').querySelectorAll('button').forEach(x => { const o = x === b; x.classList.toggle('ouvert', o); x.setAttribute('aria-pressed', o); }); $('l-infos').innerHTML = liste(); };
+  $('i-prov').onchange = e => { infoProv = e.target.value; $('l-infos').innerHTML = liste(); };
+  if (!cat.admin) return;
+  const agir = async (q, ok) => { const { error } = await q; toast(error ? (/DEJA_TRAITE/.test(error.message) ? 'Ce prix a déjà été traité.' : t(code(error))) : ok); try { await Promise.all([chargerInfos(), chargerCatalogue()]); } catch { /* réseau */ } if (onglet === 'infos' && !idLieu() && cat) vueInfos(false); };
+  $('l-infos').onclick = e => { const b = e.target.closest('[data-masquer]'); if (b) { b.disabled = true; agir(sb.rpc('admin_masquer_info', { p_id: +b.dataset.masquer }), 'Information masquée pour tout le monde.'); } };
+  document.querySelectorAll('[data-prix]').forEach(f => { f.oninput = () => { f.dataset.touche = 1; }; f.onsubmit = e => { e.preventDefault(); f.querySelectorAll('button').forEach(b => { b.disabled = true; }); agir(sb.rpc('admin_prix', { p_id: +f.dataset.prix, p_ok: true, p_province: f.p.value, p_zone: f.z.value.trim(), p_prix: +f.x.value }), 'Prix publié dans l\'application.'); }; });
+  document.querySelectorAll('[data-ignorer]').forEach(b => { b.onclick = () => { b.disabled = true; agir(sb.rpc('admin_prix', { p_id: +b.dataset.ignorer, p_ok: false }), 'Prix ignoré.'); }; });
 }
 function vueMesLieux(entre) {
   const l = [...cat.attente, ...cat.ouverts].map(lieu).filter(Boolean);
@@ -507,7 +558,7 @@ async function vueFactures() {
   z.innerHTML = l.length ? l.map((f, i) => `<div class="contact"><b>${esc(f.lieu)} · ${nb(f.montant)} FCFA</b><small>${esc(f.no)} · ${new Date(f.le).toLocaleDateString(langue ? 'en-GB' : 'fr-FR')}</small><button type="button" class="btn btn-secondary" data-f="${i}">${t('retelecharger')}</button></div>`).join('') : `<p class="aide">${t('factVide')}</p>`;
   z.querySelectorAll('[data-f]').forEach(b => b.onclick = () => creerFacture(l[+b.dataset.f]));
 }
-async function sortir() { try { await sb.auth.signOut({ scope: 'local' }); } catch { /* déjà déconnecté */ } session = null; cat = null; ['cat', 'fiches'].forEach(k => garder(k, null)); onglet = 'explorer'; mode = 'connecter'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); afficher(); }
+async function sortir() { try { await sb.auth.signOut({ scope: 'local' }); } catch { /* déjà déconnecté */ } session = null; cat = null; infos = null; ['cat', 'fiches', 'infos'].forEach(k => garder(k, null)); onglet = 'explorer'; mode = 'connecter'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); afficher(); }
 async function vueAdmin() {
   const [a, z] = await Promise.all([sb.rpc('admin_tableau'), sb.from('zones').select('id,city,neighborhood,sector').order('created_at')]); const h = $('admin'); if (!h) return;
   if (a.error) { h.innerHTML = `<p class="erreur">${t(code(a.error))}</p>`; return; }
@@ -575,7 +626,7 @@ $('btn-maj').onclick = async () => {
   if (ok && !versionDispo && session) donnees = await chargerCatalogue();
   majEnCours = false; $('btn-maj').disabled = false; $('btn-maj').classList.remove('en-cours'); majBoutons();
   if (versionDispo) { toast(t('majTrouvee')); try { const g = await navigator.serviceWorker.getRegistration(); if (g) await g.update(); } catch { /* sans service worker */ } location.replace(location.pathname + '?maj=' + encodeURIComponent(versionDispo) + '-' + Date.now()); return; }
-  toast(t(ok && donnees ? 'majOk' : 'majKo')); if (ok && donnees && session) afficher(false);
+  toast(t(ok && donnees ? 'majOk' : 'majKo')); if (ok && donnees && session) { afficher(false); releverInfos(false); }
 };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) chercherVersion(); });
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('service-worker.js').catch(() => {});
@@ -598,7 +649,7 @@ async function demarrer() {
   const [ok] = await Promise.all([chargerCatalogue(), accorde ? localiser() : 0]);
   if (!session) return;
   if (!ok && !cat) { poser(`<p class="vide">${t('RESEAU')}</p><button type="button" class="btn btn-primary" id="b-re">${t('maj')}</button>`); $('b-re').onclick = demarrer; return; }
-  afficher();
+  afficher(); releverInfos(false);
 }
 $('lang-fr').onclick = () => { langue = 0; garder('langue', 'fr'); afficher(false); };
 $('lang-en').onclick = () => { langue = 1; garder('langue', 'en'); afficher(false); };
