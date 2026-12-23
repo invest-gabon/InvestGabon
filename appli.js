@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.17.0';
+const APP_VERSION = '3.18.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -33,7 +33,7 @@ const T = {
   explorer: ['Explorer', 'Explore'], secteurs: ['Secteurs', 'Sectors'], mesLieux: ['Mes lieux', 'My places'], compte: ['Compte', 'Account'],
   chercher: ['Chercher une ville ou un quartier', 'Search a town or neighbourhood'], chefLieu: ['Chef-lieu', 'Provincial capital'], ville: ['Ville', 'Town'], quartier: ['Quartier', 'Neighbourhood'], hab: ['habitants', 'residents'], nVilles: ['villes', 'towns'], nQuartiers: ['quartiers', 'neighbourhoods'], ouvert: ['Débloqué', 'Unlocked'], enVerif: ['Paiement en vérification', 'Payment being checked'], rien: ['Aucun lieu trouvé. Essayez un autre nom.', 'No place found. Try another name.'],
   lancement: ['Période de lancement : la consultation est gratuite.', 'Launch period: access is free.'],
-  infos: ['Infos', 'News'], infT: ['Infos et opportunités', 'News and opportunities'], infP: ['Relevées automatiquement sur les sites officiels du Gabon et de ses partenaires. Touchez une info pour lire la page d\'origine.', 'Collected automatically from official websites of Gabon and its partners. Tap an item to read the original page.'],
+  infos: ['Infos', 'News'], infT: ['Infos et opportunités', 'News and opportunities'], infP: ['Sites officiels, télévisions et presse du Gabon, lus automatiquement tous les quarts d\'heure. Touchez une info pour lire la page d\'origine.', 'Official websites, TV channels and press of Gabon, read automatically every 15 minutes. Tap an item to read the original page.'], infA: ['Nouvelle information', 'New item'], infA2: ['{n} nouvelles informations', '{n} new items'], infV: ['Voir', 'View'], yactualite: ['Vie du pays', 'Country news'],
   infB: ['Chercher les nouveautés', 'Check for updates'], infC: ['Lecture des sites officiels…', 'Reading official websites…'], infL: ['Sites lus le {d}', 'Websites read on {d}'], infN: ['{n} nouvelle(s) information(s) trouvée(s).', '{n} new item(s) found.'], inf0: ['Rien de nouveau depuis la dernière lecture.', 'Nothing new since the last check.'], infKo: ['Les sites n\'ont pas pu être lus. Réessayez dans un instant.', 'The websites could not be read. Try again in a moment.'],
   yTout: ['Tout', 'All'], yterrain: ['Terrains et prix', 'Land and prices'], yappel: ['Appels d\'offres', 'Tenders'], yprojet: ['Projets', 'Projects'], yeconomie: ['Économie', 'Economy'], infVide: ['Aucune information pour ce choix.', 'Nothing for this choice.'], nouveau: ['Nouveau', 'New'], officielS: ['Site officiel', 'Official website'], presse: ['Presse', 'Press'], avantLe: ['Répondre avant le {d}', 'Reply before {d}'], prixCite: ['Prix cité : {p} FCFA/m²', 'Price quoted: {p} FCFA/m²'], toutesProv: ['Tout le pays', 'Whole country'], provL: ['Province', 'Province'], sourcesT: ['Sites consultés', 'Websites consulted'], sNon: ['ne répond pas en ce moment', 'not responding right now'],
   secT: ["Secteurs d'activité", 'Business sectors'], secP: ['Classés selon leur dynamique récente au Gabon, avec la source et la date.', 'Ranked by recent momentum in Gabon, with source and date.'], n5: ['Très porteur', 'Very strong'], n4: ['Porteur', 'Strong'], n3: ['Stable', 'Steady'], n2: ['En ralentissement', 'Slowing'], n1: ['En recul', 'Declining'], source: ['Source', 'Source'],
@@ -393,11 +393,11 @@ function vueSecteurs(entre) {
 }
 
 /* ---- Infos relevées sur les sites officiels ---- */
-let infos = lire('infos'), infoVue = +(lire('infoVue') || 0), infoAvant = infoVue, infoType = '', infoProv = '', releve = false;
+let infosNeuves = [], infos = lire('infos'), infoVue = +(lire('infoVue') || 0), infoAvant = infoVue, infoType = '', infoProv = '', releve = false;
 const nbNouv = () => infos ? infos.infos.filter(x => +new Date(x.v) > infoVue).length : 0;
 const jour = d => new Date(d).toLocaleDateString(langue ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Libreville' });
 const heure = d => new Date(d).toLocaleString(langue ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Libreville' });
-async function chargerInfos() { const { data, error } = await sb.rpc('infos'); if (error) throw error; const avant = infos && new Set(infos.infos.map(x => x.id)); infos = data; garder('infos', infos); return avant ? infos.infos.filter(x => !avant.has(x.id)).length : 0; }
+async function chargerInfos() { const { data, error } = await sb.rpc('infos'); if (error) throw error; const avant = infos && new Set(infos.infos.map(x => x.id)); infos = data; garder('infos', infos); infosNeuves = avant ? infos.infos.filter(x => !avant.has(x.id) && Date.now() - new Date(x.d) < 7 * 864e5) : []; return infosNeuves.length; }
 /** À chaque connexion et sur demande : le serveur relit les sites (une fois par quart d'heure au plus), puis l'appli recharge la liste. */
 async function releverInfos(demande) {
   if (releve || !sb || !session) return; releve = true; majInfos();
@@ -408,9 +408,30 @@ async function releverInfos(demande) {
     if (session) { n = await chargerInfos(); ok = !error && !(data && data.erreur); }
   } catch { ok = false; }
   releve = false; if (!session) return;
-  if (demande || n) toast(ok || n ? (n ? t('infN', { n }) : t('inf0')) : t('infKo'));
+  if (n && !surInfos()) annoncerInfos(); else if (demande || n) toast(ok || n ? (n ? t('infN', { n }) : t('inf0')) : t('infKo'));
+  montrerInfos();
+}
+const surInfos = () => onglet === 'infos' && !idLieu() && !location.hash;
+function montrerInfos() {
   if (onglet === 'infos' && !idLieu() && cat && position) { if (!document.querySelector('#averifier form[data-touche]')) vueInfos(false); } else majPastille();
 }
+/** Bandeau en haut de l'écran : la dernière nouveauté, sa source, et un bouton pour ouvrir les infos. */
+function annoncerInfos() {
+  const x = infosNeuves[0], n = infosNeuves.length; if (!x) return;
+  fermerAnnonce();
+  document.body.insertAdjacentHTML('beforeend', `<aside id="annonce" role="status"><button type="button" class="voir"><small>${ic('infos')}${n > 1 ? t('infA2', { n }) : t('infA')} · ${esc(x.s)}</small><b>${esc(x.t)}</b></button><button type="button" class="fermer" aria-label="${t('fermer')}">×</button></aside>`);
+  const a = $('annonce'); a.querySelector('.fermer').onclick = fermerAnnonce;
+  a.querySelector('.voir').onclick = () => { fermerAnnonce(); infoType = ''; infoProv = ''; onglet = 'infos'; scrollTo(0, 0); if (location.hash) location.hash = ''; else afficher(); };
+}
+function fermerAnnonce() { const a = $('annonce'); if (a) a.remove(); }
+/** Tant que l'appli est ouverte : on regarde toutes les 5 minutes, et au retour dans l'appli, si le serveur a trouvé du nouveau. */
+let veilleLe = Date.now();
+async function veillerInfos() {
+  if (document.hidden || releve || !sb || !session || !cat || !infos || Date.now() - veilleLe < 60000) return; veilleLe = Date.now();
+  try { if (await chargerInfos() && session) { if (surInfos()) toast(t('infN', { n: infosNeuves.length })); else annoncerInfos(); montrerInfos(); } } catch { /* réseau : on réessaie au prochain passage */ }
+}
+setInterval(veillerInfos, 300000);
+document.addEventListener('visibilitychange', veillerInfos);
 function majPastille() { const b = document.querySelector('[data-onglet=infos]'); if (!b) return; const p = b.querySelector('.pastille'), n = nbNouv(); if (p) p.remove(); if (n) b.insertAdjacentHTML('beforeend', `<em class="pastille">${n > 9 ? '9+' : n}</em>`); }
 function majInfos() { const b = $('b-infos'); if (!b) return; b.disabled = releve; b.textContent = t(releve ? 'infC' : 'infB'); }
 function carteInfo(x) {
@@ -424,7 +445,7 @@ function vueInfos(entre) {
   poser(`${note()}<h2 class="titre">${t('infT')}</h2><p class="sous">${t('infP')}</p>
   <button type="button" class="btn btn-primary" id="b-infos"></button><p class="aide">${infos && infos.derniere ? t('infL', { d: heure(infos.derniere) }) : ''}</p>
   ${av.length ? `<section id="averifier"><h3 class="sec">Prix repérés à vérifier (${av.length})</h3><p class="aide">Vous seul voyez ce bloc. Lisez l'article, puis publiez : le prix remplacera celui de la même zone dans l'application.</p>${av.map(x => `<form class="carte form" data-prix="${x.id}"><p style="margin:0 0 8px"><a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(x.t)}</a><br><small class="aide">${esc(x.s)} · ${jour(x.d)}</small></p><div class="field"><label for="v-p${x.id}">Province</label><select id="v-p${x.id}" name="p" required><option value="">Choisir</option>${cat.provinces.map(p => `<option ${p.nom === x.p ? 'selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></div><div class="field"><label for="v-z${x.id}">Zone ou quartier</label><input id="v-z${x.id}" name="z" required maxlength="80" list="zones-prix"></div><div class="field"><label for="v-x${x.id}">Prix (FCFA/m²)</label><input id="v-x${x.id}" name="x" type="number" min="100" max="1000000" required value="${x.x}"></div><button class="btn btn-primary">Publier ce prix</button> <button type="button" class="btn btn-secondary" data-ignorer="${x.id}">Ignorer</button></form>`).join('')}<datalist id="zones-prix">${cat.provinces.flatMap(p => (p.prix || []).filter(z => z.t !== 'regularisation')).map(z => `<option value="${esc(z.z)}">`).join('')}</datalist></section>` : ''}
-  <div class="quartiers" id="genres" style="margin-top:16px">${['', 'terrain', 'appel', 'projet', 'economie'].map(y => `<button type="button" class="puce ${y === infoType ? 'ouvert' : ''}" data-genre="${y}" aria-pressed="${y === infoType}">${t(y ? 'y' + y : 'yTout')}</button>`).join('')}</div>
+  <div class="quartiers" id="genres" style="margin-top:16px">${['', 'terrain', 'appel', 'projet', 'economie', 'actualite'].map(y => `<button type="button" class="puce ${y === infoType ? 'ouvert' : ''}" data-genre="${y}" aria-pressed="${y === infoType}">${t(y ? 'y' + y : 'yTout')}</button>`).join('')}</div>
   <div class="field" style="margin-top:12px"><label for="i-prov">${t('provL')}</label><select id="i-prov"><option value="">${t('toutesProv')}</option>${cat.provinces.map(p => `<option ${p.nom === infoProv ? 'selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></div>
   <div id="l-infos">${liste()}</div>
   ${infos && infos.sources.length ? `<details class="suite"><summary class="lien">${t('sourcesT')}</summary><ul class="aide">${infos.sources.map(s => `<li>${esc(s.n)} (${t(s.o ? 'officielS' : 'presse').toLowerCase()})${s.ok ? '' : ' : ' + t('sNon')}</li>`).join('')}</ul></details>` : ''}`, entre);
@@ -820,7 +841,7 @@ async function vueFactures() {
   z.innerHTML = l.length ? l.map((f, i) => `<div class="contact"><b>${esc(f.lieu)} · ${nb(f.montant)} FCFA</b><small>${esc(f.no)} · ${new Date(f.le).toLocaleDateString(langue ? 'en-GB' : 'fr-FR')}</small><button type="button" class="btn btn-secondary" data-f="${i}">${t('retelecharger')}</button></div>`).join('') : `<p class="aide">${t('factVide')}</p>`;
   z.querySelectorAll('[data-f]').forEach(b => b.onclick = () => creerFacture(l[+b.dataset.f]));
 }
-async function sortir() { try { await sb.auth.signOut({ scope: 'local' }); } catch { /* déjà déconnecté */ } session = null; cat = null; forfait = null; fiches = {}; infos = null; clients = null; ['cat', 'fiches', 'infos'].forEach(k => garder(k, null)); onglet = 'explorer'; mode = 'connecter'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); afficher(); }
+async function sortir() { fermerAnnonce(); try { await sb.auth.signOut({ scope: 'local' }); } catch { /* déjà déconnecté */ } session = null; cat = null; forfait = null; fiches = {}; infos = null; clients = null; ['cat', 'fiches', 'infos'].forEach(k => garder(k, null)); onglet = 'explorer'; mode = 'connecter'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); afficher(); }
 async function vueAdmin() {
   const [a, z] = await Promise.all([sb.rpc('admin_tableau'), sb.from('zones').select('id,city,neighborhood,sector').order('created_at')]); const h = $('admin'); if (!h) return;
   if (a.error) { h.innerHTML = `<p class="erreur">${t(code(a.error))}</p>`; return; }
