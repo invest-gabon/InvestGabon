@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.10.0';
+const APP_VERSION = '3.11.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -59,6 +59,18 @@ const T = {
   sigT: ['Projets et prix repérés', 'Projects and prices spotted'], contT: ['Contacter une administration', 'Contact an authority'], appeler: ['Appeler', 'Call'], ecrire: ['Écrire', 'Email'], situer: ['Situer', 'Locate'], chercherMairie: ['Chercher sur la carte', 'Search on the map'],
   anuttc: ["ANUTTC (urbanisme et topographie)", 'ANUTTC (town planning and surveying)'], cadastre: ['Cadastre', 'Land registry'], cadastreP: ["Service assuré par l'ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Ancien standard : à essayer si le portable ne répond pas.", 'Handled by ANUTTC, Carrefour Boulingui, Oloumi, Libreville. Older switchboard: try it if the mobile number does not answer.'], ministere: ["Ministère du Logement, de l'Habitat, de l'Urbanisme et du Cadastre", 'Ministry of Housing, Urban Planning and Land Registry'], mairie: ['Mairie', 'Town hall'], mairieKm: ['Mairie répertoriée la plus proche, à {k} km. Numéro non publié.', 'Nearest listed town hall, {k} km away. Number not published.'], mairieNon: ['Aucune mairie localisée à proximité dans les relevés.', 'No town hall located nearby in the listings.'],
   pdf: ['Télécharger la fiche en PDF', 'Download as PDF'], pdfC: ['Création du PDF…', 'Creating PDF…'], pdfOk: ['PDF téléchargé.', 'PDF downloaded.'], pdfKo: ['Le PDF n\'a pas pu être créé. Vérifiez votre réseau et réessayez.', 'The PDF could not be created. Check your network and try again.'],
+  chT: ['Choisir mon activité', 'Choose my business'], chP: ['Répondez à trois questions. L\'application propose trois activités adaptées à ce lieu.', 'Answer three questions. The app suggests three businesses suited to this place.'],
+  chQ1: ['Comment voulez-vous démarrer ?', 'How do you want to start?'], chQ2: ['Qu\'aimez-vous faire ?', 'What do you like doing?'], chQ2a: ['Choisissez une ou plusieurs réponses.', 'Choose one or more answers.'], chQ3: ['Votre nationalité', 'Your nationality'], chQ3a: ['Certains métiers sont réservés aux Gabonais. Cette réponse reste sur votre téléphone.', 'Some trades are reserved for Gabonese nationals. This answer stays on your phone.'],
+  ch1: ['Seul, avec peu de matériel', 'Alone, with little equipment'], ch2: ['Petit local et outillage', 'Small premises and tools'], ch3: ['Stock, machines ou véhicule', 'Stock, machines or vehicle'], ch4: ['Bâtiment et équipe', 'Building and team'],
+  chG: ['Gabonaise', 'Gabonese'], chE: ['Autre', 'Other'],
+  g_vendre: ['Vendre', 'Sell'], g_cuisiner: ['Cuisiner', 'Cook'], g_cultiver: ['Cultiver, élever, pêcher', 'Farm or fish'], g_construire: ['Construire', 'Build'], g_bricoler: ['Réparer', 'Repair'], g_embellir: ['Coiffer, soigner le linge', 'Hair and clothes care'], g_accueillir: ['Accueillir', 'Host people'], g_conduire: ['Conduire', 'Drive'], g_enseigner: ['Enseigner', 'Teach'], g_ordinateur: ['Ordinateur', 'Computers'], g_soigner: ['Métier de la santé', 'Health profession'],
+  chB: ['Voir mes 3 activités', 'See my 3 businesses'], chMq: ['Répondez aux trois questions.', 'Answer the three questions.'], chAu: ['Autre piste pour ce lieu, hors de vos goûts', 'Another option for this place, outside your interests'],
+  chLoc: ['{i}/100 dans ce lieu', '{i}/100 in this place'], chProv: ['Estimation pour la province', 'Province-level estimate'], chSans: ['Pas encore notée ici', 'Not scored here yet'],
+  chW: ['Pourquoi ici', 'Why here'], chC: ['Concurrence', 'Competition'], chCn: ['{n} établissement(s) répertorié(s) à moins de {r} km.', '{n} business(es) listed within {r} km.'], chC0: ['Aucun établissement répertorié à moins de {r} km. Il peut en exister : vérifiez sur place.', 'None listed within {r} km. Some may exist: check on site.'], chCx: ['Pas de relevé pour ce lieu. Comptez vous-même les concurrents sur place.', 'No data for this place. Count competitors yourself on site.'],
+  chD: ['Par où commencer', 'Where to start'], chR: ['À surveiller', 'Watch out for'], chL: ['Règle à respecter', 'Rule to follow'], chBu: ['Budget relevé', 'Budget found'], chBn: ['Aucun chiffre fiable trouvé pour le Gabon. Demandez trois devis avant de vous lancer.', 'No reliable figure found for Gabon. Get three quotes before starting.'],
+  chRet: ['Activités retirées, car réservées aux Gabonais ou limitées pour les étrangers (Conseil des ministres du 12 août 2025) : {l}.', 'Removed because reserved for Gabonese nationals or restricted for foreigners (Council of Ministers, 12 August 2025): {l}.'],
+  chS: ['Pour créer et financer', 'To register and get funding'], chS1: ['Créer l\'entreprise : passez par le guichet numérique GNI de l\'ANPI-Gabon et demandez le tarif en vigueur, car les montants publiés diffèrent.', 'Register: use ANPI-Gabon\'s GNI online desk and ask for the current fee, as published amounts differ.'], chS2: ['Financer : la BCEG a annoncé en novembre 2026 un taux de 4 % pour les projets éligibles (agriculture, élevage, équipement, activités génératrices de revenus). Conditions à demander en agence.', 'Funding: in November 2026 BCEG announced a 4% rate for eligible projects (farming, livestock, equipment, income-generating activities). Ask a branch for conditions.'], chS3: ['Garantie : la SGG peut garantir une partie d\'un prêt bancaire.', 'Guarantee: SGG can guarantee part of a bank loan.'],
+  chAv: ['Ces propositions aident à réfléchir. Elles ne garantissent pas un revenu : parlez à dix clients possibles sur place avant de dépenser.', 'These suggestions help you think. They do not guarantee income: talk to ten potential customers on site before spending.'],
   avert: ['Informations indicatives. Avant tout achat ou engagement, faites vérifier le terrain par l\'ANUTTC et la mairie.', 'For guidance only. Before any purchase or commitment, have the land checked by ANUTTC and the town hall.'],
   payT: ['Débloquer ce lieu', 'Unlock this place'], payP: ['{p} FCFA, une seule fois. La fiche reste ensuite accessible.', '{p} FCFA, once. The page then stays available.'], pay1: ['1. Envoyez {p} FCFA à ce numéro', '1. Send {p} FCFA to this number'], titulaire: ['Au nom de', 'Account name'], pay2: ['2. Indiquez votre paiement', '2. Tell us about your payment'], payTel: ['Numéro qui a payé', 'Number that paid'], payRef: ['Référence du SMS (facultatif)', 'SMS reference (optional)'], payRefA: ['Pas de SMS ? Laissez vide : le numéro qui a payé suffit.', 'No SMS? Leave it empty: the paying number is enough.'], paySend: ["J'ai payé, vérifier", 'I have paid, check it'], payOk: ['Paiement transmis. La fiche s\'ouvrira dès qu\'il sera vérifié.', 'Payment sent for checking. The page will open once it is verified.'],  payAtt: ['Vérification de votre paiement… La fiche s\'ouvrira toute seule dès sa confirmation. Vous pouvez aussi quitter cette page et revenir plus tard.', 'Checking your payment… The page will open by itself once it is confirmed. You can also leave and come back later.'],
   merciT: ['Merci pour votre paiement', 'Thank you for your payment'], merciP: ['Vos {p} FCFA ont bien été reçus et {l} est débloqué. Votre facture {n} se télécharge. Bonne réussite dans votre projet !', 'Your {p} FCFA have been received and {l} is unlocked. Your invoice {n} is downloading. Good luck with your project!'],
@@ -413,6 +425,51 @@ async function ouvrirLieu(id) {
   if (p) { vuePaiement(l, p, tete); brancher(); return; }
   ficheOuverte = f; vueFiche(f, tete, local); brancher();
 }
+const GOUTS = ['vendre', 'cuisiner', 'cultiver', 'construire', 'bricoler', 'embellir', 'accueillir', 'conduire', 'enseigner', 'ordinateur', 'soigner'];
+let monChoix = { t: 0, g: [], n: '', lieu: '' };
+/* Une note de province compte moins qu'une note calculée dans le lieu. */
+function proposer(f, c) {
+  const lie = x => x.g.filter(g => c.g.includes(g)).length;
+  const note = x => (x.i == null ? 35 : x.loc ? x.i : x.i * .7) + (x.t === c.t ? 8 : 0) + 4 * lie(x) + (lie(x) ? 1000 : 0);
+  const ok = f.choix.filter(x => x.t <= c.t && (!x.h || c.g.includes('soigner')) && !(x.r && f.type === 'quartier'));
+  return { top: ok.filter(x => c.n === 'g' || !x.n).sort((a, b) => note(b) - note(a)).slice(0, 3).map(x => ({ ...x, autre: !lie(x) })), retires: c.n === 'g' ? [] : ok.filter(x => x.n && lie(x)) };
+}
+function detailsChoix(f, x) {
+  const s = secteurs.find(q => q.code === x.s) || {}, r = nb(f.rayon_m / 1000);
+  return [['chW', s.explication || '', s.source ? s.source + (s.date_source && !s.source.includes(s.date_source) ? ', ' + s.date_source : '') : ''], ['chC', x.nb == null ? t('chCx') : x.nb ? t('chCn', { n: x.nb, r }) : t('chC0', { r })], ['chD', x.d[langue]], ['chR', x.q[langue]],
+    ...(x.l ? [['chL', x.l[langue], x.ls]] : []), ['chBu', x.b ? x.b[langue] : t('chBn'), x.b ? x.bs : '']].filter(q => q[1]);
+}
+const noteChoix = x => x.i == null ? t('chSans') : x.loc ? t('chLoc', { i: x.i }) : t('chProv');
+function blocChoix(f) {
+  if (!f.choix) return '';
+  const p = (k, v, l, on) => `<button type="button" class="puce${on ? ' ouvert' : ''}" aria-pressed="${!!on}" data-k="${k}" data-v="${v}">${l}</button>`, c = monChoix;
+  return `<section id="choisir"><h3 class="sec">${t('chT')}</h3><p class="aide">${t('chP')}</p>
+  <p class="chq">${t('chQ1')}</p><div class="quartiers">${[1, 2, 3, 4].map(i => p('t', i, t('ch' + i), c.t === i)).join('')}</div>
+  <p class="chq">${t('chQ2')}</p><p class="aide">${t('chQ2a')}</p><div class="quartiers">${GOUTS.map(g => p('g', g, t('g_' + g), c.g.includes(g))).join('')}</div>
+  <p class="chq">${t('chQ3')}</p><p class="aide">${t('chQ3a')}</p><div class="quartiers">${p('n', 'g', t('chG'), c.n === 'g')}${p('n', 'e', t('chE'), c.n === 'e')}</div>
+  <button type="button" class="btn btn-primary large" id="b-choix">${t('chB')}</button><div id="r-choix" aria-live="polite"></div></section>`;
+}
+function brancherChoix(f) {
+  const z = $('choisir'); if (!z) return;
+  if (monChoix.lieu !== f.id) monChoix.lieu = '';
+  z.querySelectorAll('.puce').forEach(b => b.onclick = () => {
+    const { k, v } = b.dataset;
+    if (k === 'g') monChoix.g = monChoix.g.includes(v) ? monChoix.g.filter(x => x !== v) : [...monChoix.g, v]; else monChoix[k] = k === 't' ? +v : v;
+    z.querySelectorAll(`.puce[data-k="${k}"]`).forEach(q => { const on = k === 'g' ? monChoix.g.includes(q.dataset.v) : String(monChoix[k]) === q.dataset.v; q.classList.toggle('ouvert', on); q.setAttribute('aria-pressed', on); });
+    monChoix.lieu = ''; $('r-choix').innerHTML = '';
+  });
+  const montrer = () => {
+    const { top, retires } = proposer(f, monChoix);
+    $('r-choix').innerHTML = `${retires.length ? `<div class="avis">${t('chRet', { l: esc(retires.map(x => nomSecteur(x.s)).join(', ')) })}</div>` : ''}
+    ${top.map((x, i) => `<article class="carte chx"><h4>${i + 1}. ${esc(nomSecteur(x.s))}</h4><p class="chn">${x.autre ? t('chAu') + '<br>' : ''}${noteChoix(x)}</p>${detailsChoix(f, x).map(q => `<p><b>${t(q[0])}</b>${esc(q[1])}${q[2] ? `<small>${t('source')} : ${esc(q[2])}</small>` : ''}</p>`).join('')}</article>`).join('')}
+    ${top.length ? `<div class="carte chx"><h4>${t('chS')}</h4><p>${t('chS1')}</p><p>${t('chS2')}</p><p>${t('chS3')}</p></div><p class="aide">${t('chAv')}</p>` : ''}`;
+  };
+  $('b-choix').onclick = () => {
+    if (!monChoix.t || !monChoix.g.length || !monChoix.n) return toast(t('chMq'));
+    monChoix.lieu = f.id; montrer(); $('r-choix').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+  if (monChoix.lieu) montrer();
+}
 function vueFiche(f, tete, local) {
   const r = f.rayon_m / 1000, abs = f.potentiels.filter(x => !x.nb), v = f.type === 'quartier';
   const ligne = x => `<div class="ligne"><span>${esc(nomSecteur(x.s))}</span><strong>${x.i}/100</strong><div class="jauge"><i style="width:${x.i}%"></i></div><small>${t('deja', { n: x.nb, r: nb(r) })}</small></div>`;
@@ -421,6 +478,7 @@ function vueFiche(f, tete, local) {
   <p><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}">${t('naviguer')}</a></p>
   <div class="duo"><div class="kpi"><b>${f.population ? nb(f.population) : t('nonPub')}</b><span>${f.population_de ? t('popDe', { v: esc(f.population_de) }) : t('popInc')}</span><small>${esc(f.population_source || '')}${v ? (f.population_source ? '. ' : '') + t('pasQuartier') : ''}</small></div>
   <div class="kpi"><b>${nb(f.province_population)}</b><span>${t('popProv')}</span><small>RGPL 2026</small></div></div>
+  ${blocChoix(f)}
   ${f.terrains && f.terrains.length ? `<h3 class="sec">${t('prixT')}</h3>${f.terrains.map(lignePrix).join('')}<p class="aide">${t('prixAvis')}</p>` : ''}
   <h3 class="sec">${t('indT')}</h3><p class="aide">${t('indP')}</p><div class="avis">${t(f.nb_total < 40 ? 'fiab' : 'fiabOk', { n: nb(f.nb_total) })}</div>
   <div>${f.potentiels.slice(0, 5).map(ligne).join('')}</div><details><summary class="lien" style="padding:14px 0;min-height:44px">${t('tout')}</summary>${f.potentiels.slice(5).map(ligne).join('')}</details>
@@ -430,7 +488,7 @@ function vueFiche(f, tete, local) {
   ${f.signaux.length ? `<h3 class="sec">${t('sigT')}</h3>${f.signaux.map(s => `<div class="secteur"><div class="tete"><b>${esc(s.zone)}</b><span class="niveau">${esc(nomSecteur(s.secteur))}</span></div><p>${esc(s.signal)}</p><small>${t('source')} : ${esc(s.source || '—')}</small>${s.prix ? `<div class="zone-price">${nb(s.prix)} FCFA/m²</div><small>${t('source')} : ${esc(s.prix_source || '—')}${s.prix_date ? ' · ' + dateFr(s.prix_date) : ''}</small>` : ''}</div>`).join('')}` : ''}
   <h3 class="sec">${t('contT')}</h3>${contacts(f)}
   <p style="margin-top:26px"><button type="button" class="btn btn-primary large" id="b-pdf">${ic('bas')}<span>${t('pdf')}</span></button></p><p class="aide">${t('avert')}</p>`);
-  $('b-pdf').onclick = () => creerPdf(f);
+  $('b-pdf').onclick = () => creerPdf(f); brancherChoix(f);
   tracer(f);
 }
 const dateFr = d => new Date(d + 'T00:00:00').toLocaleDateString(langue ? 'en-GB' : 'fr-FR');
@@ -538,6 +596,7 @@ async function creerPdf(f) {
     const abs = f.potentiels.filter(x => !x.nb); if (abs.length) { titre(t('manqT')); texte(t('manqP', { r: nb(f.rayon_m / 1000) }), { gris: 1, t: 9.500 }); texte(abs.map(x => nomSecteur(x.s)).join(', ')); }
     titre(t('filT')); texte(f.filieres);
     if (f.signaux.length) { titre(t('sigT')); f.signaux.forEach(q => { texte(`${q.zone} - ${nomSecteur(q.secteur)}`, { gras: 1, apres: .5 }); texte(q.signal, { apres: .5 }); texte(`${t('source')} : ${q.source || '-'}${q.prix ? ` - ${nb(q.prix)} FCFA/m² (${q.prix_source || '-'}${q.prix_date ? ', ' + dateFr(q.prix_date) : ''})` : ''}`, { gris: 1, t: 9.500, apres: 3 }); }); }
+    if (f.choix && monChoix.lieu === f.id) { const { top } = proposer(f, monChoix); if (top.length) { titre(t('chT')); top.forEach((x, i) => { place(24); texte(`${i + 1}. ${nomSecteur(x.s)} (${noteChoix(x)})`, { gras: 1, t: 12, apres: 1 }); detailsChoix(f, x).forEach(q => { texte(`${t(q[0])} : ${q[1]}`, { apres: .5 }); if (q[2]) texte(`${t('source')} : ${q[2]}`, { gris: 1, t: 9.500, apres: 1 }); }); y += 3; }); texte(t('chS'), { gras: 1 }); ['chS1', 'chS2', 'chS3'].forEach(k => texte(t(k))); texte(t('chAv'), { gris: 1, t: 9.500 }); } }
     titre(t('contT')); listeContacts(f).forEach(c => { texte(c.n, { gras: 1, apres: .3 }); texte([c.d, c.tel, c.mail].filter(Boolean).join(' - '), { apres: 2.500 }); });
     y += 2; texte(t('avert'), { gris: 1, t: 9.500 });
     p.save(`Invest Gabon ${sansAccent(f.nom).replace(/[^a-z0-9]+/g, '-')}.pdf`); toast(t('pdfOk'));

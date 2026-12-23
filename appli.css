@@ -217,3 +217,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .client .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
 .client .btn{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none;}
 #l-clients{margin-top:14px;}
+
+.chq{font-weight:600;font-size:15px;margin:18px 0 8px;}
+#choisir .aide{margin-bottom:10px;}
+.chx{margin:14px 0;padding:16px;}
+.chx h4{font-size:17px;margin:0 0 2px;}
+.chx .chn{color:var(--gold);font-size:14px;margin:0 0 10px;}
+.chx p{font-size:14.5px;line-height:1.5;margin:0 0 12px;}
+.chx p b{display:block;font-size:13px;color:var(--ink-soft);}
+.chx p small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:2px;}
+#r-choix{scroll-margin-top:80px;}
