@@ -243,3 +243,11 @@ button.offre[aria-pressed=true]{border-color:var(--gold);background:var(--surfac
 .offre ul{margin:8px 0 0;padding-left:17px;font-size:13.5px;line-height:1.5;}
 .bouton-lien{display:inline-flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;}
 .trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;align-items:end;}
+
+/* ---- Éditeur et mentions légales ---- */
+.pied{margin:22px 0 12px;font-size:13px;line-height:1.5;color:var(--ink-soft);}
+.pied b{color:var(--ink);font-weight:600;}
+.pied .lien{min-height:44px;}
+.mentions h3{font-size:15px;margin:16px 0 4px;}
+.mentions p{margin:0;overflow-wrap:anywhere;}
+dialog{max-height:calc(100dvh - 40px);overflow-y:auto;}
