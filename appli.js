@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.11.0';
+const APP_VERSION = '3.11.1';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -121,7 +121,7 @@ function relief() { const s = document.querySelector('.relief svg'); if (!ANIME 
 let rang = -1;
 function placerRepere(n) { const o = $('onglets'); if (n === rang) return; o.style.setProperty('--n', n); if (rang >= 0 && ANIME) { o.classList.remove('saute'); void o.offsetWidth; o.classList.add('saute'); } rang = n; }
 const colonnes = n => `<span class="cols" aria-hidden="true">${[1, 2, 3, 4, 5].map(j => `<i class="${j > n ? 'off' : ''}" style="--j:${j}"></i>`).join('')}</span>`;
-const CADENAS = '<svg class="cadenas" viewBox="0 0 268 190" aria-hidden="true"><circle class="onde" cx="134" cy="128" r="38"/><path class="anse" d="M112 100V72a22 22 0 0 1 44 0v28"/><rect x="90" y="94" width="88" height="72" rx="14" fill="#F2C33D"/><circle cx="134" cy="124" r="8" fill="#0A2419"/><rect x="130.500" y="126" width="7" height="19" rx="3.500" fill="#0A2419"/><g class="piece"><circle cx="134" cy="110" r="32"/><text x="134" y="117">100 F</text></g></svg>';
+const CADENAS = '<svg class="cadenas" viewBox="0 0 268 190" aria-hidden="true"><circle class="onde" cx="134" cy="128" r="38"/><path class="anse" d="M112 100V72a22 22 0 0 1 44 0v28"/><rect x="90" y="94" width="88" height="72" rx="14" fill="#F2C33D"/><circle cx="134" cy="124" r="8" fill="#0A2419"/><rect x="130.500" y="126" width="7" height="19" rx="3.500" fill="#0A2419"/><g class="piece"><circle cx="134" cy="110" r="32"/><text x="134" y="117">{p} F</text></g></svg>';
 function poser(html, entre = true) {
   if (carte) { carte.remove(); carte = null; }
   const v = $('vue'); v.innerHTML = html; v.classList.remove('entre');
@@ -640,7 +640,7 @@ async function remettreFacture(id) {
     const { data, error } = await sb.rpc('mes_factures'); if (error) return;
     const f = data.find(x => x.lieu_id === id && !x.remise); if (!f) return;
     await sb.rpc('facture_remise', { p_no: f.no });
-    dialogue(t('merciT'), `${CADENAS}<p>${t('merciP', { p: nb(f.montant), l: esc(f.lieu), n: esc(f.no) })}</p>`, [[t('voirLieu')], [t('retelecharger'), () => creerFacture(f)]]);
+    dialogue(t('merciT'), `${CADENAS.replace('{p}', nb(f.montant))}<p>${t('merciP', { p: nb(f.montant), l: esc(f.lieu), n: esc(f.no) })}</p>`, [[t('voirLieu')], [t('retelecharger'), () => creerFacture(f)]]);
     creerFacture(f);
   } catch { /* la facture reste disponible dans Compte */ }
 }
