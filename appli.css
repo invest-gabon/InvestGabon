@@ -203,3 +203,17 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .info a{display:block;padding:4px 0;}
 .info small{display:block;color:var(--ink-soft);font-size:13px;line-height:1.45;margin-top:4px;}
 .info .prixc{color:var(--gold);font-size:14.5px;font-weight:600;margin:4px 0 0;}
+
+/* Clients */
+.client{border-top:1px solid var(--line);padding:16px 0;}
+.client .tete{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+.client .tete b{font-size:17px;overflow-wrap:anywhere;}
+.client .etat{border:1px solid var(--line);border-radius:4px;font-size:12.5px;font-weight:600;padding:2px 8px;color:var(--ink-soft);}
+.client .etat.paye{border-color:var(--ok);color:#8FE0B4;}
+.client .etat.attente{border-color:var(--gold);color:var(--gold);}
+.client p{margin:6px 0 4px;font-size:15px;}
+.client small{color:var(--ink-soft);font-size:13px;line-height:1.5;}
+.client details{margin-top:8px;}.client ul{margin:8px 0 0;padding-left:18px;}.client li{margin-bottom:8px;font-size:14.5px;}
+.client .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+.client .btn{min-height:44px;padding:0 14px;display:inline-flex;align-items:center;text-decoration:none;}
+#l-clients{margin-top:14px;}
