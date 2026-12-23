@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.16.0';
+const APP_VERSION = '3.17.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -49,6 +49,9 @@ const T = {
   potT: ['Activités en vogue dans la province', 'Trending activities in the province'], potP: ['Note sur 100, avec les mêmes couleurs que la carte.', 'Score out of 100, with the same colours as the map.'], potN: ['{n} répertorié(s)', '{n} listed'], potE: ['Estimation, sans relevé de commerces', 'Estimate, no business listing'], potPlus: ['Voir toutes les activités en vogue', 'Show all trending activities'], potFaible: ['À prendre avec prudence : seulement {n} établissements répertoriés dans la province.', 'Use with caution: only {n} businesses listed in the province.'], potSrc: ['Calcul Invest Gabon, 2026. Activités relevées : rareté dans la province et dynamique du secteur, sur {n} établissements OpenStreetMap. Estimations : filières connues ou population de la province, et dynamique du secteur.', 'Invest Gabon calculation, 2026. Listed activities: scarcity in the province and sector momentum, from {n} OpenStreetMap businesses. Estimates: known industries or population of the province, and sector momentum.'],
   carteT: ['Carte des opportunités', 'Opportunity map'], activite: ['Activité en vogue', 'Trending activity'], toutes: ['Toutes les activités en vogue', 'All trending activities'],
   niv3: ['Attrayante', 'Attractive'], niv2: ['Peu attrayante', 'Less attractive'], niv1: ['Pas attrayante', 'Not attractive'], niv0: ['Non notée', 'Not rated'],
+  recT: ['Recyclage : où est le plus grand besoin ?', 'Recycling: where is the need greatest?'], recS: ['{p} d\'abord, puis {q}. Part estimée des déchets du pays.', '{p} first, then {q}. Estimated share of national waste.'],
+  recA: ['Estimation Invest Gabon : aucun relevé officiel par province n\'a été trouvé. Chaque habitant est supposé jeter la même quantité, donc la part suit la population du recensement 2026.', 'Invest Gabon estimate: no official figures by province were found. Each resident is assumed to throw away the same amount, so the share follows the 2026 census population.'],
+  recB: ['Voir le recyclage sur la carte', 'Show recycling on the map'],
   carteP: ['Touchez une province. Zoomez pour voir les villes, puis les quartiers.', 'Tap a province. Zoom in to see towns, then neighbourhoods.'], carteA: ['Repère relatif : chaque lieu est comparé aux autres lieux du Gabon. Ce n\'est pas une garantie de réussite.', 'Relative guide: each place is compared with other places in Gabon. It is not a guarantee of success.'],
   carteNon: ['La carte ne peut pas s\'afficher. Vérifiez votre réseau, puis actualisez. Les graphiques par province restent disponibles plus bas.', 'The map cannot be shown. Check your network, then refresh. Province charts are still available below.'],
   verts: ['{n} activités en vogue sur {m} y sont attrayantes.', '{n} of {m} trending activities are attractive here.'], noteP: ['{s} : {i}/100', '{s}: {i}/100'], voirGraphe: ['Voir le graphique', 'See the chart'], ouvrirFiche: ['Ouvrir la fiche', 'Open the page'], toutPays: ['Tout le Gabon', 'All of Gabon'],
@@ -299,9 +302,10 @@ const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLow
 function vueExplorer(entre) {
   const r = cat.reglages;
   poser(`${note()}${r.paiement_actif ? cat.admin || forfaitIci() ? '' : `<p class="sous" style="margin-bottom:10px">${r.offre ? t('fP1', { p: nb(r.offre.prix), m: minutesTexte(r.offre.minutes) }) : t('fP')}</p><p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#forfaits">${t('fVoir')}</a></p>` : `<p class="sous">${t('lancement')}</p>`}
-  ${cat.cles ? blocCarte() : ''}
+  ${cat.cles ? blocCarte() : ''}${blocRecyclage(true)}
   <input class="recherche" id="q" type="search" placeholder="${t('chercher')}" aria-label="${t('chercher')}"><div id="liste"></div>`, entre);
   if (cat.cles) lancerCarte();
+  if ($('b-recyc')) $('b-recyc').onclick = () => { $('activite').value = 'recyclage'; $('activite').dispatchEvent(new Event('change')); $('activite').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); };
   const provinces = () => cat.provinces.map(p => {
     const v = cat.lieux.filter(l => l.p === p.nom && l.t === 'ville'), q = cat.lieux.filter(l => l.p === p.nom && l.t === 'quartier');
     return `<details class="province" data-p="${esc(p.nom)}"><summary><span><b>${esc(p.nom)}</b><small>${esc(p.chef_lieu)} · ${nb(p.population)} ${t('hab')} · ${compte(v.length, 'nVilles')}${q.length ? ', ' + compte(q.length, 'nQuartiers') : ''}</small></span><span class="fl">${ic('droite')}</span></summary>
@@ -316,18 +320,38 @@ function vueExplorer(entre) {
   };
 }
 
+/* ---- Recyclage : les provinces classées par quantité de déchets estimée, avec un fait vérifié pour chacune ---- */
+const FAITS_DECHETS = {
+  'Estuaire': [['Près de 1 000 tonnes par jour en décharge dans le Grand Libreville. NAMé Recycling, à Owendo, recycle le plastique.', 'Nearly 1,000 tonnes a day go to landfill in Greater Libreville. NAMé Recycling, in Owendo, recycles plastic.'], 'Gabonreview, 12/2026 ; Go Africa Online'],
+  'Haut-Ogooué': [['Franceville a reçu 250 bacs à ordures en 2024 pour réduire les tas dans les quartiers.', 'Franceville received 250 bins in 2024 to reduce piles in its neighbourhoods.'], '7 Jours Info, 10/2024'],
+  'Ogooué-Maritime': [['Port-Gentil nettoie la ville chaque trimestre. L\'aciérie ouverte en septembre 2026 y utilise la ferraille.', 'Port-Gentil runs a clean-up every quarter. The steelworks opened there in September 2026 uses scrap metal.'], 'Gabon Media Time, 01/2026 ; G9 Infos, 09/2026'],
+  'Woleu-Ntem': [['Oyem est citée parmi les villes où les ordures débordent dans les rues.', 'Oyem is named among the towns where waste spills onto the streets.'], 'Gabon Media Time, 09/2026'],
+  'Ngounié': [['Mouila est citée parmi les villes touchées par les dépôts d\'ordures.', 'Mouila is named among the towns affected by waste dumping.'], 'Gabonclic, 09/2026'],
+  'Moyen-Ogooué': [['Lambaréné est citée parmi les villes touchées. Des bacs réservés aux bouteilles en plastique y ont été offerts à la mairie.', 'Lambaréné is named among the towns affected. Its town hall was given bins for plastic bottles only.'], 'Gabonclic, 09/2026 ; Gabonreview, 2025'],
+  'Ogooué-Ivindo': [['Makokou a mis ses 32 quartiers en concours de propreté en août 2026.', 'Makokou ran a clean-neighbourhood contest across its 32 districts in August 2026.'], 'Gabonreview, 08/2026'],
+  'Ogooué-Lolo': [['Koulamoutou est citée parmi les villes touchées par les dépôts d\'ordures.', 'Koulamoutou is named among the towns affected by waste dumping.'], 'Gabonclic, 09/2026'],
+  'Nyanga': [['Tchibanga a retiré les bacs de la rue pour ramasser les ordures auprès des familles.', 'Tchibanga removed street bins to collect waste directly from households.'], 'Ogooué Info']
+};
+function blocRecyclage(surCarte) {
+  if (!cat || !(cat.cles || []).includes('recyclage')) return '';
+  const total = cat.provinces.reduce((a, p) => a + +p.population, 0), l = [...cat.provinces].sort((a, b) => b.population - a.population).map(p => ({ nom: p.nom, i: 100 * p.population / total, n: niveauNote(((p.pot || []).find(x => x.s === 'recyclage') || {}).i || 0) }));
+  const part = x => (x.i < 10 ? x.i.toFixed(1) : String(Math.round(x.i))).replace('.', langue ? '.' : ',');
+  return `<details class="province recyc"><summary><span><b>${t('recT')}</b><small>${t('recS', { p: esc(l[0].nom), q: esc(l[1].nom) })}</small></span><span class="fl">${ic('droite')}</span></summary>
+  <figure class="graphe">${legende()}<ol>${l.map((x, k) => { const [d, s] = FAITS_DECHETS[x.nom] || [['', ''], '']; return `<li class="n${x.n}" style="--w:${Math.max(1, x.i).toFixed(1)}%;--i:${k}"><span>${k + 1}. ${esc(x.nom)}</span><em>${part(x)} %</em><i></i><small>${d[langue]}${s ? `<br>${t('source')} : ${s}` : ''}</small></li>`; }).join('')}</ol><p class="aide">${t('recA')}</p>${surCarte ? `<button type="button" class="btn btn-secondary" id="b-recyc">${t('recB')}</button>` : ''}</figure></details>`;
+}
+
 /* ---- Carte des opportunités ---- */
 let filtre = '';
 const textesCarte = () => ({ deuxDoigts: t('deuxDoigts'), ctrl: t('ctrl'), plein: t('plein'), quitter: t('quitter'), plus: t('plus'), moins: t('moins'), plan: t('plan'), sat: t('satellite'), vue3d: t('vue3d'), fermer: t('fermer') });
 const verts = p => (p.pot || []).filter(x => x.i >= 65).length;
 function niveauProvince(p) {
   if (filtre) { const x = (p.pot || []).find(y => y.s === filtre); return x ? niveauNote(x.i) : 0; }
-  const n = verts(p); return !p.pot ? 0 : n >= 8 ? 3 : n >= 5 ? 2 : 1;
+  const n = verts(p); return !p.pot ? 0 : n >= 10 ? 3 : n >= 6 ? 2 : 1;
 }
 function niveauLieu(l) {
   if (!l.v) return 0;
   if (filtre) return +l.v[cat.cles.indexOf(filtre)] || 0;
-  const n = l.v.split('3').length - 1; return n >= 8 ? 3 : n >= 3 ? 2 : 1;
+  const n = l.v.split('3').length - 1; return n >= 10 ? 3 : n >= 4 ? 2 : 1;
 }
 const activites = () => cat.cles.filter(c => cat.provinces.some(p => (p.pot || []).some(x => x.s === c))).sort((a, b) => nomSecteur(a).localeCompare(nomSecteur(b), langue ? 'en' : 'fr'));
 const blocCarte = () => `<section class="opp"><h2 class="titre">${t('carteT')}</h2>
@@ -365,7 +389,7 @@ async function lancerCarte() {
 
 /* ---- Secteurs ---- */
 function vueSecteurs(entre) {
-  poser(`<h2 class="titre">${t('secT')}</h2><p class="sous">${t('secP')}</p>${secteurs.map(s => `<div class="secteur"><div class="tete"><b>${esc(langue ? s.nom_en : s.nom)}</b><span class="niveau ${s.tendance > 3 ? 'haut' : ''}">${t('n' + s.tendance)}</span>${colonnes(s.tendance)}</div><p>${esc(s.explication)}</p><small>${t('source')} : ${esc(s.source)} · ${esc(s.date_source)}</small></div>`).join('')}`, entre);
+  poser(`<h2 class="titre">${t('secT')}</h2><p class="sous">${t('secP')}</p>${blocRecyclage()}${secteurs.map(s => `<div class="secteur"><div class="tete"><b>${esc(langue ? s.nom_en : s.nom)}</b><span class="niveau ${s.tendance > 3 ? 'haut' : ''}">${t('n' + s.tendance)}</span>${colonnes(s.tendance)}</div><p>${esc(s.explication)}</p><small>${t('source')} : ${esc(s.source)} · ${esc(s.date_source)}</small></div>`).join('')}`, entre);
 }
 
 /* ---- Infos relevées sur les sites officiels ---- */

@@ -274,3 +274,7 @@ dialog{max-height:calc(100dvh - 40px);overflow-y:auto;}
 
 .offres.seule{grid-template-columns:1fr;}
 .offres.seule .offre{cursor:default;}
+.recyc{margin-bottom:20px;}
+.recyc .graphe{padding:0 4px 14px;}
+.recyc .btn{margin-top:14px;}
+#activite{scroll-margin-top:90px;}
