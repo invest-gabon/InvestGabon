@@ -227,3 +227,19 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .chx p b{display:block;font-size:13px;color:var(--ink-soft);}
 .chx p small{display:block;color:var(--ink-soft);font-size:12.5px;margin-top:2px;}
 #r-choix{scroll-margin-top:80px;}
+
+/* ---- Forfaits et compte à rebours ---- */
+.chrono{position:sticky;top:8px;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--gold);color:#1A1400;border-radius:var(--radius);padding:8px 14px;margin-bottom:18px;font-size:14px;font-weight:600;}
+.chrono[hidden]{display:none;}
+.chrono b{font:600 20px 'IBM Plex Mono',monospace;}
+.chrono.bientot{background:#FF9C8A;}
+.offres{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px;}
+.offre{text-align:left;color:var(--ink);}
+button.offre{cursor:pointer;border-width:2px;padding:14px;}
+button.offre[aria-pressed=true]{border-color:var(--gold);background:var(--surface-2);}
+.offre span{display:block;font-size:14px;color:var(--ink-soft);}
+.offre strong{display:block;font:700 21px 'Space Grotesk',sans-serif;color:var(--gold);margin:4px 0;}
+.offre b{font-size:18px;}
+.offre ul{margin:8px 0 0;padding-left:17px;font-size:13.5px;line-height:1.5;}
+.bouton-lien{display:inline-flex;align-items:center;justify-content:center;min-height:48px;text-decoration:none;}
+.trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px;align-items:end;}

@@ -196,6 +196,7 @@ addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); windo
   <div class="header-actions"><button class="lang-toggle active-lang" id="lang-fr" type="button">FR</button><button class="lang-toggle" id="lang-en" type="button">EN</button></div>
 </header>
 <main>
+  <div class="chrono vue" id="chrono" role="timer" hidden></div>
   <div class="actions vue" id="actions"><button class="btn btn-primary hidden" id="btn-installer" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 20h16"/></svg><span id="txt-installer">Télécharger l'application</span></button>
       <button class="btn btn-secondary" id="btn-maj" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-.9 5M20 4v7h-7"/></svg><span id="txt-maj">Actualiser</span></button>
       </div>
