@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.14.0';
+const APP_VERSION = '3.15.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -86,6 +86,12 @@ const T = {
   fCours: ['Votre forfait est en cours', 'Your pass is running'], fCoursP: ['Toutes les zones sont ouvertes. Choisissez un lieu.', 'All places are open. Choose a place.'], fFin5: ['Il reste 5 minutes sur votre forfait.', '5 minutes left on your pass.'], fFini: ['Votre forfait est terminé. Les zones sont verrouillées. Vos fiches PDF téléchargées restent à vous.', 'Your pass has ended. Places are locked. The PDF pages you downloaded are yours.'], fReprendre: ['Reprendre un forfait', 'Get another pass'], fResteP: ['{n} PDF', '{n} PDF'],
   fMerciP: ['Vos {p} FCFA ont bien été reçus. Votre forfait {n} est prêt, et la facture {f} se télécharge. Touchez « Commencer » quand vous voulez.', 'Your {p} FCFA have been received. Your {n} pass is ready and invoice {f} is downloading. Tap “Start” whenever you want.'], fFact: ['Forfait {n} : accès à toutes les zones pendant {m}, {k} fiche(s) PDF', '{n} pass: access to all places for {m}, {k} PDF page(s)'],
   FORFAIT_EN_COURS: ['Un forfait est déjà en cours.', 'A pass is already running.'], FORFAIT_INTROUVABLE: ['Ce forfait n\'est plus disponible sur ce téléphone.', 'This pass is no longer available on this phone.'], FORFAIT_DECLARE: ['Un paiement est déjà en cours de vérification.', 'A payment is already being checked.'], TROP_DE_TRANSFERTS: ['Ce forfait a déjà changé 3 fois de téléphone. Continuez sur le dernier téléphone utilisé.', 'This pass has already changed phones 3 times. Continue on the last phone used.'], PDF_EPUISES: ['Vous avez utilisé toutes les fiches PDF de ce forfait.', 'You have used all the PDF pages of this pass.'], PAIEMENT_INACTIF: ['Le paiement est désactivé : la consultation est gratuite.', 'Payment is off: access is free.'],
+  prT: ['Ce que vous trouvez dans Invest Gabon', 'What you find in Invest Gabon'], prG: ['Créez un compte gratuit pour ouvrir la fiche de Ntoum en exemple. Les autres lieux s\'ouvrent avec un forfait.', 'Create a free account to open the Ntoum page as an example. Other places open with a pass.'],
+  pr1: ['Les zones attrayantes', 'Attractive areas'], pr1p: ['53 villes et 196 quartiers dans les 9 provinces, de Libreville à Port-Gentil, Franceville, Oyem ou Makokou.', '53 towns and 196 neighbourhoods in all 9 provinces, from Libreville to Port-Gentil, Franceville, Oyem or Makokou.'],
+  pr2: ['Le prix des terrains', 'Land prices'], pr2p: ['Les prix au m² relevés, avec leur source et leur date.', 'Prices per m² found, with their source and date.'],
+  pr3: ['La concurrence', 'Competition'], pr3p: ['Les commerces déjà répertoriés autour de chaque lieu et les activités qui manquent.', 'Businesses already listed around each place and the activities that are missing.'],
+  pr4: ['Votre activité', 'Your business'], pr4p: ['Trois questions, puis trois idées d\'activité adaptées au lieu.', 'Three questions, then three business ideas suited to the place.'],
+  pr5: ['Les bons contacts', 'The right contacts'], pr5p: ['ANUTTC, Cadastre, ministère de l\'Habitat et mairie.', 'ANUTTC, land registry, housing ministry and town hall.'],
   mlT: ['Mentions légales', 'Legal notice'], mlE: ['Éditeur', 'Publisher'], mlH: ['Hébergement', 'Hosting'], mlHp: ['Application : GitHub Pages (GitHub, Inc., États-Unis). Comptes et données : Supabase.', 'App: GitHub Pages (GitHub, Inc., United States). Accounts and data: Supabase.'], mlP: ['Propriété intellectuelle', 'Intellectual property'],
   mlPp: ['Le nom, le logo, les textes, les analyses et le code d\'Invest Gabon ne peuvent pas être copiés, revendus ou publiés sans accord écrit de l\'éditeur. Les cartes, images satellite et données de tiers restent la propriété de leurs auteurs : OpenStreetMap, Esri, et les sources citées dans chaque fiche.', 'The name, logo, texts, analyses and code of Invest Gabon may not be copied, resold or published without the publisher\'s written consent. Maps, satellite images and third-party data belong to their authors: OpenStreetMap, Esri and the sources named on each page.'],
   mlR: ['Informations fournies', 'Information provided'], mlRp: ['Les notes, prix et conseils sont indicatifs et ne garantissent aucun revenu. Faites vérifier tout terrain par l\'ANUTTC et la mairie avant de vous engager.', 'Scores, prices and advice are for guidance and guarantee no income. Have any land checked by ANUTTC and the town hall before committing.'], editePar: ['Édité par', 'Published by'], fEncaisse: ['Encaissé sur', 'Paid to'],
@@ -229,13 +235,14 @@ function vueConnexion(entre) {
     <div class="field"><label for="mdp">${t('mdp')}</label><input id="mdp" type="password" autocomplete="${c ? 'new-password' : 'current-password'}" required><p class="aide">${c ? t('mdpAide') + ' ' : ''}<button type="button" class="lien" id="voir-mdp">${t('voir')}</button></p></div>
     ${c ? `<label class="case"><input type="checkbox" id="accord"><span>${t('accord')} <button type="button" class="lien" id="confid">${t('confid')}</button></span></label>` : `<p class="aide" style="margin-bottom:14px">${t('oubli')}</p>`}
     <button class="btn btn-primary" id="b-cnx">${t(mode)}</button><p class="erreur" id="err" role="alert"></p>
-  </form>${pied()}`, entre);
+  </form>${presentation()}${pied()}`, entre);
   $('b-ml').onclick = mentionsLegales;
   document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { const v = $('tel').value, n = $('nom') ? $('nom').value : nomSaisi; nomSaisi = n; mode = b.dataset.mode; vueConnexion(false); $('tel').value = v; if ($('nom')) $('nom').value = n; });
   $('voir-mdp').onclick = () => { const m = $('mdp'), vu = m.type === 'text'; m.type = vu ? 'password' : 'text'; $('voir-mdp').textContent = t(vu ? 'voir' : 'cacher'); };
   if (c) $('confid').onclick = confidentialite;
   $('f-cnx').onsubmit = connexion;
 }
+const presentation = () => `<section class="presentation"><h2 class="titre">${t('prT')}</h2><dl>${[1, 2, 3, 4, 5].map(i => `<div><dt>${t('pr' + i)}</dt><dd>${t('pr' + i + 'p')}</dd></div>`).join('')}</dl><p class="aide">${t('prG')}</p></section>`;
 const pied = () => `<p class="pied">${t('editePar')} <b>${esc(EDITEUR.nom)}</b><br><button type="button" class="lien" id="b-ml">${t('mlT')}</button></p>`;
 const confidentialite = () => dialogue(t('confidT'), t('confidP'), [[t('compris')]]);
 async function connexion(e) {

@@ -263,3 +263,11 @@ dialog{max-height:calc(100dvh - 40px);overflow-y:auto;}
 .etape.manque{border:2px solid #FF9C8A;padding:13px;}
 #r-choix{scroll-margin-top:72px;}
 .chres{font-size:19px;margin:22px 0 12px;}
+
+/* ---- Présentation avant connexion ---- */
+.presentation{margin-top:34px;}
+.presentation .titre{font-size:21px;}
+.presentation dl{margin:0;}
+.presentation dl div{border-top:1px solid var(--line);padding:12px 0;}
+.presentation dt{font-weight:600;font-size:16px;color:var(--gold);}
+.presentation dd{margin:3px 0 0;font-size:14.5px;line-height:1.5;}
