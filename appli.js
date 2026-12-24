@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.20.0';
+const APP_VERSION = '3.21.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -95,7 +95,9 @@ const T = {
   apPeu: ['Peu de commerces sont répertoriés ici. Les notes et les manques y sont moins fiables : vérifiez sur place.', 'Few businesses are listed here. Scores and gaps are less reliable: check on site.'], apB: ['Tout débloquer : {p} FCFA pour {m}', 'Unlock everything: {p} FCFA for {m}'], apImg: ['Vue satellite de {l}', 'Satellite view of {l}'], apVer: ['Verrouillé', 'Locked'], apSrc: ['Commerces : OpenStreetMap. Image : © Esri, Maxar.', 'Businesses: OpenStreetMap. Image: © Esri, Maxar.'],
   ptsP: ['Touchez une icône pour voir le nom et la distance. Touchez une catégorie pour la masquer.', 'Tap an icon to see its name and distance. Tap a category to hide it.'], ptsMax: ['Les {n} adresses les plus proches sont affichées.', 'The {n} nearest addresses are shown.'], ptsSans: ['Nom non relevé', 'Name not recorded'], ptsD: ['à {d} du centre du lieu', '{d} from the centre of the place'],
   c_commerce: ['Commerces', 'Shops'], c_resto: ['Restaurants, bars', 'Restaurants, bars'], c_ecole: ['Écoles', 'Schools'], c_sante: ['Santé', 'Health'], c_banque: ['Banques', 'Banks'], c_hotel: ['Hôtels', 'Hotels'], c_auto: ['Auto, carburant', 'Cars, fuel'],
-  v_school: ['École', 'School'], v_college: ['Établissement d\'enseignement', 'College'], v_university: ['Université', 'University'], v_kindergarten: ['École maternelle', 'Kindergarten'], v_language_school: ['École de langues', 'Language school'], v_driving_school: ['Auto-école', 'Driving school'], v_clinic: ['Clinique, centre de santé', 'Clinic'], v_hospital: ['Hôpital', 'Hospital'], v_pharmacy: ['Pharmacie', 'Pharmacy'], v_doctors: ['Cabinet médical', 'Doctor'], v_dentist: ['Dentiste', 'Dentist'], v_bank: ['Banque', 'Bank'], v_atm: ['Distributeur de billets', 'ATM'], v_restaurant: ['Restaurant', 'Restaurant'], v_fast_food: ['Restauration rapide', 'Fast food'], v_cafe: ['Café', 'Café'], v_bar: ['Bar', 'Bar'], v_nightclub: ['Boîte de nuit', 'Nightclub'], v_hotel: ['Hôtel', 'Hotel'], v_motel: ['Motel', 'Motel'], v_guest_house: ['Maison d\'hôtes', 'Guest house'], v_hostel: ['Auberge', 'Hostel'], v_fuel: ['Station-service', 'Fuel station'], v_car_repair: ['Garage', 'Car repair'], v_tyres: ['Pneus', 'Tyres'], v_car_parts: ['Pièces auto', 'Car parts'], v_car_wash: ['Lavage auto', 'Car wash'], v_car: ['Vente de voitures', 'Car dealer'], v_marketplace: ['Marché', 'Market'], v_supermarket: ['Supermarché', 'Supermarket'], v_convenience: ['Alimentation', 'Convenience store'], v_grocery: ['Épicerie', 'Grocery'], v_bakery: ['Boulangerie', 'Bakery'], v_hardware: ['Quincaillerie', 'Hardware store'], v_hairdresser: ['Coiffure', 'Hairdresser'], v_beauty: ['Beauté', 'Beauty'], v_clothes: ['Vêtements', 'Clothes'], v_dry_cleaning: ['Pressing', 'Dry cleaning'], v_laundry: ['Laverie', 'Laundry'], v_mobile_phone: ['Téléphones', 'Mobile phones'], v_greengrocer: ['Fruits et légumes', 'Greengrocer'], v_butcher: ['Boucherie', 'Butcher'],
+  v_school: ['École', 'School'], v_college: ['Établissement d\'enseignement', 'College'], v_university: ['Université', 'University'], v_kindergarten: ['École maternelle', 'Kindergarten'], v_language_school: ['École de langues', 'Language school'], v_driving_school: ['Auto-école', 'Driving school'], v_clinic: ['Clinique, centre de santé', 'Clinic'], v_hospital: ['Hôpital', 'Hospital'], v_pharmacy: ['Pharmacie', 'Pharmacy'], v_doctors: ['Cabinet médical', 'Doctor'], v_dentist: ['Dentiste', 'Dentist'], v_bank: ['Banque', 'Bank'], v_atm: ['Distributeur de billets', 'ATM'], v_restaurant: ['Restaurant', 'Restaurant'], v_fast_food: ['Restauration rapide', 'Fast food'], v_cafe: ['Café', 'Café'], v_bar: ['Bar', 'Bar'], v_nightclub: ['Boîte de nuit', 'Nightclub'], v_hotel: ['Hôtel', 'Hotel'], v_motel: ['Motel', 'Motel'], v_guest_house: ['Maison d\'hôtes', 'Guest house'], v_hostel: ['Auberge', 'Hostel'], v_fuel: ['Station-service', 'Fuel station'], v_car_repair: ['Garage', 'Car repair'], v_tyres: ['Pneus', 'Tyres'], v_car_parts: ['Pièces auto', 'Car parts'], v_car_wash: ['Lavage auto', 'Car wash'], v_car: ['Vente de voitures', 'Car dealer'], v_marketplace: ['Marché', 'Market'], v_supermarket: ['Supermarché', 'Supermarket'], v_convenience: ['Alimentation', 'Convenience store'], v_grocery: ['Épicerie', 'Grocery'], v_bakery: ['Boulangerie', 'Bakery'], v_hardware: ['Quincaillerie', 'Hardware store'], v_hairdresser: ['Coiffure', 'Hairdresser'], v_beauty: ['Beauté', 'Beauty'], v_clothes: ['Vêtements', 'Clothes'], v_dry_cleaning: ['Pressing', 'Dry cleaning'], v_laundry: ['Laverie', 'Laundry'], v_mobile_phone: ['Téléphones', 'Mobile phones'], v_tailor: ['Couture', 'Tailor'], v_money_transfer: ['Mobile money, transfert d\'argent', 'Mobile money, transfers'], v_beverages: ['Dépôt de boissons', 'Drinks shop'], v_shoes: ['Chaussures', 'Shoes'], v_electronics: ['Électronique', 'Electronics'], v_furniture: ['Meubles', 'Furniture'], v_copyshop: ['Photocopie, impression', 'Copy shop'], v_kiosk: ['Kiosque', 'Kiosk'], ptsT: ['Relevé sur place le {j}', 'Recorded on site on {j}'],
+  NOM_REQUIS: ['Écrivez le nom du commerce.', 'Enter the business name.'], TYPE_INVALIDE: ['Choisissez un type.', 'Choose a type.'], HORS_GABON: ['Cette position est hors du Gabon.', 'This position is outside Gabon.'], GPS_IMPRECIS: ['Position trop imprécise. Sortez à ciel ouvert, attendez un peu, puis réessayez.', 'Position not accurate enough. Go outside, wait a moment, then try again.'], ACCES_REFUSE: ['Réservé à l\'administrateur.', 'Administrators only.'],
+  v_greengrocer: ['Fruits et légumes', 'Greengrocer'], v_butcher: ['Boucherie', 'Butcher'],
   prT: ['Ce que vous trouvez dans Invest Gabon', 'What you find in Invest Gabon'], prG: ['Créez un compte gratuit pour ouvrir la fiche de Ntoum en exemple. Les autres lieux ont un aperçu gratuit, puis s\'ouvrent avec un forfait de 24 heures.', 'Create a free account to open the Ntoum page as an example. Other places have a free preview, then open with a 24-hour pass.'],
   pr1: ['Les zones attrayantes', 'Attractive areas'], pr1p: ['53 villes et 196 quartiers dans les 9 provinces, de Libreville à Port-Gentil, Franceville, Oyem ou Makokou.', '53 towns and 196 neighbourhoods in all 9 provinces, from Libreville to Port-Gentil, Franceville, Oyem or Makokou.'],
   pr2: ['Le prix des terrains', 'Land prices'], pr2p: ['Les prix au m² relevés, avec leur source et leur date.', 'Prices per m² found, with their source and date.'],
@@ -210,7 +212,7 @@ function afficher(entre = true) {
   const pret = session && cat && position;
   if (!ongletsDe().includes(onglet)) onglet = 'explorer';
   $('onglets').hidden = !pret;
-  $('actions').hidden = !!(pret && (idLieu() || location.hash === '#forfaits' || onglet !== 'explorer'));
+  $('actions').hidden = !!(pret && (idLieu() || location.hash === '#forfaits' || location.hash === '#ajouter' || onglet !== 'explorer'));
   if (!session) return vueConnexion(entre);
   if (!cat) return poser(`<p class="vide">${t('chargement')}</p>`, false);
   if (!position) return vueGps(entre);
@@ -218,6 +220,7 @@ function afficher(entre = true) {
   placerRepere(ongletsDe().indexOf(onglet));
   if (idLieu()) return ouvrirLieu(idLieu());
   if (location.hash === '#forfaits' && !cat.admin && cat.reglages.paiement_actif) { ficheOuverte = null; return ouvrirForfaits(); }
+  if (location.hash === '#ajouter' && cat.admin) { ficheOuverte = null; return vueAjouter(); }
   ficheOuverte = null;
   ({ explorer: vueExplorer, secteurs: vueSecteurs, infos: vueInfos, clients: vueClients, mesLieux: vueMesLieux, compte: vueCompte })[onglet](entre);
 }
@@ -309,7 +312,7 @@ const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLow
 function vueExplorer(entre) {
   const r = cat.reglages;
   poser(`${note()}${r.paiement_actif ? cat.admin || forfaitIci() ? '' : `<p class="sous" style="margin-bottom:10px">${r.offre ? t('fP1', { p: nb(r.offre.prix), m: minutesTexte(r.offre.minutes) }) : t('fP')}</p><p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#forfaits">${t('fVoir')}</a></p>` : `<p class="sous">${t('lancement')}</p>`}
-  ${cat.cles ? blocCarte() : ''}${blocRecyclage(true)}
+  ${cat.admin ? `<p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#ajouter">Ajouter un commerce sur place</a></p>` : ''}${cat.cles ? blocCarte() : ''}${blocRecyclage(true)}
   <input class="recherche" id="q" type="search" placeholder="${t('chercher')}" aria-label="${t('chercher')}"><div id="liste"></div>`, entre);
   if (cat.cles) lancerCarte();
   if ($('b-recyc')) $('b-recyc').onclick = () => { $('activite').value = 'recyclage'; $('activite').dispatchEvent(new Event('change')); $('activite').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); };
@@ -608,7 +611,7 @@ function brancherChoix(f) {
 const nbCat = f => { const n = {}; for (const p of f.points || []) n[p.c] = (n[p.c] || 0) + 1; return Object.keys(Cartes.CATS).filter(c => n[c]).map(c => [c, n[c]]); };
 const blocPoints = f => f.points && f.points.length ? `<div class="cats" role="group">${nbCat(f).map(([c, n]) => `<button type="button" class="puce cat" data-cat="${c}" aria-pressed="true" style="--c:${Cartes.CATS[c][0]}"><i></i>${t('c_' + c)} <b>${n}</b></button>`).join('')}</div><p class="aide">${t('ptsP')}${f.points.length >= 400 ? ' ' + t('ptsMax', { n: 400 }) : ''}</p>` : '';
 const dist = m => m < 1000 ? Math.round(m / 10) * 10 + ' m' : nb((m / 1000).toFixed(1)) + ' km';
-const infoPoint = p => { const e = document.createElement('div'); e.className = 'bulle'; for (const [b, x] of [['b', p.n || t('ptsSans')], ['span', T['v_' + p.v] ? t('v_' + p.v) : t('c_' + p.c)], ['small', t('ptsD', { d: dist(p.d) })]]) { const q = document.createElement(b); q.textContent = x; e.appendChild(q); } return e; };
+const infoPoint = p => { const e = document.createElement('div'); e.className = 'bulle'; for (const [b, x] of [['b', p.n || t('ptsSans')], ['span', T['v_' + p.v] ? t('v_' + p.v) : t('c_' + p.c)], ['small', t('ptsD', { d: dist(p.d) })], ...(p.t ? [['small', t('ptsT', { j: dateFr(p.t) })]] : [])]) { const q = document.createElement(b); q.textContent = x; e.appendChild(q); } return e; };
 function poserPoints(f, c) {
   if (!c || !c.points || !f.points || !f.points.length) return;
   c.points(f.points, infoPoint);
@@ -924,6 +927,73 @@ async function vueAdmin() {
   $('f-zone').onsubmit = e => { e.preventDefault(); agir(sb.from('zones').insert({ city: $('z-v').value, neighborhood: $('z-q').value.trim(), sector: $('z-s').value, signal: $('z-i').value.trim(), signal_source: $('z-o').value.trim(), price_m2: $('z-p').value ? +$('z-p').value : null, price_source: $('z-po').value.trim() || null, price_date: $('z-p').value ? new Date().toISOString().slice(0, 10) : null }), 'Projet ajouté.'); };
 }
 
+/* ===================== RELEVÉ SUR PLACE (administrateur) =====================
+   Le nom, le type et la position GPS. Sans réseau, l'ajout attend sur le téléphone et part tout seul plus tard. */
+const TYPES_RELEVE = { commerce: ['convenience', 'grocery', 'supermarket', 'marketplace', 'bakery', 'butcher', 'greengrocer', 'beverages', 'hardware', 'clothes', 'shoes', 'tailor', 'hairdresser', 'beauty', 'mobile_phone', 'electronics', 'furniture', 'laundry', 'dry_cleaning', 'copyshop', 'kiosk'], resto: ['restaurant', 'fast_food', 'cafe', 'bar', 'nightclub'], ecole: ['school', 'kindergarten', 'college', 'university', 'driving_school'], sante: ['clinic', 'hospital', 'pharmacy', 'doctors', 'dentist'], banque: ['bank', 'atm', 'money_transfer'], hotel: ['hotel', 'motel', 'guest_house'], auto: ['fuel', 'car_repair', 'tyres', 'car_parts', 'car_wash', 'car'] };
+const nouvelId = () => { const o = crypto.getRandomValues(new Uint8Array(16)); o[6] = o[6] & 15 | 64; o[8] = o[8] & 63 | 128; return Array.from(o, x => x.toString(16).padStart(2, '0')).join('').replace(/^(.{8})(.{4})(.{4})(.{4})/, '$1-$2-$3-$4-'); };
+const enFile = () => lire('releves') || [];
+const envoyerReleve = (x, force) => sb.rpc('admin_ajouter_adresse', { p_id: x.id, p_nom: x.n, p_type: x.v, p_lat: x.la, p_lon: x.lo, p_precision: x.p, p_force: !!force });
+let envoiEnCours = false;
+async function viderFile() {
+  if (envoiEnCours || !session || !cat || !cat.admin || !enFile().length) return; envoiEnCours = true; let n = 0;
+  try {
+    for (const x of enFile()) {
+      const { error } = await envoyerReleve(x, true); if (error && code(error) === 'RESEAU') break;
+      if (error && !/NOM_REQUIS|TYPE_INVALIDE|HORS_GABON|GPS_IMPRECIS/.test(code(error))) break; // autre souci : on garde l'ajout
+      garder('releves', enFile().filter(q => q.id !== x.id)); if (!error) n++;
+    }
+  } catch { /* réseau : l'ajout reste en attente */ }
+  envoiEnCours = false; if (n) { toast(`${n} commerce(s) en attente envoyé(s).`); if (location.hash === '#ajouter') listeReleves(); }
+}
+addEventListener('online', viderFile);
+let veille = null;
+const arreterVeille = () => { if (veille != null) { navigator.geolocation.clearWatch(veille); veille = null; } };
+addEventListener('hashchange', () => { if (location.hash !== '#ajouter') arreterVeille(); });
+async function listeReleves() {
+  const z = $('releves'); if (!z) return; const f = enFile(); let d = null;
+  try { const { data, error } = await sb.rpc('admin_adresses'); if (error) throw error; d = data; } catch { /* hors ligne */ }
+  if (!z.isConnected) return;
+  const nom = v => esc(T['v_' + v] ? t('v_' + v) : v);
+  z.innerHTML = `${f.length ? `<div class="avis">${f.length} commerce(s) en attente de réseau. Ils partiront tout seuls quand l'application sera ouverte avec du réseau.</div>` : ''}<h3 class="sec">Ajoutés par vous${d ? ' : ' + nb(d.total) : ''}</h3>${!d ? '<p class="aide">Liste indisponible sans réseau.</p>' : d.liste.length ? d.liste.map(x => `<div class="contact"><b>${esc(x.n)}</b><small>${nom(x.v)} · ${esc(x.lieu)} · ${heure(x.le)} · GPS à ${x.p} m près</small><button type="button" class="btn btn-secondary" data-retirer="${esc(x.id)}">Retirer</button></div>`).join('') : '<p class="aide">Aucun pour le moment.</p>'}`;
+  z.querySelectorAll('[data-retirer]').forEach(b => { b.onclick = () => dialogue('Retirer ce commerce ?', '<p>Il disparaîtra de la carte et des calculs.</p>', [['Retirer', async () => { const { error } = await sb.rpc('admin_retirer_adresse', { p_id: b.dataset.retirer }); toast(error ? t(code(error)) : 'Commerce retiré.'); if (!error) listeReleves(); }], [t('annuler')]]); });
+}
+function vueAjouter() {
+  poser(`<button type="button" class="retour" id="b-retour">${ic('gauche')}${t('retour')}</button><h2 class="titre">Ajouter un commerce</h2><p class="sous">Placez-vous devant l'entrée. La position GPS du téléphone sera enregistrée.</p>
+  <form class="carte form" id="f-aj" novalidate><div class="field"><label for="aj-n">Nom du commerce</label><input id="aj-n" maxlength="80" autocomplete="off" required></div>
+  <div class="field"><label for="aj-t">Type</label><select id="aj-t" required><option value="">Choisir</option>${Object.entries(TYPES_RELEVE).map(([c, l]) => `<optgroup label="${t('c_' + c)}">${l.map(v => `<option value="${v}">${esc(t('v_' + v))}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <p class="gps" id="aj-g" role="status"><i></i><span>Recherche de votre position…</span></p>
+  <button class="btn btn-primary large" id="aj-b" disabled>Enregistrer ici</button><p class="erreur" id="err" role="alert"></p></form><div id="releves"></div>`);
+  $('b-retour').onclick = () => { onglet = 'explorer'; location.hash = ''; };
+  let pos = null; const g = $('aj-g'), b = $('aj-b');
+  const dire = (cls, x) => { if (!g.isConnected) return; g.className = 'gps ' + cls; g.querySelector('span').textContent = x; };
+  arreterVeille();
+  if (navigator.geolocation) veille = navigator.geolocation.watchPosition(p => {
+    if (!g.isConnected) return arreterVeille();
+    pos = { la: p.coords.latitude, lo: p.coords.longitude, p: Math.ceil(p.coords.accuracy), le: Date.now() };
+    b.disabled = pos.p > 100 || !!b.dataset.occupe;
+    dire(pos.p <= 25 ? 'bon' : pos.p <= 100 ? 'moyen' : '', pos.p <= 25 ? `Position précise, à ${pos.p} m près.` : pos.p <= 100 ? `Position à ${pos.p} m près. Attendez un peu pour faire mieux.` : `Position trop imprécise (${pos.p} m). Restez à ciel ouvert.`);
+  }, e => { pos = null; b.disabled = true; dire('', e.code === 1 ? 'Autorisez la localisation pour ce site dans Chrome.' : 'Position introuvable. Vérifiez que le GPS est allumé.'); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  else dire('', 'Ce téléphone ne donne pas de position GPS.');
+  const libre = () => { delete b.dataset.occupe; b.textContent = 'Enregistrer ici'; b.disabled = !pos || pos.p > 100; };
+  const fini = x => { toast(x); if (!b.isConnected) return; $('aj-n').value = ''; $('aj-t').value = ''; libre(); listeReleves(); };
+  const mettreEnFile = x => { const l = [...enFile(), x]; garder('releves', l); if (enFile().length === l.length) fini('Pas de réseau : commerce gardé sur ce téléphone, il partira plus tard.'); else { $('err').textContent = 'Ce téléphone ne peut pas garder l\'ajout. Réessayez avec du réseau.'; libre(); } };
+  const envoyer = async (x, force) => {
+    b.disabled = true; b.dataset.occupe = '1'; b.textContent = 'Enregistrement…';
+    try {
+      const { data, error } = await envoyerReleve(x, force); if (error) throw error;
+      if (data.doublon != null) { libre(); return dialogue('Déjà répertorié ?', `<p>Un commerce semblable existe à ${data.m} m : <b>${esc(data.doublon || t('ptsSans'))}</b>.</p>`, [['C\'est un autre commerce', () => envoyer(x, true)], ['C\'est le même, annuler']]); }
+      fini('Commerce ajouté sur la carte.');
+    } catch (e) { if (code(e) === 'RESEAU') return mettreEnFile(x); if ($('err')) $('err').textContent = t(code(e)); libre(); }
+  };
+  $('f-aj').onsubmit = e => {
+    e.preventDefault(); $('err').textContent = ''; const n = $('aj-n').value.trim(), v = $('aj-t').value;
+    if (!n || !v) { $('err').textContent = t(!n ? 'NOM_REQUIS' : 'TYPE_INVALIDE'); return; }
+    if (!pos || pos.p > 100) { $('err').textContent = t('GPS_IMPRECIS'); return; }
+    envoyer({ id: nouvelId(), n, v, la: pos.la, lo: pos.lo, p: pos.p }, false);
+  };
+  listeReleves(); viderFile();
+}
+
 /* ===================== INSTALLATION ===================== */
 let invitation = window.__invitation || null, etatInst = 'installer';
 const UA = navigator.userAgent, IOS = /iPhone|iPad|iPod/.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1), ANDROID = /Android/i.test(UA);
@@ -974,7 +1044,7 @@ async function chargerCatalogue() {
   try {
     const [c, s] = await Promise.all([sb.rpc('catalogue'), sb.from('secteurs').select('code,nom,nom_en,tendance,explication,source,date_source').order('tendance', { ascending: false }).order('ordre')]);
     if (c.error) throw c.error; if (s.error) throw s.error;
-    cat = c.data; secteurs = s.data; horsLigne = false; garder('cat', cat); garder('secteurs', secteurs); return true;
+    cat = c.data; secteurs = s.data; horsLigne = false; garder('cat', cat); garder('secteurs', secteurs); viderFile(); return true;
   } catch (e) {
     if (/COMPTE_REQUIS|JWT/i.test(e.message || '')) { await sortir(); return false; }
     cat = cat || lire('cat'); horsLigne = !!cat; return false;

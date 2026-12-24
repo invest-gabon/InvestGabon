@@ -313,3 +313,8 @@ dialog{max-height:calc(100dvh - 40px);overflow-y:auto;}
 .bulle{color:#17211B;font-size:14px;line-height:1.4;padding:2px 14px 2px 2px;}
 .bulle b,.bulle span,.bulle small{display:block;}.bulle b{font-size:15px;}.bulle small{color:#4A564F;font-size:13px;}
 .maplibregl-popup-close-button{width:32px;height:32px;font-size:20px;color:#17211B;}
+
+/* Relevé sur place */
+.gps{display:flex;align-items:center;gap:10px;font-size:14.5px;line-height:1.45;margin:4px 0 16px;}
+.gps i{width:14px;height:14px;border-radius:50%;background:#E0483E;border:2px solid #fff;flex:none;}
+.gps.moyen i{background:#F39A1F;}.gps.bon i{background:#22B567;}
