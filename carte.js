@@ -10,8 +10,36 @@ const Cartes = (() => {
     if (!webgl()) return Promise.reject(new Error('webgl'));
     return pret ||= new Promise((ok, ko) => {
       const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'vendor/maplibre-gl.css'; document.head.appendChild(l);
-      const s = document.createElement('script'); s.src = 'vendor/maplibre-gl.js'; s.onload = ok; s.onerror = () => { pret = null; s.remove(); ko(new Error('RESEAU')); }; document.head.appendChild(s);
+      const s = document.createElement('script'); s.src = 'vendor/maplibre-gl.js'; s.onload = () => { maplibregl.addProtocol('igsat', imageSat); ok(); }; s.onerror = () => { pret = null; s.remove(); ko(new Error('RESEAU')); }; document.head.appendChild(s);
     });
+  }
+
+  /* ---- Images satellite : les photos d'origine sont sombres et ternes au-dessus de la forêt.
+     Chaque image est éclaircie, ravivée et rendue plus nette avant l'affichage. ---- */
+  const SAT = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
+  const TABLE = Uint8ClampedArray.from({ length: 256 }, (_, i) => 255 * Math.min(1, Math.max(0, (i - 26) / 200)) ** .74);
+  const reseau = () => { const r = navigator.connection || {}; return !r.saveData && (!r.effectiveType || r.effectiveType === '4g'); };
+  function eclaircir(img) {
+    const d = img.data, W = img.width, H = img.height, o = new Uint8ClampedArray(d), v = new Uint8ClampedArray(3), L = W * 4;
+    for (let y = 0, i = 0; y < H; y++) for (let x = 0; x < W; x++, i += 4) {
+      const bord = !x || !y || x === W - 1 || y === H - 1;
+      for (let k = 0; k < 3; k++) { const j = i + k; v[k] = bord ? o[j] : o[j] + .22 * (4 * o[j] - o[j - 4] - o[j + 4] - o[j - L] - o[j + L]); }
+      const r = TABLE[v[0]], g = TABLE[v[1]], b = TABLE[v[2]], l = .299 * r + .587 * g + .114 * b;
+      d[i] = l + (r - l) * 1.35; d[i + 1] = l + (g - l) * 1.35; d[i + 2] = l + (b - l) * 1.35;
+    }
+    return img;
+  }
+  async function imageSat(p, arret) {
+    const [z, x, y] = p.url.split('://')[1].split('/');
+    // blankTile=false : sans photo à ce niveau, le serveur le dit, et la carte agrandit la photo précédente au lieu d'afficher un carré gris
+    const r = await fetch(`${SAT}${z}/${y}/${x}?blankTile=false`, { signal: arret.signal });
+    if (!r.ok) throw new Error('image ' + r.status);
+    const brut = await r.arrayBuffer();
+    try {
+      const im = await createImageBitmap(new Blob([brut])), cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+      const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); im.close();
+      return { data: await createImageBitmap(eclaircir(g.getImageData(0, 0, cv.width, cv.height))) };
+    } catch { return { data: brut }; }
   }
 
   /* ---- Style : deux fonds (plan, satellite) qui partagent les mêmes données ---- */
@@ -33,7 +61,8 @@ const Cartes = (() => {
     c('p-bati', 'fill', 'building', { 'fill-color': '#D9D0C1', 'fill-outline-color': '#BFB4A2', 'fill-opacity': ['interpolate', ['linear'], ['zoom'], 13.5, 0, 14.5, 1] }, { ...P, minzoom: 13.5 });
     // Satellite
     c('s-fond', 'background', null, { 'background-color': '#C9CDB4' }, { layout: v(true) });
-    L.push({ id: 's-image', type: 'raster', source: 'esri', layout: v(true), paint: { 'raster-saturation': .08, 'raster-contrast': .08, 'raster-fade-duration': 150 } });
+    // Une image d'ensemble, légère, s'affiche d'abord ; le détail vient par-dessus
+    for (const [id, source] of [['s-loin', 'esri-loin'], ['s-image', 'esri']]) L.push({ id, type: 'raster', source, layout: v(true), paint: { 'raster-fade-duration': 150 } });
     // Routes, avec un contour pour rester lisibles sur les deux fonds
     for (const s of [false, true]) {
       const n = s ? 's' : 'p', o = f => ({ filter: f, layout: { ...v(s), 'line-cap': 'round', 'line-join': 'round' } }), op = s ? .85 : 1;
@@ -47,20 +76,21 @@ const Cartes = (() => {
       c(n + '-rail', 'line', 'transportation', { 'line-color': s ? '#FFFFFF' : '#6B6875', 'line-width': 1.6, 'line-dasharray': [3, 2] }, { filter: cl('rail'), layout: v(s), minzoom: 8 });
       c(n + '-front', 'line', 'boundary', { 'line-color': s ? '#FFFFFF' : '#5E5A6B', 'line-width': ['match', ['get', 'admin_level'], 2, 2, 1], 'line-dasharray': [4, 2], 'line-opacity': .8 }, { filter: ['all', ['<=', ['get', 'admin_level'], 4], ['!=', ['get', 'maritime'], 1]], layout: v(s) });
       // Noms
-      const enc = s ? { 'text-color': '#FFFFFF', 'text-halo-color': 'rgba(6,20,13,.9)', 'text-halo-width': 1.8 } : { 'text-color': '#25302A', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.8 };
+      const enc = s ? { 'text-color': '#FFFFFF', 'text-halo-color': 'rgba(4,14,9,.95)', 'text-halo-width': 2.2 } : { 'text-color': '#25302A', 'text-halo-color': 'rgba(255,255,255,.95)', 'text-halo-width': 1.8 };
       const tx = (size, font, plus) => ({ ...v(s), 'text-field': NOM, 'text-size': size, 'text-font': ['Noto Sans ' + font], 'text-max-width': 8, ...plus });
-      c(n + '-nr', 'symbol', 'transportation_name', enc, { minzoom: 13, layout: tx(['interpolate', ['linear'], ['zoom'], 13, 11.5, 18, 15], 'Regular', { 'symbol-placement': 'line', 'text-max-angle': 35 }) });
-      c(n + '-ne', 'symbol', 'water_name', s ? { ...enc, 'text-color': '#BFE4FF' } : { ...enc, 'text-color': '#2B6A97' }, { minzoom: 8, layout: tx(12.5, 'Italic') });
-      c(n + '-np', 'symbol', 'poi', enc, { minzoom: 15, filter: ['<=', ['get', 'rank'], s ? 12 : 25], layout: tx(12, 'Regular', { 'text-padding': 8 }) });
-      c(n + '-nq', 'symbol', 'place', enc, { minzoom: 11, filter: cl('suburb', 'quarter', 'neighbourhood', 'hamlet', 'isolated_dwelling'), layout: tx(['interpolate', ['linear'], ['zoom'], 11, 12, 16, 16], 'Bold', { 'text-padding': 6 }) });
-      c(n + '-nv', 'symbol', 'place', enc, { minzoom: 7.5, filter: cl('city', 'town', 'village'), layout: tx(['interpolate', ['linear'], ['zoom'], 7, ['match', ['get', 'class'], 'city', 15, 'town', 13, 11.5], 14, ['match', ['get', 'class'], 'city', 22, 'town', 19, 16]], 'Bold', { 'symbol-sort-key': ['get', 'rank'], 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': .7 }) });
+      c(n + '-nr', 'symbol', 'transportation_name', enc, { minzoom: 13, layout: tx(['interpolate', ['linear'], ['zoom'], 13, 13, 18, 16.5], 'Regular', { 'symbol-placement': 'line', 'text-max-angle': 35 }) });
+      c(n + '-ne', 'symbol', 'water_name', s ? { ...enc, 'text-color': '#BFE4FF' } : { ...enc, 'text-color': '#2B6A97' }, { minzoom: 8, layout: tx(14, 'Italic') });
+      c(n + '-np', 'symbol', 'poi', enc, { minzoom: 15, filter: ['<=', ['get', 'rank'], s ? 12 : 25], layout: tx(13.5, 'Regular', { 'text-padding': 8 }) });
+      c(n + '-nq', 'symbol', 'place', enc, { minzoom: 11, filter: cl('suburb', 'quarter', 'neighbourhood', 'hamlet', 'isolated_dwelling'), layout: tx(['interpolate', ['linear'], ['zoom'], 11, 13.5, 16, 17.5], 'Bold', { 'text-padding': 6 }) });
+      c(n + '-nv', 'symbol', 'place', enc, { minzoom: 7.5, filter: cl('city', 'town', 'village'), layout: tx(['interpolate', ['linear'], ['zoom'], 7, ['match', ['get', 'class'], 'city', 17, 'town', 15, 13.5], 14, ['match', ['get', 'class'], 'city', 22, 'town', 19, 16]], 'Bold', { 'symbol-sort-key': ['get', 'rank'], 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': .7 }) });
     }
     return {
       version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
       sources: {
         osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet', attribution: '© OpenStreetMap · OpenFreeMap' },
-        // tuiles demandées au double de leur taille d'affichage : image nette sur les écrans de téléphone
-        esri: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 128, maxzoom: 18, attribution: '© Esri, Maxar' }
+        // tuiles demandées au double de leur taille d'affichage : image nette sur les écrans de téléphone (taille normale si le réseau est lent)
+        esri: { type: 'raster', tiles: ['igsat://{z}/{x}/{y}'], tileSize: reseau() ? 128 : 256, maxzoom: 18, attribution: '© Esri, Maxar' },
+        'esri-loin': { type: 'raster', tiles: ['igsat://{z}/{x}/{y}'], tileSize: 512, maxzoom: 15 }
       }, layers: L
     };
   }
@@ -83,7 +113,7 @@ const Cartes = (() => {
       for (const [f, coul, op] of [['p', '#D3C6B0', .92], ['s', '#E9E2D2', .8]]) c.addLayer({ id: f + '-volume', type: 'fill-extrusion', source: 'osm', 'source-layer': 'building', minzoom: 14, layout: { visibility: (f === 's') === sat ? 'visible' : 'none' }, paint: { 'fill-extrusion-color': coul, 'fill-extrusion-height': haut, 'fill-extrusion-opacity': op, 'fill-extrusion-vertical-gradient': true } }, f + '-nr');
       c.addLayer({ id: 'p-ombre', type: 'hillshade', source: 'dem-ombre', layout: { visibility: sat ? 'none' : 'visible' }, paint: { 'hillshade-exaggeration': .45, 'hillshade-shadow-color': '#3A5141', 'hillshade-highlight-color': '#FFFDF2' } }, 'p-eau');
       c.setTerrain({ source: 'dem', exaggeration: ampleur(c.getZoom()) });
-      c.setSky({ 'sky-color': '#3F8FD2', 'horizon-color': '#F6E3B8', 'fog-color': '#DCE9E4', 'sky-horizon-blend': .6, 'horizon-fog-blend': .6, 'fog-ground-blend': .35, 'atmosphere-blend': 0 });
+      c.setSky({ 'sky-color': '#3F8FD2', 'horizon-color': '#F6E3B8', 'fog-color': '#DCE9E4', 'sky-horizon-blend': .6, 'horizon-fog-blend': .4, 'fog-ground-blend': .85, 'atmosphere-blend': 0 });
       c.dragRotate.enable(); c.touchZoomRotate.enableRotation();
     } else {
       c.setTerrain(null); for (const l of ['p-volume', 's-volume', 'p-ombre']) if (c.getLayer(l)) c.removeLayer(l);
@@ -96,7 +126,7 @@ const Cartes = (() => {
   function orbite(c) {
     if (MOUV.matches || c.libre || !c.trois) return;
     const t0 = performance.now(), b0 = c.getBearing(), p0 = c.getPitch();
-    const pas = h => { if (c.libre || !c.trois || c.fini || document.hidden) return; const u = Math.min(1, (h - t0) / 24000); const s = (1 - Math.cos(Math.PI * u)) / 2; c.jumpTo({ bearing: b0 + 50 * s, pitch: p0 + (72 - p0) * Math.min(1, s * 2.5) }); if (u < 1) c.image3D = requestAnimationFrame(pas); };
+    const pas = h => { if (c.libre || !c.trois || c.fini || document.hidden) return; const u = Math.min(1, (h - t0) / 24000); const s = (1 - Math.cos(Math.PI * u)) / 2; c.jumpTo({ bearing: b0 + 50 * s, pitch: p0 + (56 - p0) * Math.min(1, s * 2.5) }); if (u < 1) c.image3D = requestAnimationFrame(pas); };
     c.image3D = requestAnimationFrame(pas);
   }
 
@@ -137,8 +167,8 @@ const Cartes = (() => {
   /* ---- Fiche : un lieu et l'itinéraire ---- */
   async function fiche(boite, f, moi, tx) {
     await charger(); if (!boite.isConnected) return null;
-    const zoom = f.type === 'ville' ? 13 : 15, trois = auto3D(), but = { center: [f.lon, f.lat], zoom: zoom - .3, pitch: 76, bearing: -22 };
-    const c = creer(boite, { sat: true, pente: 74, centre: [f.lon, f.lat], zoom: trois && !MOUV.matches ? 8.2 : zoom }, tx);
+    const zoom = f.type === 'ville' ? 13 : 15, trois = auto3D(), but = { center: [f.lon, f.lat], zoom: zoom - .3, pitch: 52, bearing: -22 };
+    const c = creer(boite, { sat: true, pente: 52, centre: [f.lon, f.lat], zoom: trois && !MOUV.matches ? 8.2 : zoom }, tx);
     if (trois) { await charge(c); if (!boite.isConnected) return { remove: () => c.remove(), ligne() {} }; relief(c, true); }
     // La carte s'ouvre en cercle depuis le lieu, une fois ses images arrivées (2,5 s au plus)
     boite.classList.add('attend');
@@ -169,7 +199,7 @@ const Cartes = (() => {
         else {
           await vol; if (!boite.isConnected) return;
           if (!cadrer) return orbite(c);
-          if (!c.libre) { const p = c.cameraForBounds(b, cadre), k = c.trois ? { zoom: p.zoom - .45, pitch: 60, bearing: -14 } : {}; if (MOUV.matches) c.jumpTo({ ...p, ...k }); else { c.easeTo({ ...p, ...k, duration: 1500 }); await finMouvement(c); } }
+          if (!c.libre) { const p = c.cameraForBounds(b, cadre), k = c.trois ? { zoom: p.zoom - .45, pitch: 48, bearing: -14 } : {}; if (MOUV.matches) c.jumpTo({ ...p, ...k }); else { c.easeTo({ ...p, ...k, duration: 1500 }); await finMouvement(c); } }
           if (MOUV.matches || !boite.isConnected) return;
         }
         // Un point parcourt la route pendant que la ligne se trace
@@ -233,7 +263,7 @@ const Cartes = (() => {
     });
     /* Clignotement doux : un cycle toutes les 2 secondes, à l'arrêt si le téléphone demande moins d'animations ou si la page est cachée */
     let haut = false;
-    const battre = () => { if (document.hidden) return; haut = !haut; const loin = c.getZoom() < 7; c.setPaintProperty('z-fond', 'fill-opacity', haut ? (loin ? .8 : .45) : (loin ? .32 : .15)); for (const t of ['ville', 'quartier']) { c.setPaintProperty('h-' + t, 'circle-radius', haut ? 20 : 9); c.setPaintProperty('h-' + t, 'circle-opacity', haut ? .12 : .6); } };
+    const battre = () => { if (document.hidden) return; haut = !haut; const loin = c.getZoom() < 7; c.setPaintProperty('z-fond', 'fill-opacity', haut ? (loin ? .85 : .45) : (loin ? .55 : .2)); for (const t of ['ville', 'quartier']) { c.setPaintProperty('h-' + t, 'circle-radius', haut ? 20 : 9); c.setPaintProperty('h-' + t, 'circle-opacity', haut ? .12 : .6); } };
     // D'abord, les provinces apparaissent du nord au sud ; ensuite seulement, le clignotement
     let n = 0;
     const lever = () => { if (n > 9) { clearInterval(minuteur); battre(); minuteur = setInterval(battre, 1000); return; } c.setPaintProperty('z-fond', 'fill-opacity', ['case', ['<', ['get', 'i'], n], .8, 0]); n++; };
@@ -245,5 +275,5 @@ const Cartes = (() => {
       pays: () => c.fitBounds(cadre, { padding: 14, pitch: c.trois ? 36 : 0, bearing: c.trois ? -12 : 0, duration: MOUV.matches ? 0 : 900 })
     };
   }
-  return { fiche, nationale, COUL };
+  return { fiche, nationale, COUL, eclaircir };
 })();

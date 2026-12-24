@@ -76,8 +76,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .pays{display:grid;gap:12px;}
 .vide{color:var(--ink-soft);font-size:15px;line-height:1.5;padding:20px 0;}
 .leaflet-container{font-family:'IBM Plex Sans',sans-serif;}
-.point-lieu{width:22px;height:22px;border-radius:50%;background:var(--gold);border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6);}
-.point-moi{width:18px;height:18px;border-radius:50%;background:#2F8CFF;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6);}
+.point-lieu{width:28px;height:28px;box-sizing:border-box;border-radius:50%;background:var(--gold);border:4px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6);}
+.point-moi{width:22px;height:22px;box-sizing:border-box;border-radius:50%;background:#2F8CFF;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.6);}
 @media(max-width:380px){.duo{grid-template-columns:1fr;}}
 
 [hidden]{display:none !important;}
@@ -111,7 +111,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .graphe .suite ol{margin-top:4px;}
 .opp select{width:100%;min-height:50px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);padding:0 14px;font-size:16px;}
 .opp .field label{font-size:14px;color:var(--ink);}
-#plan{position:relative;height:min(62vh,480px);}
+#plan{position:relative;height:min(70vh,580px);}
 #plan .vide{padding:24px 18px;}
 #plan.maplibregl-map{font-family:'IBM Plex Sans',sans-serif;font-size:13px;}
 #plan:fullscreen{height:100%;border-radius:0;}
@@ -121,8 +121,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .fonds button[aria-pressed=true]{background:#123B2C;color:#fff;}
 .maplibregl-cooperative-gesture-screen{font-size:17px !important;}
 .nom-prov{background:none;border:none;padding:6px;cursor:pointer;text-align:center;color:#17211B;line-height:1.2;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff;max-width:112px;}
-.nom-prov b{display:block;font-size:13.5px;font-weight:700;}
-.nom-prov small{display:block;font-size:12px;font-weight:600;}
+.nom-prov b{display:block;font-size:14px;font-weight:700;}
+.nom-prov b,.nom-prov small{width:fit-content;margin:0 auto;background:rgba(255,255,255,.93);padding:1px 6px;border-radius:5px;text-shadow:none;}
+.nom-prov small{display:block;font-size:12.5px;font-weight:600;}
 .pres .nom-prov small{display:none;}
 .tres-pres .nom-prov{display:none;}
 .projet{display:flex;align-items:center;gap:6px;background:none;border:none;padding:0;min-height:32px;cursor:pointer;}
@@ -287,3 +288,6 @@ dialog{max-height:calc(100dvh - 40px);overflow-y:auto;}
 #annonce .fermer{width:46px;font-size:24px;line-height:1;flex:none;}
 .anime #annonce{animation:descend .35s cubic-bezier(.2,.8,.3,1) both;}
 @keyframes descend{from{transform:translateY(-20px);opacity:0;}}
+
+/* Carte sans WebGL : mêmes images éclaircies */
+.leaflet-tile-pane{filter:brightness(1.35) contrast(1.12) saturate(1.3);}

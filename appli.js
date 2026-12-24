@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.18.0';
+const APP_VERSION = '3.19.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -630,7 +630,7 @@ function listeContacts(f) {
 const contacts = f => listeContacts(f).map(c => `<div class="contact"><b>${esc(c.n)}</b><small>${esc(c.d)}${c.tel ? '<br>' + esc(c.tel) : ''}</small><div class="btns">${c.tel ? `<a class="btn btn-secondary" href="tel:${c.tel.replace(/\s/g, '')}">${t('appeler')}</a>` : ''}${c.mail ? `<a class="btn btn-secondary" href="mailto:${c.mail}?subject=${encodeURIComponent('Invest Gabon : ' + f.nom)}">${t('ecrire')}</a>` : ''}${c.carte ? `<a class="btn btn-secondary" target="_blank" rel="noopener" href="${esc(c.carte)}">${c.carteT}</a>` : ''}</div></div>`).join('');
 
 /* ---- Carte satellite et itinéraire ---- */
-const TUILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+const TUILES = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false';
 function distance(a, b) { const R = 6371, r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); }
 function duree(s) { const m = Math.max(1, Math.round(s / 60)), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; }
 /* Secours pour les téléphones sans WebGL : cartes Leaflet */
@@ -693,6 +693,7 @@ async function imageSat(f) {
     i.src = TUILES.replace('{z}', z).replace('{x}', x).replace('{y}', y);
   }));
   await Promise.all(pr); if (!vues) return null;
+  try { g.putImageData(Cartes.eclaircir(g.getImageData(0, 0, L0, H)), 0, 0); } catch { /* image d'origine conservée */ }
   g.beginPath(); g.arc(L0 / 2, H / 2, 13, 0, 7); g.fillStyle = '#F2C33D'; g.fill(); g.lineWidth = 5; g.strokeStyle = '#fff'; g.stroke();
   return cv.toDataURL('image/jpeg', .85);
 }
