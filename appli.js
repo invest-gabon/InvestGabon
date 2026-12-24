@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.21.0';
+const APP_VERSION = '3.21.1';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -725,7 +725,7 @@ async function imageSat(f) {
 /** Logo « On grandit ensemble » dans l'en-tête des PDF. */
 function logoPdf(p, x, y, t) {
   const k = t / 240; p.setFillColor(234, 241, 251); p.roundedRect(x, y, t, t, t * .22, t * .22, 'F');
-  [[59, 167, 117, [242, 181, 29]], [120, 131, 81, [15, 122, 79]], [181, 95, 45, [31, 85, 176]]].forEach(([X, h, c, coul]) => { p.setFillColor(...coul); p.circle(x + X * k, y + h * k, 25 * k, 'F'); p.rect(x + (X - 25) * k, y + h * k, 50 * k, (204 - h) * k, 'F'); p.circle(x + X * k, y + c * k, 19 * k, 'F'); });
+  [[59, 167, 117, [15, 122, 79]], [120, 131, 81, [242, 181, 29]], [181, 95, 45, [31, 85, 176]]].forEach(([X, h, c, coul]) => { p.setFillColor(...coul); p.circle(x + X * k, y + h * k, 25 * k, 'F'); p.rect(x + (X - 25) * k, y + h * k, 50 * k, (204 - h) * k, 'F'); p.circle(x + X * k, y + c * k, 19 * k, 'F'); });
 }
 async function creerPdf(f) {
   const b = $('b-pdf'), s = b.querySelector('span'); b.disabled = true; s.textContent = t('pdfC');
