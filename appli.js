@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.19.0';
+const APP_VERSION = '3.20.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -89,7 +89,14 @@ const T = {
   fCours: ['Votre forfait est en cours', 'Your pass is running'], fCoursP: ['Toutes les zones sont ouvertes. Choisissez un lieu.', 'All places are open. Choose a place.'], fFin5: ['Il reste 5 minutes sur votre forfait.', '5 minutes left on your pass.'], fFini: ['Votre forfait est terminé. Les zones sont verrouillées. Vos fiches PDF téléchargées restent à vous.', 'Your pass has ended. Places are locked. The PDF pages you downloaded are yours.'], fResteP: ['{n} PDF', '{n} PDF'],
   fMerciP: ['Vos {p} FCFA ont bien été reçus. Votre forfait {n} est prêt, et la facture {f} se télécharge. Touchez « Commencer » quand vous voulez.', 'Your {p} FCFA have been received. Your {n} pass is ready and invoice {f} is downloading. Tap “Start” whenever you want.'], fFact: ['Forfait {n} : accès à toutes les zones pendant {m}, {k} fiche(s) PDF', '{n} pass: access to all places for {m}, {k} PDF page(s)'],
   FORFAIT_EN_COURS: ['Un forfait est déjà en cours.', 'A pass is already running.'], FORFAIT_INTROUVABLE: ['Ce forfait n\'est plus disponible sur ce téléphone.', 'This pass is no longer available on this phone.'], FORFAIT_DECLARE: ['Un paiement est déjà en cours de vérification.', 'A payment is already being checked.'], TROP_DE_TRANSFERTS: ['Ce forfait a déjà changé 3 fois de téléphone. Continuez sur le dernier téléphone utilisé.', 'This pass has already changed phones 3 times. Continue on the last phone used.'], PDF_EPUISES: ['Vous avez utilisé toutes les fiches PDF de ce forfait.', 'You have used all the PDF pages of this pass.'], PAIEMENT_INACTIF: ['Le paiement est désactivé : la consultation est gratuite.', 'Payment is off: access is free.'],
-  prT: ['Ce que vous trouvez dans Invest Gabon', 'What you find in Invest Gabon'], prG: ['Créez un compte gratuit pour ouvrir la fiche de Ntoum en exemple. Les autres lieux s\'ouvrent avec un forfait de 24 heures.', 'Create a free account to open the Ntoum page as an example. Other places open with a 24-hour pass.'],
+  apG: ['Offert avant de payer', 'Free before you pay'], apV: ['Ce que le forfait débloque pour {l}', 'What the pass unlocks for {l}'], apHab: ['habitants à {v}', 'inhabitants in {v}'], apHabN: ['population de ce lieu', 'population of this place'], apNiv: ['niveau d\'opportunité', 'opportunity level'], apCom: ['commerces et services répertoriés à moins de {r} km', 'businesses and services listed within {r} km'],
+  apPrix: ['prix de terrain relevé(s), avec la source', 'land price(s) found, with source'], apEtat: ['tarif officiel de l\'État. Aucun prix du marché relevé ici', 'official State rate. No market price found here'], apPrixN: ['prix de terrain relevé ici pour le moment', 'land price found here so far'], apAbs: ['types d\'activité absents des relevés : découvrez lesquels', 'business types missing from our records: find out which'], apAbsI: ['Activités manquantes inconnues : aucun commerce n\'est relevé ici', 'Missing businesses unknown: none recorded here'], apAbsN: ['Tous les types d\'activité suivis sont déjà présents', 'All tracked business types are already present'],
+  apNotes: ['activités notées sur 100 pour ce lieu', 'businesses scored out of 100 for this place'], apChoix: ['activités proposées selon vos goûts, parmi {n}', 'businesses matched to your interests, out of {n}'], apAdr: ['adresses à toucher sur la carte', 'addresses to tap on the map'], apAdrN: ['adresse relevée sur la carte ici', 'address recorded on the map here'], apCont: ['contacts officiels avec leur téléphone', 'official contacts with phone numbers'], apContM: ['contacts officiels, dont la mairie la plus proche', 'official contacts, including the nearest town hall'],
+  apPeu: ['Peu de commerces sont répertoriés ici. Les notes et les manques y sont moins fiables : vérifiez sur place.', 'Few businesses are listed here. Scores and gaps are less reliable: check on site.'], apB: ['Tout débloquer : {p} FCFA pour {m}', 'Unlock everything: {p} FCFA for {m}'], apImg: ['Vue satellite de {l}', 'Satellite view of {l}'], apVer: ['Verrouillé', 'Locked'], apSrc: ['Commerces : OpenStreetMap. Image : © Esri, Maxar.', 'Businesses: OpenStreetMap. Image: © Esri, Maxar.'],
+  ptsP: ['Touchez une icône pour voir le nom et la distance. Touchez une catégorie pour la masquer.', 'Tap an icon to see its name and distance. Tap a category to hide it.'], ptsMax: ['Les {n} adresses les plus proches sont affichées.', 'The {n} nearest addresses are shown.'], ptsSans: ['Nom non relevé', 'Name not recorded'], ptsD: ['à {d} du centre du lieu', '{d} from the centre of the place'],
+  c_commerce: ['Commerces', 'Shops'], c_resto: ['Restaurants, bars', 'Restaurants, bars'], c_ecole: ['Écoles', 'Schools'], c_sante: ['Santé', 'Health'], c_banque: ['Banques', 'Banks'], c_hotel: ['Hôtels', 'Hotels'], c_auto: ['Auto, carburant', 'Cars, fuel'],
+  v_school: ['École', 'School'], v_college: ['Établissement d\'enseignement', 'College'], v_university: ['Université', 'University'], v_kindergarten: ['École maternelle', 'Kindergarten'], v_language_school: ['École de langues', 'Language school'], v_driving_school: ['Auto-école', 'Driving school'], v_clinic: ['Clinique, centre de santé', 'Clinic'], v_hospital: ['Hôpital', 'Hospital'], v_pharmacy: ['Pharmacie', 'Pharmacy'], v_doctors: ['Cabinet médical', 'Doctor'], v_dentist: ['Dentiste', 'Dentist'], v_bank: ['Banque', 'Bank'], v_atm: ['Distributeur de billets', 'ATM'], v_restaurant: ['Restaurant', 'Restaurant'], v_fast_food: ['Restauration rapide', 'Fast food'], v_cafe: ['Café', 'Café'], v_bar: ['Bar', 'Bar'], v_nightclub: ['Boîte de nuit', 'Nightclub'], v_hotel: ['Hôtel', 'Hotel'], v_motel: ['Motel', 'Motel'], v_guest_house: ['Maison d\'hôtes', 'Guest house'], v_hostel: ['Auberge', 'Hostel'], v_fuel: ['Station-service', 'Fuel station'], v_car_repair: ['Garage', 'Car repair'], v_tyres: ['Pneus', 'Tyres'], v_car_parts: ['Pièces auto', 'Car parts'], v_car_wash: ['Lavage auto', 'Car wash'], v_car: ['Vente de voitures', 'Car dealer'], v_marketplace: ['Marché', 'Market'], v_supermarket: ['Supermarché', 'Supermarket'], v_convenience: ['Alimentation', 'Convenience store'], v_grocery: ['Épicerie', 'Grocery'], v_bakery: ['Boulangerie', 'Bakery'], v_hardware: ['Quincaillerie', 'Hardware store'], v_hairdresser: ['Coiffure', 'Hairdresser'], v_beauty: ['Beauté', 'Beauty'], v_clothes: ['Vêtements', 'Clothes'], v_dry_cleaning: ['Pressing', 'Dry cleaning'], v_laundry: ['Laverie', 'Laundry'], v_mobile_phone: ['Téléphones', 'Mobile phones'], v_greengrocer: ['Fruits et légumes', 'Greengrocer'], v_butcher: ['Boucherie', 'Butcher'],
+  prT: ['Ce que vous trouvez dans Invest Gabon', 'What you find in Invest Gabon'], prG: ['Créez un compte gratuit pour ouvrir la fiche de Ntoum en exemple. Les autres lieux ont un aperçu gratuit, puis s\'ouvrent avec un forfait de 24 heures.', 'Create a free account to open the Ntoum page as an example. Other places have a free preview, then open with a 24-hour pass.'],
   pr1: ['Les zones attrayantes', 'Attractive areas'], pr1p: ['53 villes et 196 quartiers dans les 9 provinces, de Libreville à Port-Gentil, Franceville, Oyem ou Makokou.', '53 towns and 196 neighbourhoods in all 9 provinces, from Libreville to Port-Gentil, Franceville, Oyem or Makokou.'],
   pr2: ['Le prix des terrains', 'Land prices'], pr2p: ['Les prix au m² relevés, avec leur source et leur date.', 'Prices per m² found, with their source and date.'],
   pr3: ['La concurrence', 'Competition'], pr3p: ['Les commerces déjà répertoriés autour de chaque lieu et les activités qui manquent.', 'Businesses already listed around each place and the activities that are missing.'],
@@ -348,10 +355,11 @@ function niveauProvince(p) {
   if (filtre) { const x = (p.pot || []).find(y => y.s === filtre); return x ? niveauNote(x.i) : 0; }
   const n = verts(p); return !p.pot ? 0 : n >= 10 ? 3 : n >= 6 ? 2 : 1;
 }
+const niveauLieuTous = l => { if (!l.v) return 0; const n = l.v.split('3').length - 1; return n >= 10 ? 3 : n >= 4 ? 2 : 1; };
 function niveauLieu(l) {
   if (!l.v) return 0;
   if (filtre) return +l.v[cat.cles.indexOf(filtre)] || 0;
-  const n = l.v.split('3').length - 1; return n >= 10 ? 3 : n >= 4 ? 2 : 1;
+  return niveauLieuTous(l);
 }
 const activites = () => cat.cles.filter(c => cat.provinces.some(p => (p.pot || []).some(x => x.s === c))).sort((a, b) => nomSecteur(a).localeCompare(nomSecteur(b), langue ? 'en' : 'fr'));
 const blocCarte = () => `<section class="opp"><h2 class="titre">${t('carteT')}</h2>
@@ -522,11 +530,11 @@ async function ouvrirLieu(id) {
   const tete = `<button type="button" class="retour" id="b-retour">${ic('gauche')}${t('retour')}</button>`;
   const brancher = () => { $('b-retour').onclick = () => { history.length > 1 ? history.back() : location.hash = ''; }; };
   poser(`${tete}<h2 class="titre">${esc(l.n)}</h2><p class="vide">${t('chargement')}</p>`); brancher();
-  let f = null, v = null, local = false, exemple = false, par = false;
+  let f = null, v = null, ap = null, local = false, exemple = false, par = false;
   try {
     const { data, error } = await sb.rpc('acceder_lieu', { p_lieu: id, p_appareil: APPAREIL });
     if (error) throw error;
-    f = data.fiche; v = data.verrou; exemple = !!data.exemple; par = !!data.forfait;
+    f = data.fiche; v = data.verrou; ap = data.apercu; exemple = !!data.exemple; par = !!data.forfait;
     if (par) { noterForfait(data.forfait); fiches[id] = f; } else if (v) { const avait = !!forfait; noterForfait(v); if (avait && !v.actif) toast(t('fFini'), 8000); }
     if (f && !exemple && !par) { cat.attente = cat.attente.filter(x => x !== id); const g = lire('fiches') || {}; g[id] = f; garder('fiches', g); if (!cat.ouverts.includes(id)) { cat.ouverts.unshift(id); garder('cat', cat); } }
   } catch (e) {
@@ -534,7 +542,7 @@ async function ouvrirLieu(id) {
     if (!f) { if (moi !== jeton) return; poser(`${tete}<h2 class="titre">${esc(l.n)}</h2><p class="vide">${t(code(e))}</p>`, false); brancher(); return; }
   }
   if (moi !== jeton) return;
-  if (v) { vueForfaits(v, tete, l); brancher(); return; }
+  if (v) { vueForfaits(v, tete, l, ap); brancher(); return; }
   if (exemple || par) f = { ...f, exemple, parForfait: par };
   ficheOuverte = f; vueFiche(f, tete, local); brancher();
 }
@@ -596,11 +604,24 @@ function brancherChoix(f) {
   $('b-choix').onclick = terminer;
   marquer(); if (monChoix.lieu) montrer();
 }
+/* Adresses relevées autour du lieu (OpenStreetMap) */
+const nbCat = f => { const n = {}; for (const p of f.points || []) n[p.c] = (n[p.c] || 0) + 1; return Object.keys(Cartes.CATS).filter(c => n[c]).map(c => [c, n[c]]); };
+const blocPoints = f => f.points && f.points.length ? `<div class="cats" role="group">${nbCat(f).map(([c, n]) => `<button type="button" class="puce cat" data-cat="${c}" aria-pressed="true" style="--c:${Cartes.CATS[c][0]}"><i></i>${t('c_' + c)} <b>${n}</b></button>`).join('')}</div><p class="aide">${t('ptsP')}${f.points.length >= 400 ? ' ' + t('ptsMax', { n: 400 }) : ''}</p>` : '';
+const dist = m => m < 1000 ? Math.round(m / 10) * 10 + ' m' : nb((m / 1000).toFixed(1)) + ' km';
+const infoPoint = p => { const e = document.createElement('div'); e.className = 'bulle'; for (const [b, x] of [['b', p.n || t('ptsSans')], ['span', T['v_' + p.v] ? t('v_' + p.v) : t('c_' + p.c)], ['small', t('ptsD', { d: dist(p.d) })]]) { const q = document.createElement(b); q.textContent = x; e.appendChild(q); } return e; };
+function poserPoints(f, c) {
+  if (!c || !c.points || !f.points || !f.points.length) return;
+  c.points(f.points, infoPoint);
+  const z = [...document.querySelectorAll('[data-cat]')];
+  const filtrer = () => c.filtrer(z.filter(b => b.getAttribute('aria-pressed') === 'true').map(b => b.dataset.cat));
+  z.forEach(b => { b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); filtrer(); }; });
+  filtrer();
+}
 function vueFiche(f, tete, local) {
   const r = f.rayon_m / 1000, abs = f.potentiels.filter(x => !x.nb), v = f.type === 'quartier';
   const ligne = x => `<div class="ligne"><span>${esc(nomSecteur(x.s))}</span><strong>${x.i}/100</strong><div class="jauge"><i style="width:${x.i}%"></i></div><small>${t('deja', { n: x.nb, r: nb(r) })}</small></div>`;
   poser(`${tete}${local ? `<div class="avis">${t('horsLigne')}</div>` : ''}${f.exemple ? `<div class="avis">${t('fExN')} <a class="lien" href="#forfaits">${t('fVoir')}</a></div>` : ''}<h2 class="titre">${esc(f.nom)}</h2><p class="sous">${f.chef_lieu ? t('chefLieu') : t(f.type)}${f.commune ? ' · ' + esc(f.commune) : ''} · ${esc(f.province)}</p>
-  <div id="plan"></div><p class="trajet"><i></i><span id="trajet">${t('trajetC')}</span></p><p class="aide">${t('relief')}</p>
+  <div id="plan"></div><p class="trajet"><i></i><span id="trajet">${t('trajetC')}</span></p>${blocPoints(f)}<p class="aide">${t('relief')}</p>
   <p><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}">${t('naviguer')}</a></p>
   <div class="duo"><div class="kpi"><b>${f.population ? nb(f.population) : t('nonPub')}</b><span>${f.population_de ? t('popDe', { v: esc(f.population_de) }) : t('popInc')}</span><small>${esc(f.population_source || '')}${v ? (f.population_source ? '. ' : '') + t('pasQuartier') : ''}</small></div>
   <div class="kpi"><b>${nb(f.province_population)}</b><span>${t('popProv')}</span><small>RGPL 2026</small></div></div>
@@ -658,13 +679,14 @@ function carteSimple(f) {
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, maxNativeZoom: 16 }).addTo(c);
   const m = (p, cls, n) => L.marker([p.lat, p.lon], { icon: L.divIcon({ className: '', html: `<div class="${cls}"></div>`, iconSize: [30, 30], iconAnchor: [15, 15] }), alt: n }).addTo(c);
   m(f, 'point-lieu', f.nom); if (position) m(position, 'point-moi', 'GPS');
-  return { remove: () => c.remove(), ligne(pts, plein, cadrer) { const q = pts.map(p => [p[1], p[0]]); L.polyline(q, { color: '#fff', weight: 9, opacity: .9 }).addTo(c); L.polyline(q, { color: '#1F7BFF', weight: 5.5, dashArray: plein ? null : '8 10' }).addTo(c); if (cadrer) c.fitBounds(q, { padding: [44, 44], maxZoom: 16 }); } };
+  const g = L.layerGroup().addTo(c); let tous = [], info = null;
+  return { remove: () => c.remove(), points(l, i) { tous = l; info = i; }, filtrer(ok) { g.clearLayers(); for (const p of tous) if (ok.includes(p.c)) L.circleMarker([p.la, p.lo], { radius: 8, color: '#fff', weight: 2, fillColor: Cartes.CATS[p.c][0], fillOpacity: 1 }).bindPopup(() => info(p)).addTo(g); }, ligne(pts, plein, cadrer) { const q = pts.map(p => [p[1], p[0]]); L.polyline(q, { color: '#fff', weight: 9, opacity: .9 }).addTo(c); L.polyline(q, { color: '#1F7BFF', weight: 5.5, dashArray: plein ? null : '8 10' }).addTo(c); if (cadrer) c.fitBounds(q, { padding: [44, 44], maxZoom: 16 }); } };
 }
 async function tracer(f) {
   const boite = $('plan'); let c = null;
   try { c = await Cartes.fiche(boite, f, position, textesCarte()); } catch { if (window.L && boite.isConnected) c = carteSimple(f); }
   if (!boite.isConnected) { if (c) c.remove(); return; }
-  carte = c;
+  carte = c; poserPoints(f, c);
   if (!position) { $('trajet').textContent = t('sansPos'); return; }
   const d = distance(position, f);
   let pts = [[position.lon, position.lat], [f.lon, f.lat]], route = null;
@@ -745,7 +767,35 @@ async function ouvrirForfaits() {
   noterForfait(v); vueForfaits(v, tete, null); brancher();
 }
 /** Écran unique du forfait : en cours, prêt à démarrer, en vérification, ou à choisir. */
-function vueForfaits(v, tete, l) {
+/* Aperçu gratuit d'un lieu : le serveur n'envoie que des quantités, jamais les réponses. */
+const LOQUET = '<svg class="ic loq" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+function blocApercu(a, l, o) {
+  const niv = niveauLieuTous(l), r = nb(a.rayon_m / 1000);
+  const libre = (b, s, plus = '') => `<div class="kpi${plus}"><b>${b}</b><span>${s}</span></div>`;
+  const clos = (n, s, vide) => `<div class="kpi clos${vide ? ' vide-k' : ''}">${vide ? '' : LOQUET}<b>${n}</b><span>${s}</span></div>`;
+  return `<figure class="vue-sat" id="vue-sat"><img alt="${t('apImg', { l: esc(l.n) })}" width="1024" height="560" hidden></figure>
+  <h3 class="sec">${t('apG')}</h3><div class="tuiles">
+  ${libre(a.population ? nb(a.population) : t('nonPub'), a.population ? t('apHab', { v: esc(a.population_de) }) : t('apHabN'))}
+  ${libre(`<i></i>${t('niv' + niv)}`, t('apNiv'), ' niv n' + niv)}
+  ${libre(nb(a.nb_total), t('apCom', { r }))}
+  ${libre(nb(a.province_population), t('popProv'))}</div>
+  ${a.nb_total < 5 ? `<div class="avis">${t('apPeu')}</div>` : ''}
+  <h3 class="sec">${t('apV', { l: esc(l.n) })}</h3><div class="tuiles">
+  ${a.prix ? clos(a.prix, t('apPrix')) : a.prix_etat ? clos(a.prix_etat, t('apEtat')) : clos(0, t('apPrixN'), true)}
+  ${!a.nb_total ? clos('?', t('apAbsI'), true) : a.absents ? clos(`${a.absents}/${a.notes}`, t('apAbs')) : clos('0', t('apAbsN'), true)}
+  ${clos(a.notes, t('apNotes'))}
+  ${clos(3, t('apChoix', { n: a.choix }))}
+  ${a.adresses ? clos(a.adresses, t('apAdr')) : clos(0, t('apAdrN'), true)}
+  ${clos(a.mairie ? 4 : 3, t(a.mairie ? 'apContM' : 'apCont'))}</div>
+  <button type="button" class="btn btn-primary large" id="b-tout">${t('apB', { p: nb(o.prix), m: minutesTexte(o.minutes) })}</button><p class="aide">${t('apSrc')}</p>`;
+}
+async function photoApercu(l) {
+  const moi = jeton, z = $('vue-sat'), u = await imageSat({ type: l.t, lat: +l.la, lon: +l.lo }).catch(() => null);
+  if (moi !== jeton || !z.isConnected) return;
+  if (!u) { z.remove(); return; }
+  const i = z.querySelector('img'); i.src = u; i.hidden = false;
+}
+function vueForfaits(v, tete, l, a) {
   const titre = x => `${tete}${l ? `<p class="sous" style="margin-bottom:6px">${esc(l.n)}</p>` : ''}<h2 class="titre">${x}</h2>`;
   const agir = (b, appel) => async () => { b.disabled = true; $('err').textContent = ''; try { const { data, error } = await appel(); if (error) throw error; noterForfait(data); if (l) return ouvrirLieu(l.id); onglet = 'explorer'; if (location.hash) location.hash = ''; else afficher(); } catch (x) { if ($('err')) $('err').textContent = t(code(x)); b.disabled = false; } };
   if (v.actif && v.actif.ici) return poser(`${titre(t('fCours'))}<p class="sous">${t('fCoursP')}</p>`);
@@ -763,13 +813,15 @@ function vueForfaits(v, tete, l) {
   const ex = lieu(cat.reglages.exemple), ops = [['airtel', 'Airtel Money', v.compte.airtel], ['moov', 'Moov Money (Mobicash)', v.compte.moov]].filter(o => o[2]);
   const seule = v.offres.length === 1;
   let choix = v.offres.find(o => o.code === vueForfaits.choix) || v.offres[0];
-  poser(`${titre(t(seule ? 'fT1' : 'fT'))}<p class="sous">${seule ? t('fP1', { p: nb(choix.prix), m: minutesTexte(choix.minutes) }) : t('fP')}</p>${v.refuse ? `<div class="avis">${t('payRefus')}</div>` : ''}
+  const apercu = l && a;
+  poser(`${apercu ? `${tete}<h2 class="titre">${esc(l.n)}</h2><p class="sous">${l.c && lieu(l.c) ? esc(lieu(l.c).n) + ' · ' : ''}${esc(l.p)}</p>${blocApercu(a, l, choix)}<h2 class="titre" id="payer">${t(seule ? 'fT1' : 'fT')}</h2>` : titre(t(seule ? 'fT1' : 'fT'))}<p class="sous">${seule ? t('fP1', { p: nb(choix.prix), m: minutesTexte(choix.minutes) }) : t('fP')}</p>${v.refuse ? `<div class="avis">${t('payRefus')}</div>` : ''}
   <div class="offres${seule ? ' seule' : ''}" role="group" aria-label="${t('fT')}">${v.offres.map(o => `<button type="button" class="carte offre" data-offre="${esc(o.code)}" aria-pressed="${o === choix}"><span>${esc(nomF(o))}</span><strong>${nb(o.prix)} FCFA</strong><b>${minutesTexte(o.minutes)}</b><ul><li>${t('fZones')}</li><li>${t('fPdf', { n: o.pdf })}</li></ul></button>`).join('')}</div>
   <form class="carte form" id="f-pay" novalidate><b id="p-1">${t('pay1', { p: nb(choix.prix) })}</b>
     <div class="pays" style="margin:12px 0 20px">${ops.map((o, i) => `<label class="case" style="margin:0"><input type="radio" name="op" value="${o[0]}" ${i ? '' : 'checked'}><span>${o[1]}<br><span class="numero">${esc(o[2])}</span></span></label>`).join('')}${v.compte.titulaire ? `<p class="aide">${t('titulaire')} : ${esc(v.compte.titulaire)}</p>` : ''}</div>
     <b>${t('pay2')}</b><div class="field" style="margin-top:12px"><label for="p-tel">${t('payTel')}</label><input id="p-tel" type="tel" required></div><div class="field"><label for="p-ref">${t('payRef')}</label><input id="p-ref" autocapitalize="characters" autocomplete="off"><p class="aide">${t('payRefA')}</p></div>
     <button class="btn btn-primary" id="b-pay">${t('paySend')}</button><p class="erreur" id="err" role="alert"></p></form>
   ${ex && (!l || l.id !== ex.id) ? `<p class="aide" style="margin:18px 0 8px">${t('fEx', { l: esc(ex.n) })}</p><button type="button" class="btn btn-secondary large" data-lieu="${esc(ex.id)}">${t('fExB', { l: esc(ex.n) })}</button>` : ''}`);
+  if (apercu) { photoApercu(l); $('b-tout').onclick = () => $('payer').scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' }); }
   document.querySelectorAll('[data-offre]').forEach(b => { b.onclick = () => { choix = v.offres.find(o => o.code === b.dataset.offre); vueForfaits.choix = choix.code; document.querySelectorAll('[data-offre]').forEach(x => x.setAttribute('aria-pressed', x === b)); $('p-1').textContent = t('pay1', { p: nb(choix.prix) }); }; });
   $('f-pay').onsubmit = async e => {
     e.preventDefault(); const b = $('b-pay'); $('err').textContent = '';

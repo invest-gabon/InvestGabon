@@ -2,6 +2,17 @@
 /* Invest Gabon — cartes nettes (MapLibre). Satellite Esri + tracé vectoriel OpenStreetMap servi par OpenFreeMap. */
 const Cartes = (() => {
   const COUL = { 1: '#E0483E', 2: '#F39A1F', 3: '#22B567' };
+  /* Catégories d'adresses : couleur et dessin (24 × 24) */
+  const CATS = {
+    commerce: ['#C2410C', 'M5 9h14l-1 11H6zM9 9V7a3 3 0 0 1 6 0v2'], resto: ['#B4236A', 'M8 4v7m-2-7v4a2 2 0 0 0 4 0V4M8 11v9M16 4c-2 2-2 7 0 9v7'], ecole: ['#1D4ED8', 'M3 10l9-5 9 5-9 5zM7 12.500V17c3 2.500 7 2.500 10 0v-4.500'],
+    sante: ['#C81E1E', 'M12 5v14M5 12h14'], banque: ['#0F766E', 'M4 10h16L12 4zM6 10v8m4-8v8m4-8v8m4-8v8M4 20h16'], hotel: ['#6D28D9', 'M4 6v13M4 16h16v3M20 16v-3a3 3 0 0 0-3-3h-6v6M7.500 12h.01'], auto: ['#374151', 'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2.500m10-2.500v2.500']
+  };
+  function icone([coul, d]) {
+    const cv = document.createElement('canvas'); cv.width = cv.height = 72; const g = cv.getContext('2d');
+    g.beginPath(); g.arc(36, 36, 32, 0, 7); g.fillStyle = coul; g.fill(); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke();
+    g.translate(15, 15); g.scale(1.75, 1.75); g.lineWidth = 2.1; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d));
+    return cv.getContext('2d').getImageData(0, 0, 72, 72);
+  }
   const MOUV = matchMedia('(prefers-reduced-motion: reduce)');
   let pret = null;
   const webgl = () => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } };
@@ -173,7 +184,7 @@ const Cartes = (() => {
     // La carte s'ouvre en cercle depuis le lieu, une fois ses images arrivées (2,5 s au plus)
     boite.classList.add('attend');
     const visible = new Promise(ok => { c.once('load', ok); setTimeout(ok, 2500); }).then(() => boite.classList.replace('attend', 'prete'));
-    let image = 0;
+    let image = 0, voulus = null;
     // Survol : la caméra part de la région et se pose sur le lieu. Si le téléphone peine, retour en 2D.
     const vol = visible.then(async () => {
       if (!trois || !boite.isConnected || c.libre) return;
@@ -186,13 +197,29 @@ const Cartes = (() => {
     if (moi) new maplibregl.Marker({ element: repere('point-moi', 'GPS') }).setLngLat([moi.lon, moi.lat]).addTo(c);
     return {
       remove: () => { cancelAnimationFrame(image); c.remove(); },
+      async points(liste, info) {
+        await charge(c); if (!boite.isConnected) return;
+        for (const k in CATS) c.addImage('cat-' + k, icone(CATS[k]), { pixelRatio: 2.6 });
+        c.addSource('adresses', { type: 'geojson', data: { type: 'FeatureCollection', features: liste.map((p, i) => ({ type: 'Feature', properties: { i, c: p.c, d: p.d }, geometry: { type: 'Point', coordinates: [p.lo, p.la] } })) } });
+        // Un point de couleur toujours visible, et l'icône dès qu'il y a la place
+        c.addLayer({ id: 'adr-point', type: 'circle', source: 'adresses', paint: { 'circle-radius': 4.5, 'circle-color': ['match', ['get', 'c'], ...Object.entries(CATS).flatMap(([k, v]) => [k, v[0]]), '#374151'], 'circle-stroke-color': '#fff', 'circle-stroke-width': 1.5 } });
+        c.addLayer({ id: 'adr-icone', type: 'symbol', source: 'adresses', minzoom: 11, layout: { 'icon-image': ['concat', 'cat-', ['get', 'c']], 'icon-padding': 1, 'symbol-sort-key': ['get', 'd'] } });
+        c.on('click', e => {
+          const r = 14, q = c.queryRenderedFeatures([[e.point.x - r, e.point.y - r], [e.point.x + r, e.point.y + r]], { layers: ['adr-icone', 'adr-point'] });
+          if (!q.length) return;
+          const ecart = f => { const p = c.project(f.geometry.coordinates); return Math.hypot(p.x - e.point.x, p.y - e.point.y); }, p = liste[q.sort((a, b) => ecart(a) - ecart(b))[0].properties.i];
+          c.libre = true; new maplibregl.Popup({ offset: 14, maxWidth: '240px' }).setLngLat([p.lo, p.la]).setDOMContent(info(p)).addTo(c);
+        });
+        if (voulus) this.filtrer(voulus);
+      },
+      filtrer(ok) { voulus = ok; for (const id of ['adr-point', 'adr-icone']) if (c.getLayer(id)) c.setFilter(id, ['in', ['get', 'c'], ['literal', ok]]); },
       async ligne(pts, plein, cadrer) {
         await charge(c); if (!boite.isConnected) return;
         const tracé = p => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: p } });
         c.addSource('trajet', { type: 'geojson', data: tracé(cadrer && !MOUV.matches ? pts.slice(0, 2).map(() => pts[0]) : pts) });
         const j = { 'line-cap': 'round', 'line-join': 'round' };
-        c.addLayer({ id: 'trajet-c', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#FFFFFF', 'line-width': 9, 'line-opacity': .9 } });
-        c.addLayer({ id: 'trajet-l', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#1F7BFF', 'line-width': 5.5, ...(plein ? {} : { 'line-dasharray': [1.2, 1.8] }) } });
+        c.addLayer({ id: 'trajet-c', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#FFFFFF', 'line-width': 9, 'line-opacity': .9 } }, c.getLayer('adr-point') ? 'adr-point' : undefined);
+        c.addLayer({ id: 'trajet-l', type: 'line', source: 'trajet', layout: j, paint: { 'line-color': '#1F7BFF', 'line-width': 5.5, ...(plein ? {} : { 'line-dasharray': [1.2, 1.8] }) } }, c.getLayer('adr-point') ? 'adr-point' : undefined);
         const b = new maplibregl.LngLatBounds(); pts.forEach(p => b.extend(p));
         const cadre = { padding: { top: 84, bottom: 48, left: 48, right: 64 }, maxZoom: 16 };
         if (!c.trois) { if (cadrer) c.fitBounds(b, { ...cadre, duration: 0 }); if (!cadrer || MOUV.matches) return; }
@@ -275,5 +302,5 @@ const Cartes = (() => {
       pays: () => c.fitBounds(cadre, { padding: 14, pitch: c.trois ? 36 : 0, bearing: c.trois ? -12 : 0, duration: MOUV.matches ? 0 : 900 })
     };
   }
-  return { fiche, nationale, COUL, eclaircir };
+  return { fiche, nationale, COUL, CATS, eclaircir };
 })();
