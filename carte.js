@@ -247,7 +247,7 @@ const Cartes = (() => {
 
   /* ---- Hologramme : une flèche plantée dans la province la plus active, et au-dessus une sphère bleue qui tourne avec l'activité en vogue ---- */
   function hologramme(toucher) {
-    const R = 45, C = 54, PR = Math.min(3, Math.max(2, devicePixelRatio || 1)), TOUR = 8000, INCL = .34, W = Math.round(2 * Math.PI * R), H = 24;
+    const R = 45, C = 54, PR = Math.min(3, Math.max(2, devicePixelRatio || 1)), TOUR = 16000, INCL = .34, W = Math.round(2 * Math.PI * R), H = 24;
     const el = document.createElement('div'); el.className = 'holo';
     el.innerHTML = `<div class="holo-in"><svg class="holo-sol" viewBox="0 0 132 168" aria-hidden="true"><defs><linearGradient id="holo-f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6EA3F5" stop-opacity=".75"/><stop offset="1" stop-color="#6EA3F5" stop-opacity=".12"/></linearGradient></defs>
       <ellipse class="holo-onde" cx="66" cy="160" rx="22" ry="7"/><ellipse class="holo-onde deux" cx="66" cy="160" rx="22" ry="7"/><path class="holo-rayon" d="M66 158L24 70H108Z" fill="url(#holo-f)"/>
