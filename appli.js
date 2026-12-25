@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.25.0';
+const APP_VERSION = '3.25.1';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -694,12 +694,12 @@ function resultatIdee(r) {
   const marche = s.explication ? `<div class="carte chx"><p><b>${t('idPq')}</b>${esc(s.explication)}<small>${t('source')} : ${esc(s.source)}${s.date_source && !String(s.source).includes(s.date_source) ? ', ' + esc(s.date_source) : ''}</small></p><p><b>${t('chL')}</b>${lignesRegle(r).map(esc).join('<br>')}${r.regle_source ? `<small>${t('source')} : ${esc(r.regle_source)}</small>` : ''}</p></div>` : '';
   const tete = `<h3 class="sec">${t('idR')}</h3><p class="i-nom">${esc(nomSecteur(monIdee.s))}</p>${!h ? `<div class="avis">${t('idZ0')}</div>` : `${c ? '' : `<div class="carte i-tete"><span class="gratuit">${t('idLibre')}</span><b>${t('idM')}</b><strong>${t('idMp', { p: esc(h.province) })}</strong>${pastilleNiv(h.niveau)}<p>${noteZone(r, h)}</p></div>`}${h.niveau < 3 ? `<div class="avis">${t('idBas')}</div>` : ''}`}`;
   if (!c) {
-    const o = cat.reglages.offre || { prix: 350, minutes: 1440 }, li = x => `<li>${LOQUET}<span>${x}</span></li>`;
+    const o = cat.reglages.offre || { prix: 150, minutes: 1440 }, li = x => `<li>${LOQUET}<span>${x}</span></li>`;
     return `${tete}${marche}<h3 class="sec">${t(r.offre_dispo ? 'ofV' : 'idV')}</h3>${r.n ? `<div class="floues" aria-hidden="true">${Array.from({ length: r.n }, (_, i) => `<div class="carte"><i class="rg">${i + 1}</i><b>${t('idZv', { n: i + 1 })}</b>${LOQUET}</div>`).join('')}</div>` : ''}
     <ul class="i-plus">${r.n ? li(t('idV1', { n: r.n })) : ''}${li(t('idV2'))}${r.a_budget ? li(t('idV3')) + li(t('idV3c')) : li(t('idV3n'))}${li(t('idV4'))}</ul>
     ${r.offre_dispo ? `<div class="carte offert"><h4>${t('ofT')}</h4><p>${t('ofP', { a: esc(nomSecteur(monIdee.s)), p: esc(monIdee.prov || t('idPt')) })}</p><button type="button" class="btn btn-primary large" id="b-offre">${t('ofB')}</button></div>` : `<button type="button" class="btn btn-primary large" id="b-forfait">${t('apB', { p: nb(o.prix), m: minutesTexte(o.minutes) })}</button>`}${partage}<p class="aide">${t('idAv')}</p>`;
   }
-  const po = cat.reglages.offre || { prix: 350, minutes: 1440 }, cadeau = r.offert ? `<div class="carte offert"><h4>${t('ofOk')}</h4><p>${t('ofS', { p: nb(po.prix), m: minutesTexte(po.minutes) })}</p><button type="button" class="btn btn-secondary" id="b-forfait">${t('ofPl')}</button></div>` : '';
+  const po = cat.reglages.offre || { prix: 150, minutes: 1440 }, cadeau = r.offert ? `<div class="carte offert"><h4>${t('ofOk')}</h4><p>${t('ofS', { p: nb(po.prix), m: minutesTexte(po.minutes) })}</p><button type="button" class="btn btn-secondary" id="b-forfait">${t('ofPl')}</button></div>` : '';
   return `${tete}${cadeau}${c.zones.length ? `<h3 class="sec">${titre}</h3>${r.mode === 'province' ? `<p class="aide">${t('idPrA')}</p>` : ''}${c.zones.map(carteDe).join('')}` : ''}${marche}
   <div class="carte chx"><p><b>${t('chD')}</b>${esc(c.depart[langue])}</p><p><b>${t('chR')}</b>${esc(c.risque[langue])}</p></div>
   <h3 class="sec">${t('idK')}</h3><div class="carte chx"><p><b>${t('idKr')}</b>${esc(c.budget ? c.budget[langue] : t('chBn'))}${c.budget && c.budget_source ? `<small>${t('source')} : ${esc(c.budget_source)}</small>` : ''}</p></div>
