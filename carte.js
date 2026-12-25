@@ -334,7 +334,7 @@ const Cartes = (() => {
     for (const f of geo.features) {
       const e = document.createElement('button'); e.type = 'button'; e.onclick = ev => { ev.stopPropagation(); choisir('province', f.properties.nom); };
       const w = document.createElement('div'); w.appendChild(e);
-      e.style.setProperty('--i', rangs[f.properties.nom]); noms[f.properties.nom] = e; new maplibregl.Marker({ element: w }).setLngLat([f.properties.x, f.properties.y]).addTo(c);
+      e.dataset.p = f.properties.nom; e.style.setProperty('--i', rangs[f.properties.nom]); noms[f.properties.nom] = e; new maplibregl.Marker({ element: w }).setLngLat([f.properties.x, f.properties.y]).addTo(c);
     }
     for (const p of d.projets) {
       const e = document.createElement('button'); e.type = 'button'; e.className = 'projet'; e.dataset.s = p.s; e.innerHTML = `<i></i><span></span>`; e.querySelector('span').textContent = p.n; e.setAttribute('aria-label', p.n);
@@ -347,7 +347,8 @@ const Cartes = (() => {
     // En plein écran, la carte du pays passe en relief si le téléphone le permet
     const plein = () => { if (document.fullscreenElement && !c.trois && auto3D()) { relief(c, true); c.easeTo({ pitch: 36, bearing: -12, duration: MOUV.matches ? 0 : 1400 }); } };
     document.addEventListener('fullscreenchange', plein); c.once('remove', () => document.removeEventListener('fullscreenchange', plein));
-    const habiller = () => { for (const p of d.provinces) if (noms[p.nom]) { noms[p.nom].className = 'nom-prov n' + p.v; noms[p.nom].innerHTML = '<b></b><small></small>'; noms[p.nom].firstChild.textContent = p.nom; noms[p.nom].lastChild.textContent = d.textes[p.v] || ''; } };
+    const habiller = () => { for (const p of d.provinces) if (noms[p.nom]) { noms[p.nom].className = 'nom-prov n' + p.v; noms[p.nom].innerHTML = '<b></b><small></small>'; noms[p.nom].firstChild.textContent = p.nom; noms[p.nom].lastChild.textContent = d.textes[p.v] || ''; noms[p.nom].setAttribute('aria-label', p.nom + ', ' + (d.textes[p.v] || '')); } };
+    boite.classList.toggle('etroit', boite.clientWidth < 520);
     habiller();
     const echelle = () => { const z = c.getZoom(); boite.classList.toggle('pres', z > 6.7); boite.classList.toggle('tres-pres', z > 9); }; c.on('zoom', echelle); echelle();
     c.on('click', e => {

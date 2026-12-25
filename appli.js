@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.24.0';
+const APP_VERSION = '3.25.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -554,7 +554,11 @@ Object.assign(T, {
   k_lieu: ['Terrain, ou loyer et caution', 'Land, or rent and deposit'], k_mat: ['Matériel et travaux', 'Equipment and works'], k_stock: ['Premier stock', 'First stock'], k_dem: ['Démarches et autorisations', 'Formalities and permits'], k_res: ['Réserve pour 3 mois', 'Reserve for 3 months'],
   idTot: ['Total', 'Total'], idBu: ['Votre budget', 'Your budget'], idOk: ['Votre budget couvre ces dépenses. Il reste {m} FCFA.', 'Your budget covers these costs. {m} FCFA is left.'], idKo: ['Il manque {m} FCFA. Commencez plus petit, ou cherchez un financement.', '{m} FCFA is missing. Start smaller, or look for funding.'], idInc: ['Des lignes sont encore vides : le total peut augmenter.', 'Some lines are still empty: the total may go up.'], idSansB: ['Ajoutez votre budget en haut de la page pour le comparer au total.', 'Add your budget at the top of the page to compare it with the total.'],
   idAv: ['Ce résultat aide à réfléchir. Il ne garantit pas un revenu : parlez à dix clients possibles sur place avant de dépenser.', 'This result helps you think. It does not guarantee income: talk to ten potential customers on site before spending.'], idPdf: ['Télécharger mon dossier en PDF', 'Download my file as PDF'], idPdfT: ['Mon idée d\'activité', 'My business idea'],
-  pr6: ['Votre idée', 'Your idea'], pr6p: ['Écrivez votre projet : l\'application cherche la zone, les conditions et le budget.', 'Write your project: the app looks for the area, the conditions and the budget.'],
+  ofT: ['Votre première idée est offerte', 'Your first idea is free'], ofP: ['Voyez tout le résultat pour « {a} » ({p}) sans payer. C\'est valable une seule fois : choisissez bien votre idée.', 'See the full result for “{a}” ({p}) without paying. You can do this only once, so choose your idea carefully.'], ofB: ['Voir mon résultat gratuit', 'See my free result'], ofOk: ['Résultat offert. Vous pouvez y revenir quand vous voulez.', 'Free result. You can come back to it any time.'], ofS: ['Pour une autre idée ou les fiches des lieux : {p} FCFA pour {m}.', 'For another idea or the place pages: {p} FCFA for {m}.'], ofV: ['Ce que vous allez voir', 'What you will see'], ofC: ['Première idée offerte', 'First idea free'], ofPl: ['Débloquer les autres', 'Unlock the others'],
+  paMz: ['meilleure zone', 'best area'], paMp: ['note de la province', 'province score'], paB0: ['Partager mon résultat', 'Share my result'], paOu: ['Où lancer cette activité au Gabon ?', 'Where to launch this business in Gabon?'], paEt: ['Et vous, où lancer votre idée ?', 'And you, where to launch your idea?'], paTx: ['Invest Gabon conseille la province {p} pour cette activité : {a} ({n}). Et vous, où lancer votre idée ?', 'Invest Gabon recommends {p} province for this business: {a} ({n}). And you, where to launch your idea?'],
+  paT: ['Partager mon résultat', 'Share my result'], paP: ['L\'image montre l\'activité, la province et la note. Vos zones, votre budget et votre texte n\'y sont pas.', 'The image shows the business, province and score. Your areas, budget and text are not on it.'], paP2: ['L\'image montre l\'activité, la province et la note, jamais vos zones ni votre budget. Enregistrez-la pour l\'ajouter à votre message.', 'The image shows the business, province and score, never your areas or budget. Save it to add it to your message.'], paB: ['Envoyer', 'Send'], paWa: ['Envoyer sur WhatsApp', 'Send on WhatsApp'], paIm: ['Enregistrer l\'image', 'Save the image'], paGa: ['Image enregistrée.', 'Image saved.'],
+  OFFRE_UTILISEE: ['Vous avez déjà utilisé votre idée offerte.', 'You have already used your free idea.'],
+  pr6: ['Votre idée', 'Your idea'], pr6p: ['Écrivez votre projet : l\'application cherche la zone, les conditions et le budget. La première idée est offerte.', 'Write your project: the app looks for the area, the conditions and the budget. The first idea is free.'],
   IDEE_INVALIDE: ['Écrivez votre idée en quelques mots.', 'Write your idea in a few words.'], TROP_IDEES: ['Vous avez déjà envoyé 5 idées aujourd\'hui. Réessayez demain.', 'You have already sent 5 ideas today. Try again tomorrow.'], BUDGET_INVALIDE: ['Écrivez le budget en chiffres, par exemple 500 000.', 'Write the budget in digits, for example 500,000.'], SECTEUR_INCONNU: ['Cette activité n\'est plus disponible.', 'This business is no longer available.']
 });
 /* Mots qui désignent chaque activité. « = » : mot entier seulement. Sinon, début de mot. */
@@ -604,7 +608,7 @@ function montant(v) {
   const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(millions?|mille|m|k)$/); if (m) return Math.round(parseFloat(m[1].replace(',', '.')) * (m[2][0] === 'k' || m[2] === 'mille' ? 1e3 : 1e6));
   const n = /^\d+$|^\d{1,3}([\s.,'\u202f\u00a0]\d{3})+$/.test(s) ? +s.replace(/\D/g, '') : NaN; return n <= 1e11 ? n : NaN;
 }
-const blocIdee = () => `<a class="carte idee-porte" href="#idee"><svg class="ampoule" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5a14 14 0 0 0-8 25.500c1.600 1.200 2.500 3 2.500 5h11c0-2 .9-3.800 2.500-5A14 14 0 0 0 24 5z" fill="#F2C33D"/><path d="M19 39.500h10M20.500 43.500h7" stroke="#6EA3F5" stroke-width="3" stroke-linecap="round"/><path d="M18 21l5 5 8-9" fill="none" stroke="#0F7A4F" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>${t('idT')}</b><small>${t('idS')}</small><em>${t(monIdee.s ? 'idRep' : 'idGo')}</em></span></a>`;
+const blocIdee = () => `<a class="carte idee-porte" href="#idee"><svg class="ampoule" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5a14 14 0 0 0-8 25.500c1.600 1.200 2.500 3 2.500 5h11c0-2 .9-3.800 2.500-5A14 14 0 0 0 24 5z" fill="#F2C33D"/><path d="M19 39.500h10M20.500 43.500h7" stroke="#6EA3F5" stroke-width="3" stroke-linecap="round"/><path d="M18 21l5 5 8-9" fill="none" stroke="#0F7A4F" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>${t('idT')}</b>${cat.idee_offerte && !forfaitIci() ? `<i class="offerte">${t('ofC')}</i>` : ''}<small>${t('idS')}</small><em>${t(monIdee.s ? 'idRep' : 'idGo')}</em></span></a>`;
 function vueIdee(entre) {
   ficheOuverte = null;
   const m = monIdee, liste = [...secteurs].sort((a, b) => nomSecteur(a.code).localeCompare(nomSecteur(b.code), langue ? 'en' : 'fr'));
@@ -648,6 +652,13 @@ function vueIdee(entre) {
     if (moi !== tour || !z.isConnected) return;
     if (error) { z.innerHTML = `<p class="erreur">${t(code(error))}</p><button type="button" class="btn btn-secondary" id="b-re">${langue ? 'Try again' : 'Réessayer'}</button>`; $('b-re').onclick = () => chercher(false); return; }
     z.innerHTML = resultatIdee(data); observer(z); if (defiler) aller(z);
+    if ($('b-offre')) $('b-offre').onclick = async () => {
+      const b = $('b-offre'); b.disabled = true;
+      const { error: e } = await sb.rpc('offrir_idee', { p_secteur: m.s, p_province: m.prov || null }).then(x => x, q => ({ error: q }));
+      if (e && b.isConnected) { toast(t(code(e))); b.disabled = false; if (!/OFFRE_UTILISEE/.test(e.message || '')) return; }
+      cat.idee_offerte = false; garder('cat', cat); if (moi === tour && z.isConnected) chercher(true);
+    };
+    if ($('b-part')) $('b-part').onclick = () => partager(data, $('b-part'));
     if ($('b-forfait')) $('b-forfait').onclick = () => { m.retour = true; garderIdee(); location.hash = 'forfaits'; };
     if (data.complet) { calculer(); $('b-pdf-i').onclick = () => pdfIdee(data); }
   };
@@ -679,22 +690,66 @@ function resultatIdee(r) {
     <p><b>${t('chC')}</b>${x.nb == null ? t('chCx') : x.nb ? t('chCn', { n: x.nb, r: nb(x.rayon_m / 1000) }) : t('chC0', { r: nb(x.rayon_m / 1000) })}</p>
     ${x.terrains.length ? `<p><b>${t('idTe')}</b>${x.terrains.map(q => `${esc(q.z === 'Toute la province' ? t('toutProv') : q.z)} : ${fourchette(q)} FCFA/m²<small>${nomType(q)}. ${q.d ? esc(q.d) + '. ' : ''}${t('source')} : ${esc(q.s)}, ${esc(q.q)}</small>`).join('')}</p>` : ''}
     ${x.peu ? `<div class="avis">${t('idPeu')}</div>` : ''}<button type="button" class="btn btn-secondary" data-lieu="${esc(x.id)}">${t('idO', { l: esc(x.nom) })}</button></article>`;
+  const partage = h ? `<button type="button" class="btn btn-secondary large b-part" id="b-part">${t('paB0')}</button>` : '';
   const marche = s.explication ? `<div class="carte chx"><p><b>${t('idPq')}</b>${esc(s.explication)}<small>${t('source')} : ${esc(s.source)}${s.date_source && !String(s.source).includes(s.date_source) ? ', ' + esc(s.date_source) : ''}</small></p><p><b>${t('chL')}</b>${lignesRegle(r).map(esc).join('<br>')}${r.regle_source ? `<small>${t('source')} : ${esc(r.regle_source)}</small>` : ''}</p></div>` : '';
   const tete = `<h3 class="sec">${t('idR')}</h3><p class="i-nom">${esc(nomSecteur(monIdee.s))}</p>${!h ? `<div class="avis">${t('idZ0')}</div>` : `${c ? '' : `<div class="carte i-tete"><span class="gratuit">${t('idLibre')}</span><b>${t('idM')}</b><strong>${t('idMp', { p: esc(h.province) })}</strong>${pastilleNiv(h.niveau)}<p>${noteZone(r, h)}</p></div>`}${h.niveau < 3 ? `<div class="avis">${t('idBas')}</div>` : ''}`}`;
   if (!c) {
     const o = cat.reglages.offre || { prix: 350, minutes: 1440 }, li = x => `<li>${LOQUET}<span>${x}</span></li>`;
-    return `${tete}${marche}<h3 class="sec">${t('idV')}</h3>${r.n ? `<div class="floues" aria-hidden="true">${Array.from({ length: r.n }, (_, i) => `<div class="carte"><i class="rg">${i + 1}</i><b>${t('idZv', { n: i + 1 })}</b>${LOQUET}</div>`).join('')}</div>` : ''}
+    return `${tete}${marche}<h3 class="sec">${t(r.offre_dispo ? 'ofV' : 'idV')}</h3>${r.n ? `<div class="floues" aria-hidden="true">${Array.from({ length: r.n }, (_, i) => `<div class="carte"><i class="rg">${i + 1}</i><b>${t('idZv', { n: i + 1 })}</b>${LOQUET}</div>`).join('')}</div>` : ''}
     <ul class="i-plus">${r.n ? li(t('idV1', { n: r.n })) : ''}${li(t('idV2'))}${r.a_budget ? li(t('idV3')) + li(t('idV3c')) : li(t('idV3n'))}${li(t('idV4'))}</ul>
-    <button type="button" class="btn btn-primary large" id="b-forfait">${t('apB', { p: nb(o.prix), m: minutesTexte(o.minutes) })}</button><p class="aide">${t('idAv')}</p>`;
+    ${r.offre_dispo ? `<div class="carte offert"><h4>${t('ofT')}</h4><p>${t('ofP', { a: esc(nomSecteur(monIdee.s)), p: esc(monIdee.prov || t('idPt')) })}</p><button type="button" class="btn btn-primary large" id="b-offre">${t('ofB')}</button></div>` : `<button type="button" class="btn btn-primary large" id="b-forfait">${t('apB', { p: nb(o.prix), m: minutesTexte(o.minutes) })}</button>`}${partage}<p class="aide">${t('idAv')}</p>`;
   }
-  return `${tete}${c.zones.length ? `<h3 class="sec">${titre}</h3>${r.mode === 'province' ? `<p class="aide">${t('idPrA')}</p>` : ''}${c.zones.map(carteDe).join('')}` : ''}${marche}
+  const po = cat.reglages.offre || { prix: 350, minutes: 1440 }, cadeau = r.offert ? `<div class="carte offert"><h4>${t('ofOk')}</h4><p>${t('ofS', { p: nb(po.prix), m: minutesTexte(po.minutes) })}</p><button type="button" class="btn btn-secondary" id="b-forfait">${t('ofPl')}</button></div>` : '';
+  return `${tete}${cadeau}${c.zones.length ? `<h3 class="sec">${titre}</h3>${r.mode === 'province' ? `<p class="aide">${t('idPrA')}</p>` : ''}${c.zones.map(carteDe).join('')}` : ''}${marche}
   <div class="carte chx"><p><b>${t('chD')}</b>${esc(c.depart[langue])}</p><p><b>${t('chR')}</b>${esc(c.risque[langue])}</p></div>
   <h3 class="sec">${t('idK')}</h3><div class="carte chx"><p><b>${t('idKr')}</b>${esc(c.budget ? c.budget[langue] : t('chBn'))}${c.budget && c.budget_source ? `<small>${t('source')} : ${esc(c.budget_source)}</small>` : ''}</p></div>
   <div class="carte form calc"><p class="aide">${t('idKp')}</p>${COUTS.map(k => `<div class="field"><label for="k-${k}">${t('k_' + k)}</label><input id="k-${k}" data-cout="${k}" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${monIdee.couts[k] == null ? '' : nb(monIdee.couts[k])}"></div>`).join('')}
   <div class="i-total" id="i-total"></div>${monIdee.budget == null ? '' : `<div class="i-total petit"><span>${t('idBu')}</span><b>${nb(monIdee.budget)} FCFA</b></div>`}<p class="verdict" id="i-verdict" role="status"></p></div>
   <div class="carte chx"><h4>${t('chS')}</h4><p>${t('chS1')}</p><p>${t('chS2')}</p><p>${t('chS3')}</p></div>
-  <button type="button" class="btn btn-primary large" id="b-pdf-i">${ic('bas')}<span>${t('idPdf')}</span></button><p class="aide">${t('idAv')}</p>`;
+  <button type="button" class="btn btn-primary large" id="b-pdf-i">${ic('bas')}<span>${t('idPdf')}</span></button>${partage}<p class="aide">${t('idAv')}</p>`;
 }
+/* ---- Partager le résultat : une image avec l'activité, la province et la note. Jamais les zones ni le texte écrit par le client. ---- */
+const LIEN = 'https://invest-gabon.github.io/InvestGabon/';
+const chargerImage = u => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = ko; i.src = u; });
+async function imagePartage(r) {
+  const h = r.tete, L0 = 1080, H0 = 1350, cv = document.createElement('canvas'); cv.width = L0; cv.height = H0; const g = cv.getContext('2d');
+  const [geo, logo] = await Promise.all([fetch('provinces.geojson').then(x => { if (!x.ok) throw new Error('RESEAU'); return x.json(); }), chargerImage('icones/icone-512.png'), ...(document.fonts ? ['700 60px', '500 40px'].map(p => document.fonts.load(p + " 'Space Grotesk'").catch(() => 0)) : [])]);
+  const police = (p, c) => { g.font = `${p} ${c}px 'Space Grotesk',system-ui,sans-serif`; };
+  let d = g.createLinearGradient(0, 0, 0, H0); d.addColorStop(0, '#123B2C'); d.addColorStop(1, '#071A12'); g.fillStyle = d; g.fillRect(0, 0, L0, H0);
+  g.save(); g.beginPath(); g.roundRect ? g.roundRect(70, 64, 116, 116, 26) : g.rect(70, 64, 116, 116); g.clip(); g.drawImage(logo, 70, 64, 116, 116); g.restore();
+  g.textBaseline = 'alphabetic'; g.fillStyle = '#F3F1E8'; police(700, 50); g.fillText('Invest Gabon', 212, 118); g.fillStyle = '#A9C2B6'; police(500, 30); g.fillText(t('slogan'), 212, 162);
+  g.fillStyle = '#A9C2B6'; police(500, 36); g.fillText(t('paOu'), 70, 262);
+  // Nom de l'activité : une ou deux lignes, la taille s'adapte
+  const nom = nomSecteur(monIdee.s).replace(/\s*\(.*\)$/, ''); let c = 76, lignes;
+  do { c -= 4; police(700, c); lignes = ['']; for (const m of nom.split(' ')) { const e = lignes[lignes.length - 1], x = e ? e + ' ' + m : m; if (g.measureText(x).width > 940 && e) lignes.push(m); else lignes[lignes.length - 1] = x; } } while ((lignes.length > 2 || lignes.some(x => g.measureText(x).width > 940)) && c > 40);
+  g.fillStyle = '#F2C33D'; lignes.forEach((x, i) => g.fillText(x, 70, 262 + (i + 1) * (c + 10)));
+  // Le Gabon, avec la province conseillée en lumière
+  const y0 = 262 + lignes.length * (c + 10) + 44, haut = 1060 - y0, E = haut / 6.45, px = p => [L0 / 2 + 20 + (p[0] - 11.6) * E, y0 + (2.4 - p[1]) * E];
+  const tracer = f => { g.beginPath(); for (const p of f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates) for (const a of p) { a.forEach((q, i) => { const [x, y] = px(q); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.closePath(); } };
+  g.lineJoin = 'round'; for (const f of geo.features) { tracer(f); g.fillStyle = '#1F5A44'; g.fill('evenodd'); g.lineWidth = 3; g.strokeStyle = '#0A2419'; g.stroke(); }
+  const f = geo.features.find(x => x.properties.nom === h.province);
+  if (f) { g.save(); g.shadowColor = '#5AA9FF'; g.shadowBlur = 60; tracer(f); g.fillStyle = '#2F7DFF'; g.fill('evenodd'); g.restore(); tracer(f); g.lineWidth = 6; g.strokeStyle = '#fff'; g.stroke(); }
+  // Province et note
+  g.fillStyle = '#F3F1E8'; g.beginPath(); g.roundRect ? g.roundRect(70, 1070, 940, 132, 28) : g.rect(70, 1070, 940, 132); g.fill();
+  g.fillStyle = COULEURS_NIV[h.niveau || 0]; g.beginPath(); g.arc(130, 1136, 20, 0, 7); g.fill();
+  g.fillStyle = '#0A2419'; police(700, 50); g.fillText(h.province, 172, 1132); g.fillStyle = '#3B5A4C'; police(500, 32); g.fillText(t('niv' + (h.niveau || 0)), 172, 1176);
+  if (h.i != null) { g.textAlign = 'right'; g.fillStyle = '#1F55B0'; police(700, 66); g.fillText(h.i + '/100', 970, 1134); g.fillStyle = '#3B5A4C'; police(500, 30); g.fillText(t(r.mode === 'lieu' ? 'paMz' : 'paMp'), 970, 1178); g.textAlign = 'left'; }
+  g.textAlign = 'center'; g.fillStyle = '#F2C33D'; police(700, 38); g.fillText(t('paEt'), L0 / 2, 1262); g.fillStyle = '#F3F1E8'; police(500, 32); g.fillText(LIEN.replace('https://', '').replace(/\/$/, ''), L0 / 2, 1310);
+  return new Promise((ok, ko) => cv.toBlob(b => b ? ok(b) : ko(new Error('image')), 'image/jpeg', .9));
+}
+const COULEURS_NIV = { 0: '#8A9690', 1: '#E0483E', 2: '#F39A1F', 3: '#22B567' };
+async function partager(r, bouton) {
+  const h = r.tete, texte = t('paTx', { a: nomSecteur(monIdee.s).replace(/\s*\(.*\)$/, ''), p: h.province, n: h.i == null ? t('niv' + (h.niveau || 0)).toLowerCase() : t(r.mode === 'lieu' ? 'paMz' : 'paMp') + ' : ' + h.i + '/100' }) + '\n' + LIEN;
+  bouton.disabled = true; let b = null; try { b = await imagePartage(r); } catch (e) { console.warn(e); } bouton.disabled = false;
+  if (!bouton.isConnected) return;
+  const fichier = b && new File([b], 'invest-gabon-resultat.jpg', { type: 'image/jpeg' }), natif = !!(fichier && navigator.canShare && navigator.canShare({ files: [fichier] })), url = b && URL.createObjectURL(b);
+  const wa = () => open('https://wa.me/?text=' + encodeURIComponent(texte), '_blank', 'noopener');
+  const envoyer = async () => { try { await navigator.share({ files: [fichier], text: texte }); } catch (e) { if (e && e.name !== 'AbortError') wa(); } };
+  const garderImage = () => { const a = document.createElement('a'); a.href = url; a.download = fichier.name; document.body.appendChild(a); a.click(); a.remove(); toast(t('paGa')); };
+  dialogue(t('paT'), `${url ? `<img class="pa-img" src="${url}" alt="${esc(texte)}" width="1080" height="1350">` : `<p>${esc(texte)}</p>`}<p>${t(natif || !url ? 'paP' : 'paP2')}</p>`, natif ? [[t('paB'), envoyer], [t('fermer')]] : [[t('paWa'), wa], ...(url ? [[t('paIm'), garderImage]] : []), [t('fermer')]]);
+  if (url) $('dialogue').addEventListener('close', () => setTimeout(() => URL.revokeObjectURL(url), 60000), { once: true });
+}
+
 async function pdfIdee(r) {
   const b = $('b-pdf-i'), s = b.querySelector('span'), c = r.complet, m = monIdee; b.disabled = true; s.textContent = t('pdfC');
   try {
