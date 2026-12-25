@@ -367,3 +367,27 @@ textarea{font:inherit;}
 .verdict.oui,.verdict.non,.verdict.att{border-left:4px solid #22B567;padding-left:12px;}
 .verdict.non{border-color:#E0483E;}.verdict.att{border-color:#F39A1F;}
 #vue .chx>p:last-child,.zone p:last-child{margin-bottom:0;}
+/* Hologramme de la carte */
+.holo{width:132px;height:168px;pointer-events:none;z-index:5;}
+.holo-in{position:relative;width:100%;height:100%;transform-origin:50% 95%;}
+.holo-sol{z-index:0!important;position:absolute;inset:0;width:100%;height:100%;overflow:visible;}
+.holo canvas{z-index:0!important;position:absolute;left:12px;top:0;width:108px;height:108px;}
+.holo button{z-index:1;position:absolute;left:12px;top:0;width:108px;height:118px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;display:flex;align-items:flex-end;justify-content:center;}
+.holo button span{flex:none;width:max-content;max-width:152px;background:#0C2E78;color:#fff;border:1.5px solid #9CC4FF;border-radius:12px;padding:2px 9px;font-size:13px;font-weight:600;line-height:1.25;text-align:center;}
+.holo button:focus-visible{outline:3px solid #F2B51D;border-radius:54px;}
+.holo-onde{fill:none;stroke:#0F7A4F;stroke-width:3;transform-box:fill-box;transform-origin:50% 50%;}
+.holo-onde.deux{opacity:0;}
+.tres-pres .holo{display:none;}
+.anime .holo-in{animation:holo .9s 1.5s cubic-bezier(.2,1.2,.4,1) backwards;}
+.anime .holo-onde.deux{animation:holo-onde 2s 2.4s ease-out infinite;}
+.anime .holo-fleche{animation:holo-fleche 1.2s ease-in-out infinite alternate;}
+.anime .holo-rayon{animation:holo-rayon 2.4s ease-in-out infinite alternate;}
+.anime .holo canvas{animation:holo-flotte 2.4s ease-in-out infinite alternate;}
+@keyframes holo{from{transform:scaleY(0);opacity:0;}}
+@keyframes holo-onde{from{transform:scale(.7);opacity:1;}to{transform:scale(2.1);opacity:0;}}
+@keyframes holo-fleche{to{transform:translateY(-6px);}}
+@keyframes holo-rayon{from{opacity:.65;}}
+@keyframes holo-flotte{to{transform:translateY(-4px);}}
+@media (prefers-reduced-motion:reduce){.holo *{animation:none!important;}}
+.holo.petit{height:138px;width:108px;}
+.holo.petit .holo-in{width:132px;height:168px;zoom:.82;}

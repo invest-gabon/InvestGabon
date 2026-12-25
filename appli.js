@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.22.0';
+const APP_VERSION = '3.23.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -48,6 +48,7 @@ const T = {
   prixAvis: ['Un prix demandé n\'est pas un prix de vente. Il varie selon le titre foncier, l\'accès et la surface.', 'An asking price is not a sale price. It depends on the land title, access and size.'], toutProv: ['Toute la province', 'Whole province'],
   potT: ['Activités en vogue dans la province', 'Trending activities in the province'], potP: ['Note sur 100, avec les mêmes couleurs que la carte.', 'Score out of 100, with the same colours as the map.'], potN: ['{n} répertorié(s)', '{n} listed'], potE: ['Estimation, sans relevé de commerces', 'Estimate, no business listing'], potPlus: ['Voir toutes les activités en vogue', 'Show all trending activities'], potFaible: ['À prendre avec prudence : seulement {n} établissements répertoriés dans la province.', 'Use with caution: only {n} businesses listed in the province.'], potSrc: ['Calcul Invest Gabon, 2026. Activités relevées : rareté dans la province et dynamique du secteur, sur {n} établissements OpenStreetMap. Estimations : filières connues ou population de la province, et dynamique du secteur.', 'Invest Gabon calculation, 2026. Listed activities: scarcity in the province and sector momentum, from {n} OpenStreetMap businesses. Estimates: known industries or population of the province, and sector momentum.'],
   carteT: ['Carte des opportunités', 'Opportunity map'], activite: ['Activité en vogue', 'Trending activity'], toutes: ['Toutes les activités en vogue', 'All trending activities'],
+  holoE: ['En vogue', 'Trending'], holoA: ['Province en tête : {p}. En vogue : {a}', 'Leading province: {p}. Trending: {a}'], holoP: ['Province la plus active : {n} commerces et services répertoriés. En vogue : {a}.', 'Most active province: {n} businesses and services listed. Trending: {a}.'],
   niv3: ['Attrayante', 'Attractive'], niv2: ['Peu attrayante', 'Less attractive'], niv1: ['Pas attrayante', 'Not attractive'], niv0: ['Non notée', 'Not rated'],
   recT: ['Recyclage : où est le plus grand besoin ?', 'Recycling: where is the need greatest?'], recS: ['{p} d\'abord, puis {q}. Part estimée des déchets du pays.', '{p} first, then {q}. Estimated share of national waste.'],
   recA: ['Estimation Invest Gabon : aucun relevé officiel par province n\'a été trouvé. Chaque habitant est supposé jeter la même quantité, donc la part suit la population du recensement 2026.', 'Invest Gabon estimate: no official figures by province were found. Each resident is assumed to throw away the same amount, so the share follows the 2026 census population.'],
@@ -371,9 +372,17 @@ const blocCarte = () => `<section class="opp"><h2 class="titre">${t('carteT')}</
   ${legende()}<div id="plan" class="nat"><p class="vide">${t('chargement')}</p></div><div id="choix" aria-live="polite"><p class="aide">${t('carteP')}</p></div>
   <h3 class="sec">${t('projT')}</h3><div class="quartiers">${(cat.projets || []).map((p, i) => `<button type="button" class="puce" data-projet="${i}">${esc(p.n)}</button>`).join('')}</div><p class="aide" style="margin-bottom:22px">${t('carteA')}</p></section>`;
 const blocProjet = p => `<b>${esc(p.n)}</b><span class="statut">${esc(p.e)} · ${esc(p.p)}</span><p>${esc(p.d)}${p.x ? ' ' + t('approx') : ''}</p><small>${t('source')} : ${esc(p.o)}, ${esc(p.q)}</small>`;
+/* Hologramme : la province qui compte le plus de commerces et services répertoriés, et ses activités les mieux notées.
+   Si une activité est choisie, la province où elle est la mieux notée. */
+function enVogue() {
+  const l = cat.provinces.filter(p => (p.pot || []).length), n = p => filtre ? (p.pot.find(x => x.s === filtre) || { i: -1 }).i : 0;
+  const p = l.sort((a, b) => n(b) - n(a) || b.nb - a.nb)[0]; if (!p || (filtre && n(p) < 0)) return null;
+  const m = Math.max(...p.pot.map(x => x.i)), noms = (filtre ? [filtre] : p.pot.filter(x => x.i === m).slice(0, 3).map(x => x.s)).map(nomSecteur);
+  return { nom: p.nom, noms, etiquette: t('holoE'), dit: t('holoA', { p: p.nom, a: noms.join(', ') }) };
+}
 async function lancerCarte() {
   const boite = $('plan'); let choisi = null;
-  const donner = () => ({ provinces: cat.provinces.map(p => ({ nom: p.nom, v: niveauProvince(p) })), lieux: cat.lieux.filter(l => l.lo != null).map(l => ({ id: l.id, t: l.t, lo: +l.lo, la: +l.la, v: niveauLieu(l) })), projets: cat.projets || [], textes: { 0: t('niv0'), 1: t('niv1'), 2: t('niv2'), 3: t('niv3') } });
+  const donner = () => ({ provinces: cat.provinces.map(p => ({ nom: p.nom, v: niveauProvince(p) })), lieux: cat.lieux.filter(l => l.lo != null).map(l => ({ id: l.id, t: l.t, lo: +l.lo, la: +l.la, v: niveauLieu(l) })), projets: cat.projets || [], textes: { 0: t('niv0'), 1: t('niv1'), 2: t('niv2'), 3: t('niv3') }, vogue: enVogue() });
   const badge = n => `<span class="legende"><span class="n${n}"><i></i>${t('niv' + n)}</span></span>`;
   const montrer = () => {
     const z = $('choix'); if (!z) return;
@@ -381,7 +390,7 @@ async function lancerCarte() {
     const [type, id] = choisi;
     if (type === 'projet') z.innerHTML = `<div class="choix">${blocProjet(cat.projets.find(p => p.n === id))}<button type="button" class="btn btn-secondary" data-pays>${t('toutPays')}</button></div>`;
     else if (type === 'lieu') { const l = lieu(id), c = l.c && lieu(l.c); z.innerHTML = `<div class="choix"><b>${esc(l.n)}</b><span class="statut">${c ? esc(c.n) + ' · ' : ''}${esc(l.p)}</span>${badge(niveauLieu(l))}<p>${filtre ? esc(nomSecteur(filtre)) : t('toutes')}</p><button type="button" class="btn btn-primary" data-lieu="${esc(l.id)}">${t('ouvrirFiche')}</button></div>`; }
-    else { const p = cat.provinces.find(x => x.nom === id), x = filtre && (p.pot || []).find(y => y.s === filtre); z.innerHTML = `<div class="choix"><b>${esc(p.nom)}</b>${badge(niveauProvince(p))}<p>${x ? t('noteP', { s: esc(nomSecteur(filtre)), i: x.i }) : t('verts', { n: verts(p), m: (p.pot || []).length })}</p><button type="button" class="btn btn-secondary" data-graphe="${esc(p.nom)}">${t('voirGraphe')}</button></div>`; }
+    else { const p = cat.provinces.find(x => x.nom === id), x = filtre && (p.pot || []).find(y => y.s === filtre); z.innerHTML = `<div class="choix"><b>${esc(p.nom)}</b>${badge(niveauProvince(p))}<p>${x ? t('noteP', { s: esc(nomSecteur(filtre)), i: x.i }) : t('verts', { n: verts(p), m: (p.pot || []).length })}</p>${!filtre && (enVogue() || {}).nom === p.nom ? `<p>${t('holoP', { n: nb(p.nb), a: esc(enVogue().noms.join(', ')) })}</p>` : ''}<button type="button" class="btn btn-secondary" data-graphe="${esc(p.nom)}">${t('voirGraphe')}</button></div>`; }
   };
   const choisir = (type, id) => { choisi = [type, id]; montrer(); };
   let c = null;
@@ -858,17 +867,18 @@ async function paysSimple(boite, donner, choisir) {
   boite.innerHTML = ''; boite.classList.add('simple');
   const c = L.map(boite, { scrollWheelZoom: false, dragging: !L.Browser.mobile, zoomSnap: .25 }), cadre = [[-4.05, 8.6], [2.4, 14.6]]; c.fitBounds(cadre);
   L.tileLayer(TUILES, { maxZoom: 19, maxNativeZoom: 18, attribution: '© Esri, Maxar · © OpenStreetMap' }).addTo(c);
-  let calque = null;
+  let calque = null; const holo = Cartes.hologramme(() => { const v = donner().vogue; if (v) choisir('province', v.nom); });
   const dessiner = () => {
     if (calque) calque.remove(); calque = L.layerGroup().addTo(c);
     const d = donner(), z = c.getZoom(), coul = v => Cartes.COUL[v] || '#8A9690';
     L.geoJSON(geo, { style: f => ({ color: '#fff', weight: 2, fillColor: coul(d.provinces.find(p => p.nom === f.properties.nom).v), fillOpacity: 1, className: 'bat' }), onEachFeature: (f, k) => k.on('click', () => choisir('province', f.properties.nom)) }).addTo(calque);
     for (const l of d.lieux) if (l.v && (l.t === 'ville' ? z >= 7 : z >= 11)) L.circleMarker([l.la, l.lo], { radius: 9, color: '#fff', weight: 2.5, fillColor: coul(l.v), fillOpacity: 1 }).on('click', () => choisir('lieu', l.id)).addTo(calque);
     if (z < 7) for (const f of geo.features) { const v = d.provinces.find(p => p.nom === f.properties.nom).v; L.marker([f.properties.y, f.properties.x], { interactive: false, icon: L.divIcon({ className: 'nom-prov', html: `<b>${esc(f.properties.nom)}</b><small>${esc(d.textes[v])}</small>`, iconSize: [112, 40] }) }).addTo(calque); }
+    const hf = d.vogue && z < 9 && geo.features.find(x => x.properties.nom === d.vogue.nom); if (hf) { holo.maj(d.vogue, d.vogue.dit); L.marker([hf.properties.y, hf.properties.x], { interactive: false, zIndexOffset: 1000, icon: L.divIcon({ className: '', html: holo.el, iconSize: [0, 0], iconAnchor: [66, 181] }) }).addTo(calque); }
     for (const p of d.projets) L.marker([p.la, p.lo], { alt: p.n, title: p.n, icon: L.divIcon({ className: 'projet', html: '<i></i>', iconSize: [32, 32] }) }).on('click', () => choisir('projet', p.n)).addTo(calque);
   };
   c.on('zoomend', dessiner);
-  return { remove: () => c.remove(), actualiser: dessiner, aller: (lo, la, z) => c.setView([la, lo], z), pays: () => c.fitBounds(cadre) };
+  return { remove: () => { holo.stop(); c.remove(); }, actualiser: dessiner, aller: (lo, la, z) => c.setView([la, lo], z), pays: () => c.fitBounds(cadre) };
 }
 function carteSimple(f) {
   const c = L.map('plan', { scrollWheelZoom: false }).setView([f.lat, f.lon], f.type === 'ville' ? 13 : 15);

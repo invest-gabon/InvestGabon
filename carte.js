@@ -166,7 +166,7 @@ const Cartes = (() => {
       const b = e.target.closest('button'); if (!b) return; const oui = b.dataset.d === '3'; if (oui === !!c.trois) return;
       choix3D.garder(oui); await c.stylePret; c.libre = true; relief(c, oui); c.easeTo({ pitch: oui ? o.pente : 0, bearing: oui ? -18 : 0, duration: MOUV.matches ? 0 : 1100 });
     };
-    c.addControl({ onAdd: () => q, onRemove: () => q.remove() }, 'top-left');
+    c.addControl({ onAdd: () => q, onRemove: () => q.remove() }, o.bas ? 'bottom-right' : 'top-left');
     c.on('zoom', () => { if (c.trois && c.terrain) c.terrain.exaggeration = ampleur(c.getZoom()); });
     for (const n of ['pointerdown', 'wheel', 'touchstart']) c.getCanvasContainer().addEventListener(n, () => { c.libre = true; }, { passive: true });
     c.once('remove', () => { c.fini = true; cancelAnimationFrame(c.image3D); });
@@ -245,13 +245,68 @@ const Cartes = (() => {
     };
   }
 
+  /* ---- Hologramme : une flèche plantée dans la province la plus active, et au-dessus une sphère bleue qui tourne avec l'activité en vogue ---- */
+  function hologramme(toucher) {
+    const R = 45, C = 54, PR = Math.min(3, Math.max(2, devicePixelRatio || 1)), TOUR = 8000, INCL = .34, W = Math.round(2 * Math.PI * R), H = 24;
+    const el = document.createElement('div'); el.className = 'holo';
+    el.innerHTML = `<div class="holo-in"><svg class="holo-sol" viewBox="0 0 132 168" aria-hidden="true"><defs><linearGradient id="holo-f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6EA3F5" stop-opacity=".75"/><stop offset="1" stop-color="#6EA3F5" stop-opacity=".12"/></linearGradient></defs>
+      <ellipse class="holo-onde" cx="66" cy="160" rx="22" ry="7"/><ellipse class="holo-onde deux" cx="66" cy="160" rx="22" ry="7"/><path class="holo-rayon" d="M66 158L24 70H108Z" fill="url(#holo-f)"/>
+      <g class="holo-fleche"><path d="M58 116h16v22h12L66 161 46 138h12z" fill="#F2B51D" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 118h6.500v22h8L66 157z" fill="#C98A00" opacity=".55"/></g></svg>
+      <canvas width="${C * 2 * PR}" height="${C * 2 * PR}" aria-hidden="true"></canvas><button type="button"><span></span></button></div>`;
+    const g = el.querySelector('canvas').getContext('2d'), b = el.querySelector('button'), nom = b.firstChild, bande = document.createElement('canvas'), k = bande.getContext('2d');
+    let noms = [], etiquette = '', n = 0, t0 = performance.now(), im = 0, dernier = 0, vu = true, fini = false;
+    b.onclick = e => { e.stopPropagation(); toucher(); };
+    /* Le nom est écrit sur une bande qui fait le tour de l'équateur */
+    function ecrire() {
+      const x = noms[n] || ''; nom.textContent = x; bande.width = W * PR; bande.height = H * PR; k.setTransform(PR, 0, 0, PR, 0, 0); k.textBaseline = 'middle'; k.textAlign = 'center'; k.fillStyle = '#fff';
+      let c = 17; const f = () => { k.font = `700 ${c}px 'Space Grotesk',system-ui,sans-serif`; return k.measureText(x).width; }; while (f() > W - 30 && c > 11) c--;
+      // Nom court : « En vogue » remplit l'autre côté de la sphère
+      const l = f(), reste = W - l, plus = reste > 84, m = plus ? l / 2 + 13 : W / 2;
+      k.fillText(x, m, H / 2 + 1); k.fillStyle = '#F2C33D'; const rond = u => { k.beginPath(); k.arc(u, H / 2, 3, 0, 7); k.fill(); };
+      if (plus) { k.font = "700 14px 'Space Grotesk',system-ui,sans-serif"; k.fillText(etiquette, l + 26 + (reste - 26) / 2, H / 2 + 1); rond(4); rond(l + 22); } else rond(4);
+    }
+    function dessiner(a) {
+      g.setTransform(PR, 0, 0, PR, 0, 0); g.clearRect(0, 0, 2 * C, 2 * C);
+      let d = g.createRadialGradient(C, C, R * .8, C, C, C); d.addColorStop(0, 'rgba(47,125,255,.55)'); d.addColorStop(1, 'rgba(47,125,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 2 * C, 2 * C);
+      d = g.createRadialGradient(C - 15, C - 18, 4, C, C, R); d.addColorStop(0, 'rgba(122,178,255,.95)'); d.addColorStop(.45, 'rgba(38,104,214,.93)'); d.addColorStop(1, 'rgba(12,46,120,.95)'); g.fillStyle = d; g.beginPath(); g.arc(C, C, R, 0, 7); g.fill();
+      const ci = Math.cos(INCL), si = Math.sin(INCL), pt = (la, lo) => { const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo); return [C + R * x, C - R * (y * ci - z * si), y * si + z * ci]; };
+      const trait = (f, u0, u1, m) => { g.beginPath(); let leve = true; for (let i = 0; i <= m; i++) { const p = f(u0 + (u1 - u0) * i / m); if (p[2] < 0) { leve = true; continue; } leve ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); leve = false; } g.stroke(); };
+      g.lineWidth = 1; g.strokeStyle = 'rgba(190,220,255,.6)';
+      for (let i = 0; i < 12; i++) trait(u => pt(u, i * Math.PI / 6 - a), -Math.PI / 2, Math.PI / 2, 24);
+      for (const la of [-.95, -.55, .55, .95]) trait(u => pt(la, u), -Math.PI, Math.PI, 48);
+      // Bande de l'équateur, colonne par colonne : elle suit la courbure et disparaît derrière la sphère
+      for (let x = -R + 1; x < R; x += .5) {
+        const lo = Math.asin(x / R), co = Math.cos(lo), y = C + R * si * co, h = H * (.62 + .38 * co) * ci;
+        g.globalAlpha = 1; g.fillStyle = `rgba(8,34,96,${.55 + .4 * co})`; g.fillRect(C + x, y - h / 2, .8, h);
+        const u = ((((lo + a) / (2 * Math.PI)) % 1) + 1) % 1; g.globalAlpha = Math.min(1, .15 + co * 1.1); g.drawImage(bande, Math.min(bande.width - 1, Math.floor(u * bande.width)), 0, 1, bande.height, C + x, y - h / 2, .8, h);
+      }
+      g.globalAlpha = 1; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.5; g.beginPath(); g.arc(C, C, R, 0, 7); g.stroke();
+      d = g.createLinearGradient(0, C - R, 0, C - 6); d.addColorStop(0, 'rgba(255,255,255,.45)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.beginPath(); g.ellipse(C - 8, C - 26, 24, 13, -.3, 0, 7); g.fill();
+    }
+    function pas(h) {
+      im = 0; if (fini) return;
+      if (h - dernier > 30) { const u = (h - t0) / TOUR; if (u >= 1) { t0 = h; if (noms.length > 1) { n = (n + 1) % noms.length; ecrire(); } } dernier = h; dessiner(Math.PI * 2 * ((h - t0) / TOUR) + Math.PI); }
+      relancer();
+    }
+    const relancer = () => { if (!im && !fini && vu && !document.hidden && !MOUV.matches) im = requestAnimationFrame(pas); };
+    const oeil = window.IntersectionObserver ? new IntersectionObserver(l => { vu = l[l.length - 1].isIntersecting; relancer(); }) : null; if (oeil) oeil.observe(el);
+    document.addEventListener('visibilitychange', relancer);
+    // La police peut arriver après la première image
+    if (document.fonts && document.fonts.load) document.fonts.load("700 17px 'Space Grotesk'").then(() => { if (!fini && noms.length) { ecrire(); if (MOUV.matches) dessiner(Math.PI); } }).catch(() => {});
+    return {
+      el,
+      maj(v, dit) { if (noms.join() !== v.noms.join()) { noms = v.noms; etiquette = v.etiquette; n = 0; t0 = performance.now(); ecrire(); dessiner(Math.PI); } b.setAttribute('aria-label', dit); relancer(); },
+      stop() { fini = true; cancelAnimationFrame(im); if (oeil) oeil.disconnect(); document.removeEventListener('visibilitychange', relancer); }
+    };
+  }
+
   /* ---- Carte nationale des opportunités ----
      d = { provinces: [{nom, v}], lieux: [{id, n, t, lo, la, v}], projets: [...], textes: {1,2,3} } ; v = niveau 1 à 3, 0 = non noté */
   async function nationale(boite, donner, choisir, tx) {
     const [geo] = await Promise.all([fetch('provinces.geojson').then(r => { if (!r.ok) throw new Error('RESEAU'); return r.json(); }), charger()]);
     if (!boite.isConnected) return null;
-    const c = creer(boite, { sat: false, pente: 36, centre: [11.6, -.8], zoom: 5.4 }, tx), noms = {}, projets = [];
-    const cadre = [[8.6, -4.05], [14.6, 2.4]]; c.fitBounds(cadre, { padding: 14, duration: 0 });
+    const c = creer(boite, { sat: false, bas: true, pente: 36, centre: [11.6, -.8], zoom: 5.4 }, tx), noms = {}, projets = [];
+    const cadre = [[8.6, -4.05], [14.6, 2.4]], marge = () => ({ top: Math.min(130, Math.round(boite.clientHeight * .22)), bottom: 14, left: 14, right: 14 }); c.fitBounds(cadre, { padding: marge(), duration: 0 });
     const rangs = {}; [...geo.features].sort((a, b) => b.properties.y - a.properties.y).forEach((f, i) => { rangs[f.properties.nom] = i; });
     const zones = d => ({ ...geo, features: geo.features.map(f => ({ ...f, properties: { nom: f.properties.nom, i: rangs[f.properties.nom], v: (d.provinces.find(p => p.nom === f.properties.nom) || {}).v || 0 } })) });
     const points = d => ({ type: 'FeatureCollection', features: d.lieux.map(l => ({ type: 'Feature', properties: { id: l.id, t: l.t, v: l.v }, geometry: { type: 'Point', coordinates: [l.lo, l.la] } })) });
@@ -277,6 +332,9 @@ const Cartes = (() => {
       e.onclick = ev => { ev.stopPropagation(); choisir('projet', p.n); };
       projets.push(e); new maplibregl.Marker({ element: e, anchor: 'left', offset: [-9, 0] }).setLngLat([p.lo, p.la]).addTo(c);
     }
+    const holo = hologramme(() => d.vogue && choisir('province', d.vogue.nom)), borne = new maplibregl.Marker({ element: holo.el, anchor: 'bottom', offset: [0, -13] });
+    const viser = () => { const f = d.vogue && geo.features.find(x => x.properties.nom === d.vogue.nom); if (!f) { borne.remove(); return; } holo.maj(d.vogue, d.vogue.dit); borne.setLngLat([f.properties.x, f.properties.y]).addTo(c); };
+    holo.el.classList.toggle('petit', boite.clientHeight < 500); viser(); c.once('remove', () => holo.stop());
     // En plein écran, la carte du pays passe en relief si le téléphone le permet
     const plein = () => { if (document.fullscreenElement && !c.trois && auto3D()) { relief(c, true); c.easeTo({ pitch: 36, bearing: -12, duration: MOUV.matches ? 0 : 1400 }); } };
     document.addEventListener('fullscreenchange', plein); c.once('remove', () => document.removeEventListener('fullscreenchange', plein));
@@ -297,10 +355,10 @@ const Cartes = (() => {
     if (!MOUV.matches) minuteur = setInterval(lever, 110); else c.setPaintProperty('z-fond', 'fill-opacity', .62);
     return {
       remove: () => { clearInterval(minuteur); c.remove(); },
-      actualiser() { d = donner(); c.getSource('zones').setData(zones(d)); c.getSource('points').setData(points(d)); habiller(); },
+      actualiser() { d = donner(); c.getSource('zones').setData(zones(d)); c.getSource('points').setData(points(d)); habiller(); viser(); },
       aller: (lo, la, z) => c.flyTo({ center: [lo, la], zoom: z, duration: MOUV.matches ? 0 : 1200 }),
-      pays: () => c.fitBounds(cadre, { padding: 14, pitch: c.trois ? 36 : 0, bearing: c.trois ? -12 : 0, duration: MOUV.matches ? 0 : 900 })
+      pays: () => c.fitBounds(cadre, { padding: marge(), pitch: c.trois ? 36 : 0, bearing: c.trois ? -12 : 0, duration: MOUV.matches ? 0 : 900 })
     };
   }
-  return { fiche, nationale, COUL, CATS, eclaircir };
+  return { fiche, nationale, hologramme, COUL, CATS, eclaircir };
 })();
