@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.25.1';
+const APP_VERSION = '3.26.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -21,11 +21,11 @@ const T = {
   integreA: ["Ouvrez-le dans Chrome, puis touchez de nouveau « Télécharger l'application ».", 'Open it in Chrome, then tap “Download the app” again.'], integreI: ["Ouvrez-le dans Safari, puis touchez de nouveau « Télécharger l'application ».", 'Open it in Safari, then tap “Download the app” again.'],
   creer: ['Créer un compte', 'Create account'], connecter: ['Se connecter', 'Sign in'], bienvenue: ['Repérez où lancer votre activité au Gabon', 'See where to start your business in Gabon'],
   bienvenueP: ["9 provinces, leurs chefs-lieux et leurs quartiers : vue satellite, itinéraire, population et commerces déjà présents.", 'All 9 provinces, their capitals and neighbourhoods: satellite view, route, population and existing businesses.'],
-  nomC: ['Nom et prénom', 'Full name'], nomAide: ['Il apparaît seulement chez le gestionnaire de l\'application.', 'Only the app manager can see it.'], nomT: ['Quel est votre nom ?', 'What is your name?'], nomP: ['Votre compte n\'a pas encore de nom. Indiquez-le pour que nous puissions suivre vos paiements.', 'Your account has no name yet. Add it so we can follow up on your payments.'], nomB: ['Enregistrer', 'Save'], nomOk: ['Merci, votre nom est enregistré.', 'Thank you, your name is saved.'], plusTard: ['Plus tard', 'Later'], NOM_INVALIDE: ['Indiquez votre nom et votre prénom.', 'Enter your full name.'], clients: ['Clients', 'Clients'], passer: ['Toucher pour passer', 'Tap to skip'],
-  tel: ['Numéro de téléphone', 'Phone number'], telAide: ['Exemple : 077 12 34 56. Hors du Gabon, commencez par + et l\'indicatif du pays.', 'Example: 077 12 34 56. Outside Gabon, start with + and the country code.'], mdp: ['Mot de passe', 'Password'], mdpAide: ['8 caractères au minimum. Notez-le : il ne peut pas être renvoyé par SMS.', 'At least 8 characters. Write it down: it cannot be sent by SMS.'], voir: ['Afficher', 'Show'], cacher: ['Masquer', 'Hide'],
+  clients: ['Clients', 'Clients'], passer: ['Toucher pour passer', 'Tap to skip'],
+  tel: ['Numéro de téléphone', 'Phone number'], telMM: ['Numéro Airtel Money ou Moov Money', 'Airtel Money or Moov Money number'], telMMAide: ['Exemple : 077 12 34 56 (Airtel) ou 066 12 34 56 (Moov).', 'Example: 077 12 34 56 (Airtel) or 066 12 34 56 (Moov).'], NUMERO_MOBILE_MONEY: ['Entrez un numéro gabonais Airtel Money (07…) ou Moov Money (06…).', 'Enter a Gabonese Airtel Money (07…) or Moov Money (06…) number.'], telAide: ['Exemple : 077 12 34 56. Hors du Gabon, commencez par + et l\'indicatif du pays.', 'Example: 077 12 34 56. Outside Gabon, start with + and the country code.'], mdp: ['Mot de passe', 'Password'], mdpAide: ['8 caractères au minimum. Notez-le : il ne peut pas être renvoyé par SMS.', 'At least 8 characters. Write it down: it cannot be sent by SMS.'], voir: ['Afficher', 'Show'], cacher: ['Masquer', 'Hide'],
   accord: ["J'accepte que mon numéro serve à gérer mon compte.", 'I agree that my number is used to manage my account.'], confid: ['Lire la confidentialité', 'Read the privacy notice'],
   confidT: ['Confidentialité', 'Privacy'],
-  confidP: ["<p>Responsable des données : ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>Nous enregistrons votre nom, votre numéro, votre mot de passe chiffré, la date de vos visites, les lieux consultés, vos forfaits et vos paiements déclarés. Un code tiré au hasard sur votre téléphone sert à limiter un forfait à un seul appareil. Le gestionnaire de l'application les voit pour suivre les comptes et les paiements.</p><p>L'idée d'activité que vous écrivez reste sur votre téléphone. Si vous touchez « Envoyer mon idée », le gestionnaire la reçoit avec votre nom et votre numéro. L'activité et la province choisies sont envoyées à notre serveur pour trouver les zones, sans être enregistrées.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri, le plan d'OpenFreeMap et le relief d'Amazon (Terrain Tiles).</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>Data controller: ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>We store your name, your number, your encrypted password, the dates of your visits, the places you open and the payments you declare. The app manager sees them to follow up on accounts and payments.</p><p>The business idea you write stays on your phone. If you tap “Send my idea”, the manager receives it with your name and number. The business type and province you choose are sent to our server to find areas, and are not stored.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri, the map from OpenFreeMap and the relief from Amazon (Terrain Tiles).</p><p>You can delete your account and data at any time in the Account tab.</p>'],
+  confidP: ["<p>Responsable des données : ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>Nous ne demandons pas votre nom. Nous enregistrons votre numéro, votre mot de passe chiffré, la date de vos visites, les lieux consultés, vos forfaits et vos paiements déclarés. Un code tiré au hasard sur votre téléphone sert à limiter un forfait à un seul appareil. Le gestionnaire de l'application les voit pour suivre les comptes et les paiements. Quand vous payez, le SMS de confirmation de l'opérateur peut contenir le nom de votre compte Mobile Money. Un nom donné lors d'une ancienne inscription reste enregistré jusqu'à la suppression du compte.</p><p>L'idée d'activité que vous écrivez reste sur votre téléphone. Si vous touchez « Envoyer mon idée », le gestionnaire la reçoit avec votre numéro. L'activité et la province choisies sont envoyées à notre serveur pour trouver les zones, sans être enregistrées.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri, le plan d'OpenFreeMap et le relief d'Amazon (Terrain Tiles).</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>Data controller: ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>We do not ask for your name. We store your number, your encrypted password, the dates of your visits, the places you open and the payments you declare. The app manager sees them to follow up on accounts and payments. When you pay, the operator\'s confirmation SMS may contain the name on your Mobile Money account. A name given at an earlier sign-up is kept until the account is deleted.</p><p>The business idea you write stays on your phone. If you tap “Send my idea”, the manager receives it with your number. The business type and province you choose are sent to our server to find areas, and are not stored.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri, the map from OpenFreeMap and the relief from Amazon (Terrain Tiles).</p><p>You can delete your account and data at any time in the Account tab.</p>'],
   TELEPHONE_INVALIDE: ['Ce numéro n\'est pas valide. Vérifiez les chiffres.', 'This number is not valid. Check the digits.'], MOT_DE_PASSE_COURT: ['Le mot de passe doit avoir 8 caractères au minimum.', 'The password needs at least 8 characters.'], MOT_DE_PASSE_FAIBLE: ['Ce mot de passe est trop facile à deviner. Choisissez-en un autre.', 'This password is too easy to guess. Choose another one.'], ACCORD_REQUIS: ['Cochez la case pour continuer.', 'Tick the box to continue.'],
   DEJA_INSCRIT: ['Ce numéro a déjà un compte. Touchez « Se connecter ».', 'This number already has an account. Tap “Sign in”.'], TROP_ESSAIS: ['Trop d\'essais. Réessayez dans une heure.', 'Too many attempts. Try again in an hour.'], IDENTIFIANTS: ['Numéro ou mot de passe incorrect.', 'Wrong number or password.'], RESEAU: ['Pas de connexion. Vérifiez votre réseau et réessayez.', 'No connection. Check your network and try again.'], ERREUR: ['Une erreur est survenue. Réessayez dans un instant.', 'Something went wrong. Try again in a moment.'],
   gpsT: ['Activez la localisation', 'Turn on location'], gpsP: ["L'application en a besoin pour tracer l'itinéraire entre vous et le lieu choisi. Votre position n'est pas enregistrée.", 'The app needs it to draw the route between you and the place you choose. Your location is not stored.'], gpsB: ['Activer la localisation', 'Turn on location'], gpsC: ['Recherche de votre position…', 'Finding your location…'],
@@ -238,21 +238,20 @@ function normaliser(brut) {
   if (d.startsWith('241')) { const r = d.slice(3).replace(/^0/, ''); return /^[1-9]\d{7}$/.test(r) ? '241' + r : null; }
   return /^[1-9]\d{9,14}$/.test(d) ? d : null;
 }
-let nomSaisi = '';
-const nomPropre = v => { const n = v.trim().replace(/\s+/g, ' '); return n.length >= 2 && n.length <= 60 && /\p{L}{2}/u.test(n) ? n : null; };
+/** Inscription : numéro gabonais Airtel Money (07) ou Moov Money (06). La connexion accepte aussi les anciens numéros. */
+const mobileMoney = tel => /^241[67]\d{7}$/.test(tel);
 function vueConnexion(entre) {
   const c = mode === 'creer';
   poser(`<h2 class="titre">${t('bienvenue')}</h2><p class="sous">${t('bienvenueP')}</p>
   <form class="carte form" id="f-cnx" novalidate>
     <div class="bascule"><button type="button" data-mode="creer" aria-pressed="${c}">${t('creer')}</button><button type="button" data-mode="connecter" aria-pressed="${!c}">${t('connecter')}</button></div>
-    ${c ? `<div class="field"><label for="nom">${t('nomC')}</label><input id="nom" type="text" autocomplete="name" maxlength="60" required><p class="aide">${t('nomAide')}</p></div>` : ''}
-    <div class="field"><label for="tel">${t('tel')}</label><input id="tel" type="${c ? 'tel' : 'text'}" inputmode="${c ? 'tel' : 'text'}" autocomplete="username" autocapitalize="none" required><p class="aide">${t('telAide')}</p></div>
+    <div class="field"><label for="tel">${t(c ? 'telMM' : 'tel')}</label><input id="tel" type="${c ? 'tel' : 'text'}" inputmode="${c ? 'tel' : 'text'}" autocomplete="username" autocapitalize="none" required><p class="aide">${t(c ? 'telMMAide' : 'telAide')}</p></div>
     <div class="field"><label for="mdp">${t('mdp')}</label><input id="mdp" type="password" autocomplete="${c ? 'new-password' : 'current-password'}" required><p class="aide">${c ? t('mdpAide') + ' ' : ''}<button type="button" class="lien" id="voir-mdp">${t('voir')}</button></p></div>
     ${c ? `<label class="case"><input type="checkbox" id="accord"><span>${t('accord')} <button type="button" class="lien" id="confid">${t('confid')}</button></span></label>` : `<p class="aide" style="margin-bottom:14px">${t('oubli')}</p>`}
     <button class="btn btn-primary" id="b-cnx">${t(mode)}</button><p class="erreur" id="err" role="alert"></p>
   </form>${presentation()}${pied()}`, entre);
   $('b-ml').onclick = mentionsLegales;
-  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { const v = $('tel').value, n = $('nom') ? $('nom').value : nomSaisi; nomSaisi = n; mode = b.dataset.mode; vueConnexion(false); $('tel').value = v; if ($('nom')) $('nom').value = n; });
+  document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { const v = $('tel').value; mode = b.dataset.mode; vueConnexion(false); $('tel').value = v; });
   $('voir-mdp').onclick = () => { const m = $('mdp'), vu = m.type === 'text'; m.type = vu ? 'password' : 'text'; $('voir-mdp').textContent = t(vu ? 'voir' : 'cacher'); };
   if (c) $('confid').onclick = confidentialite;
   $('f-cnx').onsubmit = connexion;
@@ -266,13 +265,12 @@ async function connexion(e) {
   err(''); $('err').textContent = '';
   const tel = admin ? null : normaliser(brut);
   if (!admin && !tel) return err('TELEPHONE_INVALIDE');
-  const nom = mode === 'creer' ? nomPropre($('nom').value) : null;
-  if (mode === 'creer') { if (!nom) return err('NOM_INVALIDE'); if (mdp.length < 8) return err('MOT_DE_PASSE_COURT'); if (!$('accord').checked) return err('ACCORD_REQUIS'); }
+  if (mode === 'creer') { if (admin || !mobileMoney(tel)) return err('NUMERO_MOBILE_MONEY'); if (mdp.length < 8) return err('MOT_DE_PASSE_COURT'); if (!$('accord').checked) return err('ACCORD_REQUIS'); }
   if (!sb) return err('RESEAU');
   const b = $('b-cnx'); b.disabled = true; b.textContent = t('chargement');
   try {
     if (mode === 'creer') {
-      const r = await fetch(URL_SB + '/functions/v1/inscription', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE_SB }, body: JSON.stringify({ nom, telephone: tel, mot_de_passe: mdp, accord: true }) });
+      const r = await fetch(URL_SB + '/functions/v1/inscription', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE_SB }, body: JSON.stringify({ telephone: tel, mot_de_passe: mdp, accord: true }) });
       const j = await r.json(); if (j.code !== 'OK') throw new Error(j.code);
     }
     const { data, error } = await sb.auth.signInWithPassword({ email: admin ? brut : `tel${tel}@invest-gabon.invalid`, password: mdp });
@@ -487,12 +485,12 @@ const etatClient = c => +c.paye > 0 ? 'paye' : c.attente ? 'attente' : c.lieux.l
 const ETATS = { paye: 'A payé', attente: 'Paiement à vérifier', gratuit: 'A consulté sans payer', rien: 'Compte créé, rien consulté' };
 function carteClient(c) {
   const e = etatClient(c);
-  return `<article class="client"><div class="tete"><b>${c.nom ? esc(c.nom) : 'Nom non renseigné'}</b><span class="etat ${e}">${ETATS[e]}</span></div>
-  <p>${esc(telLisible(c.tel))}${+c.paye ? ` · <strong>${nb(c.paye)} FCFA payés</strong>` : ''}</p>
+  return `<article class="client"><div class="tete"><b>${esc(c.nom || telLisible(c.tel))}</b><span class="etat ${e}">${ETATS[e]}</span></div>
+  ${c.nom || +c.paye ? `<p>${[c.nom ? esc(telLisible(c.tel)) : '', +c.paye ? `<strong>${nb(c.paye)} FCFA payés</strong>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
   <small>Compte créé le ${heure(c.cree)}<br>Dernière visite : ${c.vu ? heure(c.vu) : 'inconnue'}${c.visites > 1 ? ` · ${nb(c.visites)} visites` : ''}</small>
   ${c.lieux.length ? `<details class="suite"><summary class="lien">${c.lieux.length} lieu${c.lieux.length > 1 ? 'x' : ''} consulté${c.lieux.length > 1 ? 's' : ''}</summary><ul>${c.lieux.map(l => `<li><b>${esc(l.n)}</b> (${esc(l.p)})<br><small>${heure(l.le)} · ${l.m ? nb(l.m) + ' FCFA' + (l.f ? ' · ' + esc(l.f) : '') + (l.t && l.t.slice(-8) !== c.tel.slice(-8) ? ' · payé avec ' + esc(telLisible(l.t)) : '') : 'gratuit'}</small></li>`).join('')}</ul></details>` : ''}
   ${(c.forfaits || []).length ? `<details class="suite"><summary class="lien">${c.forfaits.length} forfait${c.forfaits.length > 1 ? 's' : ''}</summary><ul>${c.forfaits.map(x => `<li><b>${esc(x.n)}</b> · ${x.en_cours ? 'en cours' : x.debut ? 'terminé' : 'pas encore commencé'}<br><small>${heure(x.le)} · ${nb(x.m)} FCFA · ${esc(x.f)}${x.t && x.t.slice(-8) !== c.tel.slice(-8) ? ' · payé avec ' + esc(telLisible(x.t)) : ''}${x.debut ? `<br>${x.lieux.length ? 'Lieux vus : ' + esc(x.lieux.join(', ')) : 'Aucun lieu vu'} · ${x.pdf} PDF` : ''}</small></li>`).join('')}</ul></details>` : ''}
-  <div class="btns"><a class="btn btn-secondary" href="tel:+${esc(c.tel)}">Appeler</a><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/${esc(c.tel)}">WhatsApp</a><button type="button" class="btn btn-secondary" data-nommer="${esc(c.id)}">${c.nom ? 'Corriger le nom' : 'Ajouter le nom'}</button></div></article>`;
+  <div class="btns"><a class="btn btn-secondary" href="tel:+${esc(c.tel)}">Appeler</a><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/${esc(c.tel)}">WhatsApp</a></div></article>`;
 }
 async function vueClients(entre) {
   const dessiner = e => {
@@ -500,12 +498,11 @@ async function vueClients(entre) {
     const liste = () => { const q = sansAccent(clientQ.trim()), ch = q.replace(/\D/g, '').replace(/^0/, ''); const l = clients.filter(c => (!clientFiltre || etatClient(c) === clientFiltre) && (!q || sansAccent(c.nom || '').includes(q) || (ch.length > 1 && c.tel.includes(ch)))); return l.length ? l.map(carteClient).join('') : `<p class="vide">Aucun compte pour ce choix.</p>`; };
     poser(`${note()}<h2 class="titre">Clients</h2><p class="sous">Toutes les personnes qui ont créé un compte. Vous seul voyez cette rubrique.</p><div id="l-idees"></div>
     <div class="duo" style="margin:0 0 18px"><div class="kpi"><b>${nb(clients.length)}</b><span>comptes créés</span></div><div class="kpi"><b>${nb(n('paye'))}</b><span>ont payé</span></div><div class="kpi"><b>${nb(n('gratuit') + n('rien') + n('attente'))}</b><span>n'ont pas encore payé</span></div><div class="kpi"><b>${nb(clients.reduce((a, c) => a + +c.paye, 0))}</b><span>FCFA payés</span></div></div>
-    <input class="recherche" id="q-client" type="search" placeholder="Chercher un nom ou un numéro" aria-label="Chercher un nom ou un numéro" value="${esc(clientQ)}">
+    <input class="recherche" id="q-client" type="search" placeholder="Chercher un numéro" aria-label="Chercher un numéro" value="${esc(clientQ)}">
     <div class="quartiers" id="f-client">${[['', 'Tous', clients.length], ...Object.keys(ETATS).map(k => [k, ETATS[k], n(k)])].filter(x => !x[0] || x[2] || x[0] === clientFiltre).map(([k, x, q]) => `<button type="button" class="puce ${k === clientFiltre ? 'ouvert' : ''}" data-f="${k}" aria-pressed="${k === clientFiltre}">${x} (${q})</button>`).join('')}</div>
     <div id="l-clients">${liste()}</div>`, e); chargerIdees();
     $('q-client').oninput = x => { clientQ = x.target.value; $('l-clients').innerHTML = liste(); };
     $('f-client').onclick = x => { const b = x.target.closest('[data-f]'); if (!b) return; clientFiltre = b.dataset.f; $('f-client').querySelectorAll('button').forEach(y => { y.classList.toggle('ouvert', y === b); y.setAttribute('aria-pressed', y === b); }); $('l-clients').innerHTML = liste(); };
-    $('l-clients').onclick = x => { const b = x.target.closest('[data-nommer]'); if (!b) return; const c = clients.find(y => y.id === b.dataset.nommer); demanderNom('Nom de ce client', telLisible(c.tel), c.nom || '', async v => { const { error } = await sb.rpc('admin_nommer', { p_user: c.id, p_nom: v }); if (!error) { c.nom = v; if ($('l-clients')) $('l-clients').innerHTML = liste(); } return error; }, 'Nom enregistré.'); };
   };
   if (clients) dessiner(entre); else poser(`<h2 class="titre">Clients</h2><p class="vide">${t('chargement')}</p>`, entre);
   const { data, error } = await sb.rpc('admin_clients').then(x => x, e => ({ error: e }));
@@ -515,21 +512,10 @@ async function vueClients(entre) {
   const actif = document.activeElement && document.activeElement.id === 'q-client'; clients = data; dessiner(false);
   if (actif) { const i = $('q-client'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
 }
-/** Fenêtre de saisie d'un nom. L'envoi renvoie une erreur ou rien. */
-function demanderNom(titre, texte, valeur, envoyer, ok) {
-  dialogue(titre, `<p>${esc(texte)}</p><form id="f-nom"><div class="field"><label for="d-nom">${t('nomC')}</label><input id="d-nom" type="text" maxlength="60" autocomplete="off" value="${esc(valeur)}"></div><p class="erreur" id="e-nom" role="alert"></p><button class="btn btn-primary" id="b-nom">${t('nomB')}</button></form>`, [[t('plusTard')]]);
-  $('dlg-boutons').querySelector('button').className = 'btn btn-secondary';
-  $('f-nom').onsubmit = async e => { e.preventDefault(); const v = nomPropre($('d-nom').value); if (!v) { $('e-nom').textContent = t('NOM_INVALIDE'); return; } $('b-nom').disabled = true; let x; try { x = await envoyer(v); } catch (y) { x = y; } if (x) { if ($('e-nom')) { $('e-nom').textContent = t(code(x)); $('b-nom').disabled = false; } return; } $('dialogue').close(); toast(ok); };
-}
-/** Compte la visite, et demande une fois par visite le nom des anciens comptes. */
+/** Compte la visite. Aucun nom n'est demandé. */
 async function signalerVisite() {
   if (!cat || cat.admin) return;
-  try {
-    const { data, error } = await sb.rpc('visite'); if (error || !data || data.nom || !session) return;
-    let deja = false; try { deja = !!sessionStorage.getItem('ig-nom'); sessionStorage.setItem('ig-nom', '1'); } catch { /* stockage indisponible */ }
-    if (deja || $('dialogue').open) return;
-    demanderNom(t('nomT'), t('nomP'), '', async v => (await sb.rpc('definir_nom', { p_nom: v })).error, t('nomOk'));
-  } catch { /* hors ligne */ }
+  try { await sb.rpc('visite'); } catch { /* hors ligne */ }
 }
 function vueMesLieux(entre) {
   const l = [...cat.attente, ...cat.ouverts].map(lieu).filter(Boolean);
@@ -543,7 +529,7 @@ Object.assign(T, {
   idQ: ['Votre idée', 'Your idea'], idEx: ['Exemple : vendre du poisson fumé', 'Example: sell smoked fish'], idB: ['Votre budget en FCFA (facultatif)', 'Your budget in FCFA (optional)'], idP: ['Où voulez-vous vous installer ?', 'Where do you want to set up?'], idPt: ['Partout au Gabon', 'Anywhere in Gabon'], idBtn: ['Trouver ma zone', 'Find my area'],
   idPriv: ['Votre idée reste sur votre téléphone. Personne d\'autre ne la voit, sauf si vous choisissez de l\'envoyer.', 'Your idea stays on your phone. Nobody else sees it unless you choose to send it.'],
   idC: ['Quelle est votre activité ?', 'What is your business?'], idCp: ['Touchez celle qui correspond à votre idée.', 'Tap the one that matches your idea.'], idCn: ['Nous n\'avons pas reconnu cette activité. Choisissez la plus proche dans la liste.', 'We did not recognise this business. Choose the closest one from the list.'], idAu: ['Autre activité', 'Other business'], idAuC: ['Choisir dans la liste', 'Choose from the list'],
-  idE: ['Mon activité n\'est pas dans la liste', 'My business is not in the list'], idEp: ['Envoyez votre idée au gestionnaire d\'Invest Gabon pour qu\'il étudie son ajout. Il verra votre texte, votre budget, votre province, votre nom et votre numéro.', 'Send your idea to the Invest Gabon manager, who will consider adding it. They will see your text, budget, province, name and number.'], idEb: ['Envoyer mon idée', 'Send my idea'], idEok: ['Idée envoyée. Merci !', 'Idea sent. Thank you!'],
+  idE: ['Mon activité n\'est pas dans la liste', 'My business is not in the list'], idEp: ['Envoyez votre idée au gestionnaire d\'Invest Gabon pour qu\'il étudie son ajout. Il verra votre texte, votre budget, votre province et votre numéro.', 'Send your idea to the Invest Gabon manager, who will consider adding it. They will see your text, budget, province and number.'], idEb: ['Envoyer mon idée', 'Send my idea'], idEok: ['Idée envoyée. Merci !', 'Idea sent. Thank you!'],
   idR: ['Où lancer votre activité', 'Where to launch your business'], idM: ['Meilleure zone trouvée', 'Best area found'], idMp: ['Province : {p}', 'Province: {p}'], idLibre: ['Gratuit', 'Free'], idPq: ['Le marché au Gabon', 'The market in Gabon'],
   idBas: ['Aucune zone n\'est notée « Attrayante » ici pour cette activité. Essayez « Partout au Gabon », ou une autre activité.', 'No area is rated “Attractive” here for this business. Try “Anywhere in Gabon”, or another business.'], idZ0: ['Cette activité n\'est pas encore notée par zone. Comparez les lieux vous-même avant de choisir.', 'This business is not scored by area yet. Compare places yourself before choosing.'],
   idRes: ['Certaines activités de ce secteur sont réservées aux Gabonais.', 'Some activities in this sector are reserved for Gabonese nationals.'], idReg0: ['Aucune règle propre à cette activité dans nos relevés. Vérifiez auprès de la mairie et de l\'ANPI-Gabon.', 'No rule specific to this business in our records. Check with the town hall and ANPI-Gabon.'],
@@ -780,7 +766,7 @@ async function pdfIdee(r) {
 /** Administrateur : idées envoyées par les clients dont l'activité n'est pas dans la liste. */
 async function chargerIdees() {
   const { data, error } = await sb.rpc('admin_idees').then(x => x, e => ({ error: e })), z = $('l-idees'); if (!z || error) return;
-  z.innerHTML = data.length ? `<h3 class="sec">Idées reçues (${data.length})</h3>${data.map(x => `<article class="client"><div class="tete"><b>${esc(x.nom || 'Nom non renseigné')}</b><span class="etat">${heure(x.le)}</span></div><p>${esc(x.texte)}</p><small>${esc(x.province || 'Partout au Gabon')}${x.budget == null ? '' : ' · budget ' + nb(x.budget) + ' FCFA'} · ${esc(telLisible(x.tel))}</small><div class="btns"><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/${esc(x.tel)}">WhatsApp</a><button type="button" class="btn btn-secondary" data-idee="${x.id}">Idée traitée</button></div></article>`).join('')}<h3 class="sec">Comptes</h3>` : '';
+  z.innerHTML = data.length ? `<h3 class="sec">Idées reçues (${data.length})</h3>${data.map(x => `<article class="client"><div class="tete"><b>${esc(x.nom || 'Idée d\'un client')}</b><span class="etat">${heure(x.le)}</span></div><p>${esc(x.texte)}</p><small>${esc(x.province || 'Partout au Gabon')}${x.budget == null ? '' : ' · budget ' + nb(x.budget) + ' FCFA'} · ${esc(telLisible(x.tel))}</small><div class="btns"><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/${esc(x.tel)}">WhatsApp</a><button type="button" class="btn btn-secondary" data-idee="${x.id}">Idée traitée</button></div></article>`).join('')}<h3 class="sec">Comptes</h3>` : '';
   z.querySelectorAll('[data-idee]').forEach(b => { b.onclick = async () => { b.disabled = true; const { error: e } = await sb.rpc('admin_idee_traitee', { p_id: +b.dataset.idee }).then(x => x, q => ({ error: q })); if (e) { toast(t(code(e))); b.disabled = false; } else chargerIdees(); }; });
 }
 
