@@ -245,57 +245,66 @@ const Cartes = (() => {
     };
   }
 
-  /* ---- Hologramme : une flèche plantée dans la province la plus active, et au-dessus une sphère bleue qui tourne avec l'activité en vogue ---- */
+  /* ---- Hologramme : une flèche plantée dans la province la plus active. Au-dessus, un champ lumineux transparent
+     dessine cette province en volume et tourne lentement ; on voit l'autre côté au travers. ---- */
+  const dedans = (p, l) => l.reduce((o, a, i) => { const b = l[(i + 1) % l.length]; return (a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0] ? !o : o; }, false);
+  /** Contour principal et villes d'une province, ramenés à un rayon de 1 autour de son centre. */
+  function formeProvince(f, lieux) {
+    const g = f.geometry, k = Math.cos(f.properties.y * Math.PI / 180), an = (g.type === 'Polygon' ? [g.coordinates] : g.coordinates).map(p => p[0]).sort((a, b) => b.length - a.length)[0].map(p => [p[0] * k, p[1]]);
+    const xs = an.map(p => p[0]), ys = an.map(p => p[1]), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, r = Math.max(...an.map(p => Math.hypot(p[0] - cx, p[1] - cy))) || 1;
+    const cum = [0]; for (let i = 1; i < an.length; i++) cum.push(cum[i - 1] + Math.hypot(an[i][0] - an[i - 1][0], an[i][1] - an[i - 1][1]));
+    const N = 96, contour = []; for (let i = 0, q = 1; i < N; i++) { const v = cum.at(-1) * i / N; while (q < an.length - 1 && cum[q] < v) q++; const u = (v - cum[q - 1]) / ((cum[q] - cum[q - 1]) || 1); contour.push([0, 1].map(a => (an[q - 1][a] + (an[q][a] - an[q - 1][a]) * u - (a ? cy : cx)) / r)); }
+    return { contour, villes: lieux.map(l => [(l.lo * k - cx) / r, (l.la - cy) / r]).filter(p => dedans(p, contour)) };
+  }
   function hologramme(toucher) {
-    const R = 45, C = 54, PR = Math.min(3, Math.max(2, devicePixelRatio || 1)), TOUR = 16000, INCL = .34, W = Math.round(2 * Math.PI * R), H = 24;
+    const LC = 156, HC = 122, X0 = LC / 2, Y0 = 80, R = 67, HT = 36, SI = .52, CI = .85, PR = Math.min(3, Math.max(2, devicePixelRatio || 1)), TOUR = 16000;
     const el = document.createElement('div'); el.className = 'holo';
-    el.innerHTML = `<div class="holo-in"><svg class="holo-sol" viewBox="0 0 132 168" aria-hidden="true"><defs><linearGradient id="holo-f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6EA3F5" stop-opacity=".75"/><stop offset="1" stop-color="#6EA3F5" stop-opacity=".12"/></linearGradient></defs>
-      <ellipse class="holo-onde" cx="66" cy="160" rx="22" ry="7"/><ellipse class="holo-onde deux" cx="66" cy="160" rx="22" ry="7"/><path class="holo-rayon" d="M66 158L24 70H108Z" fill="url(#holo-f)"/>
-      <g class="holo-fleche"><path d="M58 116h16v22h12L66 161 46 138h12z" fill="#F2B51D" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 118h6.500v22h8L66 157z" fill="#C98A00" opacity=".55"/></g></svg>
-      <canvas width="${C * 2 * PR}" height="${C * 2 * PR}" aria-hidden="true"></canvas><button type="button"><span></span></button></div>`;
-    const g = el.querySelector('canvas').getContext('2d'), b = el.querySelector('button'), nom = b.firstChild, bande = document.createElement('canvas'), k = bande.getContext('2d');
-    let noms = [], etiquette = '', n = 0, t0 = performance.now(), im = 0, dernier = 0, vu = true, fini = false;
+    el.innerHTML = `<div class="holo-in"><svg class="holo-sol" viewBox="0 0 156 178" aria-hidden="true"><defs><linearGradient id="holo-f" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F7DFF" stop-opacity=".6"/><stop offset="1" stop-color="#2F7DFF" stop-opacity=".06"/></linearGradient></defs>
+      <ellipse class="holo-onde" cx="78" cy="170" rx="22" ry="7"/><ellipse class="holo-onde deux" cx="78" cy="170" rx="22" ry="7"/><path class="holo-rayon" d="M78 168L16 84H140Z" fill="url(#holo-f)"/>
+      <g class="holo-fleche"><path d="M70 130h16v18h12L78 171 58 148h12z" fill="#F2B51D" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 132h6.500v18h8L78 167z" fill="#C98A00" opacity=".55"/></g></svg>
+      <canvas width="${LC * PR}" height="${HC * PR}" aria-hidden="true"></canvas><button type="button"><span></span></button></div>`;
+    const g = el.querySelector('canvas').getContext('2d'), b = el.querySelector('button'), nom = b.firstChild;
+    let cle = '', noms = [], forme = null, n = 0, t0 = performance.now(), im = 0, dernier = 0, vu = true, fini = false;
     b.onclick = e => { e.stopPropagation(); toucher(); };
-    /* Le nom est écrit sur une bande qui fait le tour de l'équateur */
-    function ecrire() {
-      const x = noms[n] || ''; nom.textContent = x; bande.width = W * PR; bande.height = H * PR; k.setTransform(PR, 0, 0, PR, 0, 0); k.textBaseline = 'middle'; k.textAlign = 'center'; k.fillStyle = '#fff';
-      let c = 17; const f = () => { k.font = `700 ${c}px 'Space Grotesk',system-ui,sans-serif`; return k.measureText(x).width; }; while (f() > W - 30 && c > 11) c--;
-      // Nom court : « En vogue » remplit l'autre côté de la sphère
-      const l = f(), reste = W - l, plus = reste > 84, m = plus ? l / 2 + 13 : W / 2;
-      k.fillText(x, m, H / 2 + 1); k.fillStyle = '#F2C33D'; const rond = u => { k.beginPath(); k.arc(u, H / 2, 3, 0, 7); k.fill(); };
-      if (plus) { k.font = "700 14px 'Space Grotesk',system-ui,sans-serif"; k.fillText(etiquette, l + 26 + (reste - 26) / 2, H / 2 + 1); rond(4); rond(l + 22); } else rond(4);
-    }
-    function dessiner(a) {
-      g.setTransform(PR, 0, 0, PR, 0, 0); g.clearRect(0, 0, 2 * C, 2 * C);
-      let d = g.createRadialGradient(C, C, R * .8, C, C, C); d.addColorStop(0, 'rgba(47,125,255,.55)'); d.addColorStop(1, 'rgba(47,125,255,0)'); g.fillStyle = d; g.fillRect(0, 0, 2 * C, 2 * C);
-      d = g.createRadialGradient(C - 15, C - 18, 4, C, C, R); d.addColorStop(0, 'rgba(122,178,255,.95)'); d.addColorStop(.45, 'rgba(38,104,214,.93)'); d.addColorStop(1, 'rgba(12,46,120,.95)'); g.fillStyle = d; g.beginPath(); g.arc(C, C, R, 0, 7); g.fill();
-      const ci = Math.cos(INCL), si = Math.sin(INCL), pt = (la, lo) => { const x = Math.cos(la) * Math.sin(lo), y = Math.sin(la), z = Math.cos(la) * Math.cos(lo); return [C + R * x, C - R * (y * ci - z * si), y * si + z * ci]; };
-      const trait = (f, u0, u1, m) => { g.beginPath(); let leve = true; for (let i = 0; i <= m; i++) { const p = f(u0 + (u1 - u0) * i / m); if (p[2] < 0) { leve = true; continue; } leve ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1]); leve = false; } g.stroke(); };
-      g.lineWidth = 1; g.strokeStyle = 'rgba(190,220,255,.6)';
-      for (let i = 0; i < 12; i++) trait(u => pt(u, i * Math.PI / 6 - a), -Math.PI / 2, Math.PI / 2, 24);
-      for (const la of [-.95, -.55, .55, .95]) trait(u => pt(la, u), -Math.PI, Math.PI, 48);
-      // Bande de l'équateur, colonne par colonne : elle suit la courbure et disparaît derrière la sphère
-      for (let x = -R + 1; x < R; x += .5) {
-        const lo = Math.asin(x / R), co = Math.cos(lo), y = C + R * si * co, h = H * (.62 + .38 * co) * ci;
-        g.globalAlpha = 1; g.fillStyle = `rgba(8,34,96,${.55 + .4 * co})`; g.fillRect(C + x, y - h / 2, .8, h);
-        const u = ((((lo + a) / (2 * Math.PI)) % 1) + 1) % 1; g.globalAlpha = Math.min(1, .15 + co * 1.1); g.drawImage(bande, Math.min(bande.width - 1, Math.floor(u * bande.width)), 0, 1, bande.height, C + x, y - h / 2, .8, h);
+    const ecrire = () => { nom.textContent = noms[n] || ''; };
+    function dessiner(a, h) {
+      g.setTransform(PR, 0, 0, PR, 0, 0); g.clearRect(0, 0, LC, HC); g.lineJoin = g.lineCap = 'round'; if (!forme) return;
+      const ca = Math.cos(a), sa = Math.sin(a), pt = (p, z) => { const x = p[0] * ca - p[1] * sa, y = p[0] * sa + p[1] * ca; return [X0 + R * x, Y0 - R * y * SI - z * CI, -y]; };
+      const bas = forme.contour.map(p => pt(p, 0)), haut = forme.contour.map(p => pt(p, HT)), M = bas.length;
+      const tour = (l, plein) => { g.beginPath(); l.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); plein ? g.fill() : g.stroke(); };
+      const neon = (l, coul, f) => { g.globalAlpha = .3 * f; g.lineWidth = 6; g.strokeStyle = coul; tour(l); g.globalAlpha = f; g.lineWidth = 2.2; tour(l); g.globalAlpha = .9 * f; g.lineWidth = .8; g.strokeStyle = '#fff'; tour(l); };
+      g.globalAlpha = 1; let d = g.createRadialGradient(X0, Y0 - HT / 2, 6, X0, Y0 - HT / 2, 61); d.addColorStop(0, 'rgba(70,150,255,.34)'); d.addColorStop(1, 'rgba(70,150,255,0)'); g.fillStyle = d; g.fillRect(0, 0, LC, HC);
+      g.fillStyle = 'rgba(47,125,255,.16)'; tour(bas, true); neon(bas, '#1F6BE8', .75);
+      // Parois de lumière : presque transparentes, l'arrière reste visible à travers l'avant
+      for (const devant of [false, true]) for (let i = 0; i < M; i++) {
+        const q = (i + 1) % M, z = (bas[i][2] + bas[q][2]) / 2; if ((z > 0) !== devant) continue;
+        g.globalAlpha = 1; d = g.createLinearGradient(0, haut[i][1], 0, bas[i][1]); d.addColorStop(0, devant ? 'rgba(80,165,255,.10)' : 'rgba(80,165,255,.06)'); d.addColorStop(1, devant ? 'rgba(20,95,230,.42)' : 'rgba(20,95,230,.26)');
+        g.fillStyle = d; g.beginPath(); g.moveTo(bas[i][0], bas[i][1]); g.lineTo(bas[q][0], bas[q][1]); g.lineTo(haut[q][0], haut[q][1]); g.lineTo(haut[i][0], haut[i][1]); g.fill();
+        if (i % 8 === 0) { g.globalAlpha = devant ? .75 : .4; g.strokeStyle = '#2F7DFF'; g.lineWidth = 1; g.beginPath(); g.moveTo(bas[i][0], bas[i][1]); g.lineTo(haut[i][0], haut[i][1]); g.stroke(); }
       }
-      g.globalAlpha = 1; g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.5; g.beginPath(); g.arc(C, C, R, 0, 7); g.stroke();
-      d = g.createLinearGradient(0, C - R, 0, C - 6); d.addColorStop(0, 'rgba(255,255,255,.45)'); d.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = d; g.beginPath(); g.ellipse(C - 8, C - 26, 24, 13, -.3, 0, 7); g.fill();
+      // Les villes de la province : de petits faisceaux dorés
+      forme.villes.forEach((v, i) => { const p = pt(v, 0), q = pt(v, HT * (.45 + .18 * Math.sin(h / 900 + i * 1.7))); g.globalAlpha = .85; g.strokeStyle = '#F2B51D'; g.lineWidth = 2; g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.globalAlpha = 1; g.fillStyle = '#fff'; g.strokeStyle = '#E09A00'; g.lineWidth = 1.2; g.beginPath(); g.arc(q[0], q[1], 2.4, 0, 7); g.fill(); g.stroke(); });
+      // Une ligne de lumière monte et descend
+      const zb = HT * (.5 - .5 * Math.cos(h / 1500)); g.globalAlpha = .7; g.strokeStyle = '#38BDF8'; g.lineWidth = 1.5; tour(forme.contour.map(p => pt(p, zb)));
+      g.globalAlpha = 1; g.fillStyle = 'rgba(140,200,255,.12)'; tour(haut, true); neon(haut, '#1F6BE8', 1);
+      g.globalAlpha = 1;
     }
+    const angle = h => Math.PI * 2 * ((h - t0) / TOUR) + Math.PI;
     function pas(h) {
       im = 0; if (fini) return;
-      if (h - dernier > 30) { const u = (h - t0) / TOUR; if (u >= 1) { t0 = h; if (noms.length > 1) { n = (n + 1) % noms.length; ecrire(); } } dernier = h; dessiner(Math.PI * 2 * ((h - t0) / TOUR) + Math.PI); }
+      if (h - dernier > 30) { if ((h - t0) / TOUR >= 1) { t0 = h; if (noms.length > 1) { n = (n + 1) % noms.length; ecrire(); } } dernier = h; dessiner(angle(h), h); }
       relancer();
     }
     const relancer = () => { if (!im && !fini && vu && !document.hidden && !MOUV.matches) im = requestAnimationFrame(pas); };
     const oeil = window.IntersectionObserver ? new IntersectionObserver(l => { vu = l[l.length - 1].isIntersecting; relancer(); }) : null; if (oeil) oeil.observe(el);
     document.addEventListener('visibilitychange', relancer);
-    // La police peut arriver après la première image
-    if (document.fonts && document.fonts.load) document.fonts.load("700 17px 'Space Grotesk'").then(() => { if (!fini && noms.length) { ecrire(); if (MOUV.matches) dessiner(Math.PI); } }).catch(() => {});
     return {
       el,
-      maj(v, dit) { if (noms.join() !== v.noms.join()) { noms = v.noms; etiquette = v.etiquette; n = 0; t0 = performance.now(); ecrire(); dessiner(Math.PI); } b.setAttribute('aria-label', dit); relancer(); },
+      /** v : province et activités ; f : sa forme sur la carte ; lieux : ceux de l'application */
+      maj(v, f, lieux) {
+        const c = v.nom + v.noms.join(); if (cle !== c) { cle = c; noms = v.noms; forme = formeProvince(f, lieux.filter(l => l.t === 'ville')); n = 0; t0 = performance.now(); ecrire(); dessiner(Math.PI, t0); }
+        b.setAttribute('aria-label', v.dit); relancer();
+      },
       stop() { fini = true; cancelAnimationFrame(im); if (oeil) oeil.disconnect(); document.removeEventListener('visibilitychange', relancer); }
     };
   }
@@ -333,7 +342,7 @@ const Cartes = (() => {
       projets.push(e); new maplibregl.Marker({ element: e, anchor: 'left', offset: [-9, 0] }).setLngLat([p.lo, p.la]).addTo(c);
     }
     const holo = hologramme(() => d.vogue && choisir('province', d.vogue.nom)), borne = new maplibregl.Marker({ element: holo.el, anchor: 'bottom', offset: [0, -13] });
-    const viser = () => { const f = d.vogue && geo.features.find(x => x.properties.nom === d.vogue.nom); if (!f) { borne.remove(); return; } holo.maj(d.vogue, d.vogue.dit); borne.setLngLat([f.properties.x, f.properties.y]).addTo(c); };
+    const viser = () => { const f = d.vogue && geo.features.find(x => x.properties.nom === d.vogue.nom); if (!f) { borne.remove(); return; } holo.maj(d.vogue, f, d.lieux); borne.setLngLat([f.properties.x, f.properties.y]).addTo(c); };
     holo.el.classList.toggle('petit', boite.clientHeight < 500); viser(); c.once('remove', () => holo.stop());
     // En plein écran, la carte du pays passe en relief si le téléphone le permet
     const plein = () => { if (document.fullscreenElement && !c.trois && auto3D()) { relief(c, true); c.easeTo({ pitch: 36, bearing: -12, duration: MOUV.matches ? 0 : 1400 }); } };

@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.23.1';
+const APP_VERSION = '3.24.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -48,7 +48,7 @@ const T = {
   prixAvis: ['Un prix demandé n\'est pas un prix de vente. Il varie selon le titre foncier, l\'accès et la surface.', 'An asking price is not a sale price. It depends on the land title, access and size.'], toutProv: ['Toute la province', 'Whole province'],
   potT: ['Activités en vogue dans la province', 'Trending activities in the province'], potP: ['Note sur 100, avec les mêmes couleurs que la carte.', 'Score out of 100, with the same colours as the map.'], potN: ['{n} répertorié(s)', '{n} listed'], potE: ['Estimation, sans relevé de commerces', 'Estimate, no business listing'], potPlus: ['Voir toutes les activités en vogue', 'Show all trending activities'], potFaible: ['À prendre avec prudence : seulement {n} établissements répertoriés dans la province.', 'Use with caution: only {n} businesses listed in the province.'], potSrc: ['Calcul Invest Gabon, 2026. Activités relevées : rareté dans la province et dynamique du secteur, sur {n} établissements OpenStreetMap. Estimations : filières connues ou population de la province, et dynamique du secteur.', 'Invest Gabon calculation, 2026. Listed activities: scarcity in the province and sector momentum, from {n} OpenStreetMap businesses. Estimates: known industries or population of the province, and sector momentum.'],
   carteT: ['Carte des opportunités', 'Opportunity map'], activite: ['Activité en vogue', 'Trending activity'], toutes: ['Toutes les activités en vogue', 'All trending activities'],
-  holoE: ['En vogue', 'Trending'], holoA: ['Province en tête : {p}. En vogue : {a}', 'Leading province: {p}. Trending: {a}'], holoP: ['Province la plus active : {n} commerces et services répertoriés. En vogue : {a}.', 'Most active province: {n} businesses and services listed. Trending: {a}.'],
+  holoA: ['Province en tête : {p}. En vogue : {a}', 'Leading province: {p}. Trending: {a}'], holoP: ['Province la plus active : {n} commerces et services répertoriés. En vogue : {a}.', 'Most active province: {n} businesses and services listed. Trending: {a}.'],
   niv3: ['Attrayante', 'Attractive'], niv2: ['Peu attrayante', 'Less attractive'], niv1: ['Pas attrayante', 'Not attractive'], niv0: ['Non notée', 'Not rated'],
   recT: ['Recyclage : où est le plus grand besoin ?', 'Recycling: where is the need greatest?'], recS: ['{p} d\'abord, puis {q}. Part estimée des déchets du pays.', '{p} first, then {q}. Estimated share of national waste.'],
   recA: ['Estimation Invest Gabon : aucun relevé officiel par province n\'a été trouvé. Chaque habitant est supposé jeter la même quantité, donc la part suit la population du recensement 2026.', 'Invest Gabon estimate: no official figures by province were found. Each resident is assumed to throw away the same amount, so the share follows the 2026 census population.'],
@@ -378,7 +378,7 @@ function enVogue() {
   const l = cat.provinces.filter(p => (p.pot || []).length), n = p => filtre ? (p.pot.find(x => x.s === filtre) || { i: -1 }).i : 0;
   const p = l.sort((a, b) => n(b) - n(a) || b.nb - a.nb)[0]; if (!p || (filtre && n(p) < 0)) return null;
   const m = Math.max(...p.pot.map(x => x.i)), noms = (filtre ? [filtre] : p.pot.filter(x => x.i === m).slice(0, 3).map(x => x.s)).map(nomSecteur);
-  return { nom: p.nom, noms, etiquette: t('holoE'), dit: t('holoA', { p: p.nom, a: noms.join(', ') }) };
+  return { nom: p.nom, noms, dit: t('holoA', { p: p.nom, a: noms.join(', ') }) };
 }
 async function lancerCarte() {
   const boite = $('plan'); let choisi = null;
@@ -874,7 +874,7 @@ async function paysSimple(boite, donner, choisir) {
     L.geoJSON(geo, { style: f => ({ color: '#fff', weight: 2, fillColor: coul(d.provinces.find(p => p.nom === f.properties.nom).v), fillOpacity: 1, className: 'bat' }), onEachFeature: (f, k) => k.on('click', () => choisir('province', f.properties.nom)) }).addTo(calque);
     for (const l of d.lieux) if (l.v && (l.t === 'ville' ? z >= 7 : z >= 11)) L.circleMarker([l.la, l.lo], { radius: 9, color: '#fff', weight: 2.5, fillColor: coul(l.v), fillOpacity: 1 }).on('click', () => choisir('lieu', l.id)).addTo(calque);
     if (z < 7) for (const f of geo.features) { const v = d.provinces.find(p => p.nom === f.properties.nom).v; L.marker([f.properties.y, f.properties.x], { interactive: false, icon: L.divIcon({ className: 'nom-prov', html: `<b>${esc(f.properties.nom)}</b><small>${esc(d.textes[v])}</small>`, iconSize: [112, 40] }) }).addTo(calque); }
-    const hf = d.vogue && z < 9 && geo.features.find(x => x.properties.nom === d.vogue.nom); if (hf) { holo.maj(d.vogue, d.vogue.dit); L.marker([hf.properties.y, hf.properties.x], { interactive: false, zIndexOffset: 1000, icon: L.divIcon({ className: '', html: holo.el, iconSize: [0, 0], iconAnchor: [66, 181] }) }).addTo(calque); }
+    const hf = d.vogue && z < 9 && geo.features.find(x => x.properties.nom === d.vogue.nom); if (hf) { holo.maj(d.vogue, hf, d.lieux); L.marker([hf.properties.y, hf.properties.x], { interactive: false, zIndexOffset: 1000, icon: L.divIcon({ className: '', html: holo.el, iconSize: [0, 0], iconAnchor: [78, 191] }) }).addTo(calque); }
     for (const p of d.projets) L.marker([p.la, p.lo], { alt: p.n, title: p.n, icon: L.divIcon({ className: 'projet', html: '<i></i>', iconSize: [32, 32] }) }).on('click', () => choisir('projet', p.n)).addTo(calque);
   };
   c.on('zoomend', dessiner);
