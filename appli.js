@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.21.1';
+const APP_VERSION = '3.22.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -25,7 +25,7 @@ const T = {
   tel: ['Numéro de téléphone', 'Phone number'], telAide: ['Exemple : 077 12 34 56. Hors du Gabon, commencez par + et l\'indicatif du pays.', 'Example: 077 12 34 56. Outside Gabon, start with + and the country code.'], mdp: ['Mot de passe', 'Password'], mdpAide: ['8 caractères au minimum. Notez-le : il ne peut pas être renvoyé par SMS.', 'At least 8 characters. Write it down: it cannot be sent by SMS.'], voir: ['Afficher', 'Show'], cacher: ['Masquer', 'Hide'],
   accord: ["J'accepte que mon numéro serve à gérer mon compte.", 'I agree that my number is used to manage my account.'], confid: ['Lire la confidentialité', 'Read the privacy notice'],
   confidT: ['Confidentialité', 'Privacy'],
-  confidP: ["<p>Responsable des données : ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>Nous enregistrons votre nom, votre numéro, votre mot de passe chiffré, la date de vos visites, les lieux consultés, vos forfaits et vos paiements déclarés. Un code tiré au hasard sur votre téléphone sert à limiter un forfait à un seul appareil. Le gestionnaire de l'application les voit pour suivre les comptes et les paiements.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri, le plan d'OpenFreeMap et le relief d'Amazon (Terrain Tiles).</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>Data controller: ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>We store your name, your number, your encrypted password, the dates of your visits, the places you open and the payments you declare. The app manager sees them to follow up on accounts and payments.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri, the map from OpenFreeMap and the relief from Amazon (Terrain Tiles).</p><p>You can delete your account and data at any time in the Account tab.</p>'],
+  confidP: ["<p>Responsable des données : ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>Nous enregistrons votre nom, votre numéro, votre mot de passe chiffré, la date de vos visites, les lieux consultés, vos forfaits et vos paiements déclarés. Un code tiré au hasard sur votre téléphone sert à limiter un forfait à un seul appareil. Le gestionnaire de l'application les voit pour suivre les comptes et les paiements.</p><p>L'idée d'activité que vous écrivez reste sur votre téléphone. Si vous touchez « Envoyer mon idée », le gestionnaire la reçoit avec votre nom et votre numéro. L'activité et la province choisies sont envoyées à notre serveur pour trouver les zones, sans être enregistrées.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri, le plan d'OpenFreeMap et le relief d'Amazon (Terrain Tiles).</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>Data controller: ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>We store your name, your number, your encrypted password, the dates of your visits, the places you open and the payments you declare. The app manager sees them to follow up on accounts and payments.</p><p>The business idea you write stays on your phone. If you tap “Send my idea”, the manager receives it with your name and number. The business type and province you choose are sent to our server to find areas, and are not stored.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri, the map from OpenFreeMap and the relief from Amazon (Terrain Tiles).</p><p>You can delete your account and data at any time in the Account tab.</p>'],
   TELEPHONE_INVALIDE: ['Ce numéro n\'est pas valide. Vérifiez les chiffres.', 'This number is not valid. Check the digits.'], MOT_DE_PASSE_COURT: ['Le mot de passe doit avoir 8 caractères au minimum.', 'The password needs at least 8 characters.'], MOT_DE_PASSE_FAIBLE: ['Ce mot de passe est trop facile à deviner. Choisissez-en un autre.', 'This password is too easy to guess. Choose another one.'], ACCORD_REQUIS: ['Cochez la case pour continuer.', 'Tick the box to continue.'],
   DEJA_INSCRIT: ['Ce numéro a déjà un compte. Touchez « Se connecter ».', 'This number already has an account. Tap “Sign in”.'], TROP_ESSAIS: ['Trop d\'essais. Réessayez dans une heure.', 'Too many attempts. Try again in an hour.'], IDENTIFIANTS: ['Numéro ou mot de passe incorrect.', 'Wrong number or password.'], RESEAU: ['Pas de connexion. Vérifiez votre réseau et réessayez.', 'No connection. Check your network and try again.'], ERREUR: ['Une erreur est survenue. Réessayez dans un instant.', 'Something went wrong. Try again in a moment.'],
   gpsT: ['Activez la localisation', 'Turn on location'], gpsP: ["L'application en a besoin pour tracer l'itinéraire entre vous et le lieu choisi. Votre position n'est pas enregistrée.", 'The app needs it to draw the route between you and the place you choose. Your location is not stored.'], gpsB: ['Activer la localisation', 'Turn on location'], gpsC: ['Recherche de votre position…', 'Finding your location…'],
@@ -159,7 +159,7 @@ async function pointForfait() {
 function finForfait(termine) {
   forfait = null; fiches = {}; dessinerChrono();
   if (termine) toast(t('fFini'), 8000);
-  if (ficheOuverte && ficheOuverte.parForfait || location.hash === '#forfaits') { ficheOuverte = null; afficher(); }
+  if (ficheOuverte && ficheOuverte.parForfait || ['#forfaits', '#idee'].includes(location.hash)) { ficheOuverte = null; afficher(); }
 }
 setInterval(() => {
   if (!forfait) return;
@@ -212,7 +212,7 @@ function afficher(entre = true) {
   const pret = session && cat && position;
   if (!ongletsDe().includes(onglet)) onglet = 'explorer';
   $('onglets').hidden = !pret;
-  $('actions').hidden = !!(pret && (idLieu() || location.hash === '#forfaits' || location.hash === '#ajouter' || onglet !== 'explorer'));
+  $('actions').hidden = !!(pret && (idLieu() || location.hash === '#forfaits' || location.hash === '#ajouter' || location.hash === '#idee' || onglet !== 'explorer'));
   if (!session) return vueConnexion(entre);
   if (!cat) return poser(`<p class="vide">${t('chargement')}</p>`, false);
   if (!position) return vueGps(entre);
@@ -221,6 +221,7 @@ function afficher(entre = true) {
   if (idLieu()) return ouvrirLieu(idLieu());
   if (location.hash === '#forfaits' && !cat.admin && cat.reglages.paiement_actif) { ficheOuverte = null; return ouvrirForfaits(); }
   if (location.hash === '#ajouter' && cat.admin) { ficheOuverte = null; return vueAjouter(); }
+  if (location.hash === '#idee') return vueIdee(entre);
   ficheOuverte = null;
   ({ explorer: vueExplorer, secteurs: vueSecteurs, infos: vueInfos, clients: vueClients, mesLieux: vueMesLieux, compte: vueCompte })[onglet](entre);
 }
@@ -255,7 +256,7 @@ function vueConnexion(entre) {
   if (c) $('confid').onclick = confidentialite;
   $('f-cnx').onsubmit = connexion;
 }
-const presentation = () => `<section class="presentation"><h2 class="titre">${t('prT')}</h2><dl>${[1, 2, 3, 4, 5].map(i => `<div><dt>${t('pr' + i)}</dt><dd>${t('pr' + i + 'p')}</dd></div>`).join('')}</dl><p class="aide">${t('prG')}</p></section>`;
+const presentation = () => `<section class="presentation"><h2 class="titre">${t('prT')}</h2><dl>${[1, 2, 3, 4, 6, 5].map(i => `<div><dt>${t('pr' + i)}</dt><dd>${t('pr' + i + 'p')}</dd></div>`).join('')}</dl><p class="aide">${t('prG')}</p></section>`;
 const pied = () => `<p class="pied">${t('editePar')} <b>${esc(EDITEUR.nom)}</b><br><button type="button" class="lien" id="b-ml">${t('mlT')}</button></p>`;
 const confidentialite = () => dialogue(t('confidT'), t('confidP'), [[t('compris')]]);
 async function connexion(e) {
@@ -310,9 +311,9 @@ const blocProvince = p => `${p.prix ? `<h3 class="sec">${t('prixT')}</h3>${p.pri
 const compte = (n, k) => n + ' ' + (n > 1 ? t(k) : t(k).replace(/s$/, ''));
 const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 function vueExplorer(entre) {
-  const r = cat.reglages;
+  const r = cat.reglages; if (monIdee.retour) { monIdee.retour = false; garderIdee(); }
   poser(`${note()}${r.paiement_actif ? cat.admin || forfaitIci() ? '' : `<p class="sous" style="margin-bottom:10px">${r.offre ? t('fP1', { p: nb(r.offre.prix), m: minutesTexte(r.offre.minutes) }) : t('fP')}</p><p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#forfaits">${t('fVoir')}</a></p>` : `<p class="sous">${t('lancement')}</p>`}
-  ${cat.admin ? `<p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#ajouter">Ajouter un commerce sur place</a></p>` : ''}${cat.cles ? blocCarte() : ''}${blocRecyclage(true)}
+  ${cat.admin ? `<p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#ajouter">Ajouter un commerce sur place</a></p>` : ''}${blocIdee()}${cat.cles ? blocCarte() : ''}${blocRecyclage(true)}
   <input class="recherche" id="q" type="search" placeholder="${t('chercher')}" aria-label="${t('chercher')}"><div id="liste"></div>`, entre);
   if (cat.cles) lancerCarte();
   if ($('b-recyc')) $('b-recyc').onclick = () => { $('activite').value = 'recyclage'; $('activite').dispatchEvent(new Event('change')); $('activite').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); };
@@ -488,11 +489,11 @@ async function vueClients(entre) {
   const dessiner = e => {
     const n = k => clients.filter(c => etatClient(c) === k).length;
     const liste = () => { const q = sansAccent(clientQ.trim()), ch = q.replace(/\D/g, '').replace(/^0/, ''); const l = clients.filter(c => (!clientFiltre || etatClient(c) === clientFiltre) && (!q || sansAccent(c.nom || '').includes(q) || (ch.length > 1 && c.tel.includes(ch)))); return l.length ? l.map(carteClient).join('') : `<p class="vide">Aucun compte pour ce choix.</p>`; };
-    poser(`${note()}<h2 class="titre">Clients</h2><p class="sous">Toutes les personnes qui ont créé un compte. Vous seul voyez cette rubrique.</p>
+    poser(`${note()}<h2 class="titre">Clients</h2><p class="sous">Toutes les personnes qui ont créé un compte. Vous seul voyez cette rubrique.</p><div id="l-idees"></div>
     <div class="duo" style="margin:0 0 18px"><div class="kpi"><b>${nb(clients.length)}</b><span>comptes créés</span></div><div class="kpi"><b>${nb(n('paye'))}</b><span>ont payé</span></div><div class="kpi"><b>${nb(n('gratuit') + n('rien') + n('attente'))}</b><span>n'ont pas encore payé</span></div><div class="kpi"><b>${nb(clients.reduce((a, c) => a + +c.paye, 0))}</b><span>FCFA payés</span></div></div>
     <input class="recherche" id="q-client" type="search" placeholder="Chercher un nom ou un numéro" aria-label="Chercher un nom ou un numéro" value="${esc(clientQ)}">
     <div class="quartiers" id="f-client">${[['', 'Tous', clients.length], ...Object.keys(ETATS).map(k => [k, ETATS[k], n(k)])].filter(x => !x[0] || x[2] || x[0] === clientFiltre).map(([k, x, q]) => `<button type="button" class="puce ${k === clientFiltre ? 'ouvert' : ''}" data-f="${k}" aria-pressed="${k === clientFiltre}">${x} (${q})</button>`).join('')}</div>
-    <div id="l-clients">${liste()}</div>`, e);
+    <div id="l-clients">${liste()}</div>`, e); chargerIdees();
     $('q-client').oninput = x => { clientQ = x.target.value; $('l-clients').innerHTML = liste(); };
     $('f-client').onclick = x => { const b = x.target.closest('[data-f]'); if (!b) return; clientFiltre = b.dataset.f; $('f-client').querySelectorAll('button').forEach(y => { y.classList.toggle('ouvert', y === b); y.setAttribute('aria-pressed', y === b); }); $('l-clients').innerHTML = liste(); };
     $('l-clients').onclick = x => { const b = x.target.closest('[data-nommer]'); if (!b) return; const c = clients.find(y => y.id === b.dataset.nommer); demanderNom('Nom de ce client', telLisible(c.tel), c.nom || '', async v => { const { error } = await sb.rpc('admin_nommer', { p_user: c.id, p_nom: v }); if (!error) { c.nom = v; if ($('l-clients')) $('l-clients').innerHTML = liste(); } return error; }, 'Nom enregistré.'); };
@@ -524,6 +525,199 @@ async function signalerVisite() {
 function vueMesLieux(entre) {
   const l = [...cat.attente, ...cat.ouverts].map(lieu).filter(Boolean);
   poser(`${note()}<h2 class="titre">${t('mesLieux')}</h2>${l.length ? `<div class="mes">${l.map((x, i) => `<div style="--i:${Math.min(i, 8)}">${boutonLieu(x)}</div>`).join('')}</div>` : `<p class="vide">${t('mesVide')}</p>`}`, entre);
+}
+
+/* ===================== J'AI UNE IDÉE ===================== */
+/* Le client part de son activité, l'application cherche les zones. L'idée reste sur le téléphone, sauf s'il choisit de l'envoyer. */
+Object.assign(T, {
+  idT: ["J'ai une idée d'activité", 'I have a business idea'], idS: ['Écrivez votre idée. L\'application vous montre où la lancer, à quelles conditions et avec quel budget.', 'Write your idea. The app shows you where to launch it, under what conditions and with what budget.'], idGo: ['Soumettre mon idée', 'Submit my idea'], idRep: ['Reprendre mon idée', 'Resume my idea'],
+  idQ: ['Votre idée', 'Your idea'], idEx: ['Exemple : vendre du poisson fumé', 'Example: sell smoked fish'], idB: ['Votre budget en FCFA (facultatif)', 'Your budget in FCFA (optional)'], idP: ['Où voulez-vous vous installer ?', 'Where do you want to set up?'], idPt: ['Partout au Gabon', 'Anywhere in Gabon'], idBtn: ['Trouver ma zone', 'Find my area'],
+  idPriv: ['Votre idée reste sur votre téléphone. Personne d\'autre ne la voit, sauf si vous choisissez de l\'envoyer.', 'Your idea stays on your phone. Nobody else sees it unless you choose to send it.'],
+  idC: ['Quelle est votre activité ?', 'What is your business?'], idCp: ['Touchez celle qui correspond à votre idée.', 'Tap the one that matches your idea.'], idCn: ['Nous n\'avons pas reconnu cette activité. Choisissez la plus proche dans la liste.', 'We did not recognise this business. Choose the closest one from the list.'], idAu: ['Autre activité', 'Other business'], idAuC: ['Choisir dans la liste', 'Choose from the list'],
+  idE: ['Mon activité n\'est pas dans la liste', 'My business is not in the list'], idEp: ['Envoyez votre idée au gestionnaire d\'Invest Gabon pour qu\'il étudie son ajout. Il verra votre texte, votre budget, votre province, votre nom et votre numéro.', 'Send your idea to the Invest Gabon manager, who will consider adding it. They will see your text, budget, province, name and number.'], idEb: ['Envoyer mon idée', 'Send my idea'], idEok: ['Idée envoyée. Merci !', 'Idea sent. Thank you!'],
+  idR: ['Où lancer votre activité', 'Where to launch your business'], idM: ['Meilleure zone trouvée', 'Best area found'], idMp: ['Province : {p}', 'Province: {p}'], idLibre: ['Gratuit', 'Free'], idPq: ['Le marché au Gabon', 'The market in Gabon'],
+  idBas: ['Aucune zone n\'est notée « Attrayante » ici pour cette activité. Essayez « Partout au Gabon », ou une autre activité.', 'No area is rated “Attractive” here for this business. Try “Anywhere in Gabon”, or another business.'], idZ0: ['Cette activité n\'est pas encore notée par zone. Comparez les lieux vous-même avant de choisir.', 'This business is not scored by area yet. Compare places yourself before choosing.'],
+  idRes: ['Certaines activités de ce secteur sont réservées aux Gabonais.', 'Some activities in this sector are reserved for Gabonese nationals.'], idReg0: ['Aucune règle propre à cette activité dans nos relevés. Vérifiez auprès de la mairie et de l\'ANPI-Gabon.', 'No rule specific to this business in our records. Check with the town hall and ANPI-Gabon.'],
+  idV: ['Ce que le forfait ajoute', 'What the pass adds'], idV1: ['Vos {n} meilleures zones, avec la concurrence et le prix des terrains', 'Your {n} best areas, with competition and land prices'], idV2: ['Par où commencer, les risques et les démarches', 'Where to start, risks and formalities'], idV3: ['Les coûts relevés au Gabon ou ailleurs, avec leur source', 'Costs found in Gabon or elsewhere, with their source'], idV3n: ['Aucun coût fiable relevé pour cette activité : un calculateur additionne vos devis', 'No reliable cost found for this business: a calculator adds up your quotes'], idV3c: ['Un calculateur qui compare vos devis à votre budget', 'A calculator that compares your quotes with your budget'], idV4: ['Le dossier PDF à garder', 'A PDF file to keep'], idZv: ['Zone {n}', 'Area {n}'],
+  idZ: ['Vos {n} meilleures zones', 'Your {n} best areas'], idZ1: ['Votre meilleure zone', 'Your best area'], idNl: ['{i}/100 dans ce lieu', '{i}/100 in this place'], idNp: ['{i}/100, note de toute la province', '{i}/100, score for the whole province'], idPrA: ['La note est la même dans toute la province. Nous montrons les plus grandes villes.', 'The score is the same across the province. We show the largest towns.'],
+  idPeu: ['Peu de commerces sont répertoriés ici : note moins fiable, vérifiez sur place.', 'Few businesses are listed here: less reliable score, check on site.'], idTe: ['Terrain', 'Land'], idO: ['Voir la fiche de {l}', 'See the {l} page'],
+  idK: ['Combien prévoir', 'How much to plan for'], idKr: ['Montants relevés', 'Amounts found'], idKp: ['Demandez vos devis, puis écrivez vos chiffres. Ils restent sur votre téléphone.', 'Get your quotes, then enter your figures. They stay on your phone.'],
+  k_lieu: ['Terrain, ou loyer et caution', 'Land, or rent and deposit'], k_mat: ['Matériel et travaux', 'Equipment and works'], k_stock: ['Premier stock', 'First stock'], k_dem: ['Démarches et autorisations', 'Formalities and permits'], k_res: ['Réserve pour 3 mois', 'Reserve for 3 months'],
+  idTot: ['Total', 'Total'], idBu: ['Votre budget', 'Your budget'], idOk: ['Votre budget couvre ces dépenses. Il reste {m} FCFA.', 'Your budget covers these costs. {m} FCFA is left.'], idKo: ['Il manque {m} FCFA. Commencez plus petit, ou cherchez un financement.', '{m} FCFA is missing. Start smaller, or look for funding.'], idInc: ['Des lignes sont encore vides : le total peut augmenter.', 'Some lines are still empty: the total may go up.'], idSansB: ['Ajoutez votre budget en haut de la page pour le comparer au total.', 'Add your budget at the top of the page to compare it with the total.'],
+  idAv: ['Ce résultat aide à réfléchir. Il ne garantit pas un revenu : parlez à dix clients possibles sur place avant de dépenser.', 'This result helps you think. It does not guarantee income: talk to ten potential customers on site before spending.'], idPdf: ['Télécharger mon dossier en PDF', 'Download my file as PDF'], idPdfT: ['Mon idée d\'activité', 'My business idea'],
+  pr6: ['Votre idée', 'Your idea'], pr6p: ['Écrivez votre projet : l\'application cherche la zone, les conditions et le budget.', 'Write your project: the app looks for the area, the conditions and the budget.'],
+  IDEE_INVALIDE: ['Écrivez votre idée en quelques mots.', 'Write your idea in a few words.'], TROP_IDEES: ['Vous avez déjà envoyé 5 idées aujourd\'hui. Réessayez demain.', 'You have already sent 5 ideas today. Try again tomorrow.'], BUDGET_INVALIDE: ['Écrivez le budget en chiffres, par exemple 500 000.', 'Write the budget in digits, for example 500,000.'], SECTEUR_INCONNU: ['Cette activité n\'est plus disponible.', 'This business is no longer available.']
+});
+/* Mots qui désignent chaque activité. « = » : mot entier seulement. Sinon, début de mot. */
+const MOTS = {
+  btp: 'btp,construction,batiment,macon,carrel,peintre,peinture,plomb,chantier,brique,parpaing,toiture,architect,genie civil,builder,building,tiler',
+  quincaillerie: 'quincaill,ciment,materiaux,outillage,vendre des outils,tole,hardware,cement',
+  agriculture: 'agricul,maraich,legume,plantation,cultiver,culture de,champ,manioc,banane,tomate,piment,cacao,cafeier,palmier,salade,=igname,taro,ananas,farm,vegetable,crop',
+  elevage: 'elevage,elever,poulet,poule,volaille,aviculture,oeuf,porc,cochon,mouton,chevre,cabri,=boeuf,lapin,escargot,aulacode,herisson,poultry,chicken,livestock,pig',
+  agroalimentaire: 'transform,farine,jus,confiture,conserve,seche,fume,arachide,huile de palme,chips,savon,gari,baton de manioc,atanga,chocolat,miel,yaourt,glace artisanale,juice,flour,smoked,dried',
+  ecotourisme: 'tourism,touris,ecotour,excursion,guide,parc de loisir,aire de jeu,piscine,plage,randonnee,loisir,gorille,safari,leisure',
+  numerique: 'numerique,informatique,site web,application,logiciel,cyber,impression,imprimerie,photocop,infograph,graphis,ordinateur,developpeur,community,digital,saisie,photograph,software,website,printing',
+  immobilier: 'immobil,louer des,logement,maison a louer,appartement,studio meuble,chambres a louer,residence,agence immo,lotissement,real estate,housing',
+  'commerce-alimentaire': 'epicerie,superette,alimentation,boutique,supermarche,marche,fruit,boisson,vivres,congele,boucher,poissonnerie,vendre du riz,vendre de la nourriture,kiosque,depot de boisson,grocery,shop',
+  transport: 'transport,mototaxi,taxi,=bus,minibus,=moto,livraison,livreur,camion,demenag,logistique,=vtc,clando,location de voiture,location de vehicule,=car,delivery,truck',
+  'mobile-money': 'mobile money,airtel money,moov money,mobicash,transfert d argent,credit telephone,telephone,telephonie,accessoires,phone',
+  coiffure: 'coiff,salon de beaute,beaute,tresse,barbier,barber,manucure,pedicure,onglerie,ongle,maquill,esthetique,cosmetique,parfum,meches,perruque,hair,beauty,nail',
+  pressing: 'pressing,blanchiss,laverie,linge,repassage,lessive,laundry,dry clean',
+  energie: 'solaire,energie,panneau,electricien,electricite,groupe electrogene,batterie,solar,electrician',
+  mines: '=mine,mines,minier,miniere,sous-trait,sous trait,orpaill,=or,carriere,gravier,sable,mining,gold',
+  peche: 'peche,pecheur,poisson,piscicult,crevette,crabe,tilapia,silure,=mer,fish,shrimp',
+  formation: 'ecole,formation,cours,creche,garderie,maternelle,soutien scolaire,repetiteur,auto-ecole,auto ecole,centre de langue,enseign,school,training,teach,nursery',
+  'station-service': 'station-service,station service,essence,carburant,gasoil,fuel,petrol',
+  garage: 'garage,mecanicien,mecanique,pieces auto,pieces detachees,pneu,vulcanis,vidange,tolerie,carrosserie,reparation de voiture,reparer des voitures,mechanic,spare part,tyre',
+  'lavage-auto': 'lavage auto,lavage de voiture,lavage de vehicule,laver des voitures,lavage voiture,lavage,car wash',
+  boulangerie: 'boulang,=pain,=pains,patiss,gateau,viennoiserie,croissant,beignet,bakery,bread,cake,pastry',
+  restauration: 'restau,cuisine,plats,=bar,snack,fast food,maquis,brochette,grillade,traiteur,cafeteria,poisson braise,braiser,pizza,burger,shawarma,chawarma,nourriture,manger,food truck,cook,catering',
+  'clinique-medicale': 'clinique,cabinet medical,medecin,docteur,infirm,dentiste,laboratoire,sage-femme,soins,ambulance,clinic,doctor,nurse',
+  bois: '=bois,menuis,scierie,meuble,charpente,ebenist,charbon de bois,wood,furniture,carpent',
+  pharmacie: 'pharmac,medicament,parapharmac,medicine',
+  hotellerie: 'hotel,motel,auberge,chambre d hote,maison d hote,guest,lodge,=hostel',
+  recyclage: 'recycl,ordure,dechet,plastique,ferraille,poubelle,compost,waste,scrap',
+  'eau-potable': '=eau,=eaux,forage,eau en bouteille,eau en sachet,eau potable,cubitainer,water,borehole',
+  'chambre-froide': 'chambre froide,conservation,congelateur,froid,glacon,cold,=ice',
+  'aliment-betail': 'aliment pour,aliment de betail,aliment betail,aliments pour,aliment volaille,aliments volaille,provende,provenderie,tourteau,animal feed'
+};
+/** Les activités qui ressemblent le plus au texte, la plus probable d'abord. */
+function reconnaitre(texte) {
+  const s = ' ' + sansAccent(texte).replace(/œ/g, 'oe').replace(/[^a-z0-9-]+/g, ' ') + ' ';
+  return Object.keys(MOTS).filter(c => secteurs.some(x => x.code === c)).map(c => [c, MOTS[c].split(',').reduce((a, m) => { const e = m[0] === '=', w = e ? m.slice(1) : m; return s.includes(' ' + w + (e ? ' ' : '')) ? a + w.length + (w.includes(' ') ? 6 : 0) : a; }, 0)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 4).map(x => x[0]);
+}
+const idVide = () => ({ texte: '', budget: null, prov: '', pistes: null, s: '', retour: false, couts: {} });
+let versResultat = false, monIdee = { ...idVide(), ...(lire('idee') || {}) };
+const garderIdee = () => garder('idee', monIdee);
+/* « 1.500.000 », « 500 000 F » ou « 2 millions » : renvoie un nombre, null si vide, NaN si illisible */
+function montant(v) {
+  const s = sansAccent(String(v || '')).replace(/f\s?cfa|fcfa|francs?|cfa|xaf|\bf\b/g, '').trim(); if (!s) return null;
+  const m = s.match(/^(\d+(?:[.,]\d+)?)\s*(millions?|mille|m|k)$/); if (m) return Math.round(parseFloat(m[1].replace(',', '.')) * (m[2][0] === 'k' || m[2] === 'mille' ? 1e3 : 1e6));
+  const n = /^\d+$|^\d{1,3}([\s.,'\u202f\u00a0]\d{3})+$/.test(s) ? +s.replace(/\D/g, '') : NaN; return n <= 1e11 ? n : NaN;
+}
+const blocIdee = () => `<a class="carte idee-porte" href="#idee"><svg class="ampoule" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5a14 14 0 0 0-8 25.500c1.600 1.200 2.500 3 2.500 5h11c0-2 .9-3.800 2.500-5A14 14 0 0 0 24 5z" fill="#F2C33D"/><path d="M19 39.500h10M20.500 43.500h7" stroke="#6EA3F5" stroke-width="3" stroke-linecap="round"/><path d="M18 21l5 5 8-9" fill="none" stroke="#0F7A4F" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round"/></svg><span><b>${t('idT')}</b><small>${t('idS')}</small><em>${t(monIdee.s ? 'idRep' : 'idGo')}</em></span></a>`;
+function vueIdee(entre) {
+  ficheOuverte = null;
+  const m = monIdee, liste = [...secteurs].sort((a, b) => nomSecteur(a.code).localeCompare(nomSecteur(b.code), langue ? 'en' : 'fr'));
+  poser(`<button type="button" class="retour" id="b-retour">${ic('gauche')}${t('retour')}</button><h2 class="titre">${t('idT')}</h2><p class="sous">${t('idS')}</p>
+  <form class="carte form" id="f-idee" novalidate><div class="field"><label for="i-texte">${t('idQ')}</label><textarea id="i-texte" rows="3" maxlength="300" placeholder="${t('idEx')}">${esc(m.texte)}</textarea></div>
+  <div class="field"><label for="i-budget">${t('idB')}</label><input id="i-budget" type="text" inputmode="numeric" autocomplete="off" value="${m.budget == null ? '' : nb(m.budget)}"></div>
+  <div class="field"><label for="i-prov">${t('idP')}</label><select id="i-prov"><option value="">${t('idPt')}</option>${cat.provinces.map(p => `<option ${p.nom === m.prov ? 'selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></div>
+  <button class="btn btn-primary large" id="b-idee">${t('idBtn')}</button><p class="erreur" id="err" role="alert"></p><p class="aide">${t('idPriv')}</p></form>
+  <div id="i-choix"></div><div id="i-res" aria-live="polite"></div>`, entre);
+  const aller = e => e.scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' });
+  const lireForm = () => {
+    const texte = $('i-texte').value.trim().replace(/\s+/g, ' '), b = montant($('i-budget').value);
+    $('err').textContent = '';
+    if (texte.length < 5 || !/[a-zà-ÿ]{3}/i.test(texte)) { $('err').textContent = t('IDEE_INVALIDE'); $('i-texte').focus(); return false; }
+    if (Number.isNaN(b)) { $('err').textContent = t('BUDGET_INVALIDE'); $('i-budget').focus(); return false; }
+    if (texte !== m.texte) { m.s = ''; m.couts = {}; m.pistes = reconnaitre(texte); }
+    m.texte = texte; m.budget = b; m.prov = $('i-prov').value; garderIdee(); return true;
+  };
+  const choisir = s => { if (m.s !== s) m.couts = {}; m.s = s; garderIdee(); dessinerChoix(); chercher(true); };
+  const dessinerChoix = () => {
+    if (!m.pistes) { $('i-choix').innerHTML = ''; return; }
+    const hors = m.s && !m.pistes.includes(m.s);
+    $('i-choix').innerHTML = `<section class="i-act"><h3 class="sec">${t('idC')}</h3><p class="aide">${t(m.pistes.length ? 'idCp' : 'idCn')}</p>
+    ${m.pistes.length ? `<div class="quartiers">${m.pistes.map(c => `<button type="button" class="puce${c === m.s ? ' ouvert' : ''}" aria-pressed="${c === m.s}" data-act="${c}">${esc(nomSecteur(c))}</button>`).join('')}</div>` : ''}
+    <div class="field i-autre"><label for="i-act">${t('idAu')}</label><select id="i-act"><option value="">${t('idAuC')}</option>${liste.map(x => `<option value="${esc(x.code)}" ${hors && x.code === m.s ? 'selected' : ''}>${esc(nomSecteur(x.code))}</option>`).join('')}</select></div>
+    ${cat.admin ? '' : `<details class="suite"><summary class="lien">${t('idE')}</summary><p class="aide">${t('idEp')}</p><button type="button" class="btn btn-secondary" id="b-envoi">${t('idEb')}</button><p class="erreur" id="err-envoi" role="alert"></p></details>`}</section>`;
+    $('i-choix').querySelectorAll('[data-act]').forEach(b => { b.onclick = () => choisir(b.dataset.act); });
+    $('i-act').onchange = e => { if (e.target.value) choisir(e.target.value); };
+    if ($('b-envoi')) $('b-envoi').onclick = async () => {
+      const b = $('b-envoi'); b.disabled = true; $('err-envoi').textContent = '';
+      const { error } = await sb.rpc('proposer_idee', { p_texte: m.texte, p_province: m.prov || null, p_budget: m.budget }).then(x => x, e => ({ error: e }));
+      if (!b.isConnected) return;
+      if (error) { $('err-envoi').textContent = t(code(error)); b.disabled = false; } else { b.textContent = t('idEok'); toast(t('idEok')); }
+    };
+  };
+  let tour = 0;
+  const chercher = async defiler => {
+    const z = $('i-res'), moi = ++tour; if (!m.s) { z.innerHTML = ''; return; }
+    z.innerHTML = `<p class="vide">${t('chargement')}</p>`; if (defiler) aller(z);
+    const { data, error } = await sb.rpc('trouver_zones', { p_secteur: m.s, p_province: m.prov || null, p_appareil: APPAREIL }).then(x => x, e => ({ error: e }));
+    if (moi !== tour || !z.isConnected) return;
+    if (error) { z.innerHTML = `<p class="erreur">${t(code(error))}</p><button type="button" class="btn btn-secondary" id="b-re">${langue ? 'Try again' : 'Réessayer'}</button>`; $('b-re').onclick = () => chercher(false); return; }
+    z.innerHTML = resultatIdee(data); observer(z); if (defiler) aller(z);
+    if ($('b-forfait')) $('b-forfait').onclick = () => { m.retour = true; garderIdee(); location.hash = 'forfaits'; };
+    if (data.complet) { calculer(); $('b-pdf-i').onclick = () => pdfIdee(data); }
+  };
+  const calculer = () => {
+    const f = [...document.querySelectorAll('[data-cout]')], maj = () => {
+      let total = 0, vides = 0, faux = false;
+      f.forEach(i => { const n = montant(i.value); i.setAttribute('aria-invalid', Number.isNaN(n)); if (n == null) { vides++; delete m.couts[i.dataset.cout]; } else if (Number.isNaN(n)) faux = true; else { total += n; m.couts[i.dataset.cout] = n; } });
+      garderIdee(); $('i-total').innerHTML = `<span>${t('idTot')}</span><b>${nb(total)} FCFA</b>`;
+      const e = $('i-verdict'), r = m.budget == null ? null : m.budget - total; e.className = 'verdict';
+      if (faux) { e.classList.add('non'); e.textContent = t('BUDGET_INVALIDE'); return; }
+      if (vides === f.length) { e.textContent = ''; return; }
+      if (r != null) e.classList.add(r < 0 ? 'non' : vides ? 'att' : 'oui');
+      e.textContent = (r == null ? t('idSansB') : r < 0 ? t('idKo', { m: nb(-r) }) : t('idOk', { m: nb(r) })) + (vides ? ' ' + t('idInc') : '');
+    };
+    f.forEach(i => { i.oninput = maj; i.onblur = () => { const n = montant(i.value); if (n) i.value = nb(n); }; }); maj();
+  };
+  $('b-retour').onclick = () => { onglet = 'explorer'; location.hash = ''; };
+  $('i-budget').onblur = () => { const n = montant($('i-budget').value); if (n) $('i-budget').value = nb(n); };
+  $('f-idee').onsubmit = e => { e.preventDefault(); if (!lireForm()) return; dessinerChoix(); if (m.s) chercher(true); else { $('i-res').innerHTML = ''; aller($('i-choix')); } };
+  dessinerChoix(); if (m.s) chercher(versResultat); versResultat = false;
+}
+const pastilleNiv = n => `<span class="legende"><span class="n${n || 0}"><i></i>${t('niv' + (n || 0))}</span></span>`;
+const noteZone = (r, x) => x.i == null ? '' : r.mode === 'lieu' ? t('idNl', { i: x.i }) : t('idNp', { i: x.i });
+const lignesRegle = r => (r.reserve ? [t('idRes')] : []).concat(r.regle ? r.regle[langue] : r.reserve ? [] : t('idReg0'));
+const COUTS = ['lieu', 'mat', 'stock', 'dem', 'res'];
+function resultatIdee(r) {
+  const s = secteurs.find(x => x.code === monIdee.s) || {}, c = r.complet, h = r.tete, titre = r.n > 1 ? t('idZ', { n: r.n }) : t('idZ1');
+  const carteDe = (x, i) => `<article class="carte zone"><div class="zt"><i class="rg">${i + 1}</i><div><h4>${esc(x.nom)}</h4><small>${x.commune ? esc(x.commune) + ' · ' : ''}${esc(x.province)}</small></div></div>${pastilleNiv(x.niveau)}<p>${noteZone(r, x)}</p>
+    <p><b>${t('chC')}</b>${x.nb == null ? t('chCx') : x.nb ? t('chCn', { n: x.nb, r: nb(x.rayon_m / 1000) }) : t('chC0', { r: nb(x.rayon_m / 1000) })}</p>
+    ${x.terrains.length ? `<p><b>${t('idTe')}</b>${x.terrains.map(q => `${esc(q.z === 'Toute la province' ? t('toutProv') : q.z)} : ${fourchette(q)} FCFA/m²<small>${nomType(q)}. ${q.d ? esc(q.d) + '. ' : ''}${t('source')} : ${esc(q.s)}, ${esc(q.q)}</small>`).join('')}</p>` : ''}
+    ${x.peu ? `<div class="avis">${t('idPeu')}</div>` : ''}<button type="button" class="btn btn-secondary" data-lieu="${esc(x.id)}">${t('idO', { l: esc(x.nom) })}</button></article>`;
+  const marche = s.explication ? `<div class="carte chx"><p><b>${t('idPq')}</b>${esc(s.explication)}<small>${t('source')} : ${esc(s.source)}${s.date_source && !String(s.source).includes(s.date_source) ? ', ' + esc(s.date_source) : ''}</small></p><p><b>${t('chL')}</b>${lignesRegle(r).map(esc).join('<br>')}${r.regle_source ? `<small>${t('source')} : ${esc(r.regle_source)}</small>` : ''}</p></div>` : '';
+  const tete = `<h3 class="sec">${t('idR')}</h3><p class="i-nom">${esc(nomSecteur(monIdee.s))}</p>${!h ? `<div class="avis">${t('idZ0')}</div>` : `${c ? '' : `<div class="carte i-tete"><span class="gratuit">${t('idLibre')}</span><b>${t('idM')}</b><strong>${t('idMp', { p: esc(h.province) })}</strong>${pastilleNiv(h.niveau)}<p>${noteZone(r, h)}</p></div>`}${h.niveau < 3 ? `<div class="avis">${t('idBas')}</div>` : ''}`}`;
+  if (!c) {
+    const o = cat.reglages.offre || { prix: 350, minutes: 1440 }, li = x => `<li>${LOQUET}<span>${x}</span></li>`;
+    return `${tete}${marche}<h3 class="sec">${t('idV')}</h3>${r.n ? `<div class="floues" aria-hidden="true">${Array.from({ length: r.n }, (_, i) => `<div class="carte"><i class="rg">${i + 1}</i><b>${t('idZv', { n: i + 1 })}</b>${LOQUET}</div>`).join('')}</div>` : ''}
+    <ul class="i-plus">${r.n ? li(t('idV1', { n: r.n })) : ''}${li(t('idV2'))}${r.a_budget ? li(t('idV3')) + li(t('idV3c')) : li(t('idV3n'))}${li(t('idV4'))}</ul>
+    <button type="button" class="btn btn-primary large" id="b-forfait">${t('apB', { p: nb(o.prix), m: minutesTexte(o.minutes) })}</button><p class="aide">${t('idAv')}</p>`;
+  }
+  return `${tete}${c.zones.length ? `<h3 class="sec">${titre}</h3>${r.mode === 'province' ? `<p class="aide">${t('idPrA')}</p>` : ''}${c.zones.map(carteDe).join('')}` : ''}${marche}
+  <div class="carte chx"><p><b>${t('chD')}</b>${esc(c.depart[langue])}</p><p><b>${t('chR')}</b>${esc(c.risque[langue])}</p></div>
+  <h3 class="sec">${t('idK')}</h3><div class="carte chx"><p><b>${t('idKr')}</b>${esc(c.budget ? c.budget[langue] : t('chBn'))}${c.budget && c.budget_source ? `<small>${t('source')} : ${esc(c.budget_source)}</small>` : ''}</p></div>
+  <div class="carte form calc"><p class="aide">${t('idKp')}</p>${COUTS.map(k => `<div class="field"><label for="k-${k}">${t('k_' + k)}</label><input id="k-${k}" data-cout="${k}" type="text" inputmode="numeric" autocomplete="off" placeholder="0" value="${monIdee.couts[k] == null ? '' : nb(monIdee.couts[k])}"></div>`).join('')}
+  <div class="i-total" id="i-total"></div>${monIdee.budget == null ? '' : `<div class="i-total petit"><span>${t('idBu')}</span><b>${nb(monIdee.budget)} FCFA</b></div>`}<p class="verdict" id="i-verdict" role="status"></p></div>
+  <div class="carte chx"><h4>${t('chS')}</h4><p>${t('chS1')}</p><p>${t('chS2')}</p><p>${t('chS3')}</p></div>
+  <button type="button" class="btn btn-primary large" id="b-pdf-i">${ic('bas')}<span>${t('idPdf')}</span></button><p class="aide">${t('idAv')}</p>`;
+}
+async function pdfIdee(r) {
+  const b = $('b-pdf-i'), s = b.querySelector('span'), c = r.complet, m = monIdee; b.disabled = true; s.textContent = t('pdfC');
+  try {
+    if (!window.jspdf) await charger('vendor/jspdf.umd.min.js');
+    const p = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), M = 16, W = 178; let y = 38;
+    const net = x => String(x ?? '').replace(/[\u2013\u2014]/g, '-').replace(/[\u2018\u2019]/g, "'").replace(/[\u202F\u00A0]/g, ' ').replace(/œ/g, 'oe');
+    const texte = (x, o = {}) => { p.setFont('helvetica', o.gras ? 'bold' : 'normal'); p.setFontSize(o.t || 11); p.setTextColor(o.gris ? 90 : 25); const i = (o.t || 11) * .47; p.splitTextToSize(net(x), W).forEach(q => { if (y + i > 280) { p.addPage(); y = 18; } p.setFont('helvetica', o.gras ? 'bold' : 'normal'); p.text(q, M, y); y += i; }); y += o.apres ?? 1.5; };
+    const titre = x => { if (y > 258) { p.addPage(); y = 14; } y += 4; texte(x, { gras: 1, t: 13.5, apres: 2 }); };
+    const src = x => texte(`${t('source')} : ${x}`, { gris: 1, t: 9.5, apres: 2 });
+    p.setFillColor(18, 59, 44); p.rect(0, 0, 210, 26, 'F'); logoPdf(p, M, 4.5, 17); p.setTextColor(242, 195, 61); p.setFont('helvetica', 'bold'); p.setFontSize(17); p.text('Invest Gabon', M + 22, 15.5);
+    p.setTextColor(255); p.setFont('helvetica', 'normal'); p.setFontSize(10); p.text(net(new Date().toLocaleDateString(langue ? 'en-GB' : 'fr-FR')), 194, 16.5, { align: 'right' });
+    texte(t('idPdfT'), { gras: 1, t: 20, apres: 1 }); texte(`${nomSecteur(m.s)} - ${m.prov || t('idPt')}`, { gris: 1, apres: 3 }); texte(m.texte); if (m.budget != null) texte(`${t('idBu')} : ${nb(m.budget)} FCFA`, { gras: 1 });
+    if (c.zones.length) { titre(r.n > 1 ? t('idZ', { n: r.n }) : t('idZ1')); c.zones.forEach((x, i) => {
+      if (y > 250) { p.addPage(); y = 18; }
+      texte(`${i + 1}. ${x.nom}${x.commune ? ', ' + x.commune : ''} (${x.province})`, { gras: 1, t: 12, apres: .8 }); texte(`${t('niv' + (x.niveau || 0))}. ${noteZone(r, x)}`, { apres: .5 });
+      texte(`${t('chC')} : ${x.nb == null ? t('chCx') : t(x.nb ? 'chCn' : 'chC0', { n: x.nb, r: nb(x.rayon_m / 1000) })}`, { apres: .5 });
+      x.terrains.forEach(q => { texte(`${t('idTe')}, ${q.z === 'Toute la province' ? t('toutProv') : q.z} : ${fourchette(q)} FCFA/m² (${nomType(q)}${q.d ? '. ' + q.d : ''})`, { apres: .3 }); src(`${q.s}, ${q.q}`); }); if (x.peu) texte(t('idPeu'), { gris: 1, t: 9.5 }); y += 2; }); } else texte(t('idZ0'));
+    titre(t('chL')); lignesRegle(r).forEach(x => texte(x)); if (r.regle_source) src(r.regle_source);
+    titre(t('chD')); texte(c.depart[langue]); titre(t('chR')); texte(c.risque[langue]);
+    titre(t('idK')); texte(c.budget ? c.budget[langue] : t('chBn')); if (c.budget && c.budget_source) src(c.budget_source);
+    const k = COUTS.filter(q => m.couts[q] != null); if (k.length) { k.forEach(q => texte(`${t('k_' + q)} : ${nb(m.couts[q])} FCFA`, { apres: .5 })); const tot = k.reduce((a, q) => a + m.couts[q], 0); texte(`${t('idTot')} : ${nb(tot)} FCFA`, { gras: 1 }); if (m.budget != null) texte(m.budget < tot ? t('idKo', { m: nb(tot - m.budget) }) : t('idOk', { m: nb(m.budget - tot) })); if (k.length < COUTS.length) texte(t('idInc'), { gris: 1, t: 9.5 }); }
+    titre(t('chS')); [t('chS1'), t('chS2'), t('chS3')].forEach(x => texte(x)); y += 2; texte(t('idAv'), { gris: 1, t: 9.5 });
+    const n = p.getNumberOfPages(); for (let i = 1; i <= n; i++) { p.setPage(i); p.setFont('helvetica', 'normal'); p.setFontSize(8.5); p.setTextColor(90); p.text('Invest Gabon - invest-gabon.github.io/InvestGabon', M, 290); p.text(`${i}/${n}`, 194, 290, { align: 'right' }); }
+    p.save(`Invest Gabon idee ${sansAccent(nomSecteur(m.s)).replace(/[^a-z0-9]+/g, '-')}.pdf`); toast(t('pdfOk'));
+  } catch (e) { console.error(e); toast(t('pdfKo')); }
+  b.disabled = false; s.textContent = t('idPdf');
+}
+/** Administrateur : idées envoyées par les clients dont l'activité n'est pas dans la liste. */
+async function chargerIdees() {
+  const { data, error } = await sb.rpc('admin_idees').then(x => x, e => ({ error: e })), z = $('l-idees'); if (!z || error) return;
+  z.innerHTML = data.length ? `<h3 class="sec">Idées reçues (${data.length})</h3>${data.map(x => `<article class="client"><div class="tete"><b>${esc(x.nom || 'Nom non renseigné')}</b><span class="etat">${heure(x.le)}</span></div><p>${esc(x.texte)}</p><small>${esc(x.province || 'Partout au Gabon')}${x.budget == null ? '' : ' · budget ' + nb(x.budget) + ' FCFA'} · ${esc(telLisible(x.tel))}</small><div class="btns"><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/${esc(x.tel)}">WhatsApp</a><button type="button" class="btn btn-secondary" data-idee="${x.id}">Idée traitée</button></div></article>`).join('')}<h3 class="sec">Comptes</h3>` : '';
+  z.querySelectorAll('[data-idee]').forEach(b => { b.onclick = async () => { b.disabled = true; const { error: e } = await sb.rpc('admin_idee_traitee', { p_id: +b.dataset.idee }).then(x => x, q => ({ error: q })); if (e) { toast(t(code(e))); b.disabled = false; } else chargerIdees(); }; });
 }
 
 /* ===================== FICHE D'UN LIEU ===================== */
@@ -800,7 +994,7 @@ async function photoApercu(l) {
 }
 function vueForfaits(v, tete, l, a) {
   const titre = x => `${tete}${l ? `<p class="sous" style="margin-bottom:6px">${esc(l.n)}</p>` : ''}<h2 class="titre">${x}</h2>`;
-  const agir = (b, appel) => async () => { b.disabled = true; $('err').textContent = ''; try { const { data, error } = await appel(); if (error) throw error; noterForfait(data); if (l) return ouvrirLieu(l.id); onglet = 'explorer'; if (location.hash) location.hash = ''; else afficher(); } catch (x) { if ($('err')) $('err').textContent = t(code(x)); b.disabled = false; } };
+  const agir = (b, appel) => async () => { b.disabled = true; $('err').textContent = ''; try { const { data, error } = await appel(); if (error) throw error; noterForfait(data); if (l) return ouvrirLieu(l.id); onglet = 'explorer'; if (monIdee.retour) { monIdee.retour = false; versResultat = true; garderIdee(); location.hash = 'idee'; return; } if (location.hash) location.hash = ''; else afficher(); } catch (x) { if ($('err')) $('err').textContent = t(code(x)); b.disabled = false; } };
   if (v.actif && v.actif.ici) return poser(`${titre(t('fCours'))}<p class="sous">${t('fCoursP')}</p>`);
   if (v.actif) { poser(`${titre(t('fAutre'))}<p class="sous">${t('fAutreP')}</p><button type="button" class="btn btn-primary large" id="b-ici">${t('fIci')}</button><p class="erreur" id="err" role="alert"></p>`); const b = $('b-ici'); b.onclick = agir(b, () => sb.rpc('transferer_forfait', { p_appareil: APPAREIL })); return; }
   if (v.prets.length) {
@@ -897,7 +1091,7 @@ async function vueFactures() {
   z.innerHTML = l.length ? l.map((f, i) => `<div class="contact"><b>${esc(f.lieu)} · ${nb(f.montant)} FCFA</b><small>${esc(f.no)} · ${new Date(f.le).toLocaleDateString(langue ? 'en-GB' : 'fr-FR')}</small><button type="button" class="btn btn-secondary" data-f="${i}">${t('retelecharger')}</button></div>`).join('') : `<p class="aide">${t('factVide')}</p>`;
   z.querySelectorAll('[data-f]').forEach(b => b.onclick = () => creerFacture(l[+b.dataset.f]));
 }
-async function sortir() { fermerAnnonce(); try { await sb.auth.signOut({ scope: 'local' }); } catch { /* déjà déconnecté */ } session = null; cat = null; forfait = null; fiches = {}; infos = null; clients = null; ['cat', 'fiches', 'infos'].forEach(k => garder(k, null)); onglet = 'explorer'; mode = 'connecter'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); afficher(); }
+async function sortir() { fermerAnnonce(); try { await sb.auth.signOut({ scope: 'local' }); } catch { /* déjà déconnecté */ } session = null; cat = null; forfait = null; fiches = {}; infos = null; clients = null; monIdee = idVide(); ['cat', 'fiches', 'infos', 'idee'].forEach(k => garder(k, null)); onglet = 'explorer'; mode = 'connecter'; if (location.hash) history.replaceState(null, '', location.pathname + location.search); afficher(); }
 async function vueAdmin() {
   const [a, z] = await Promise.all([sb.rpc('admin_tableau'), sb.from('zones').select('id,city,neighborhood,sector').order('created_at')]); const h = $('admin'); if (!h) return;
   if (a.error) { h.innerHTML = `<p class="erreur">${t(code(a.error))}</p>`; return; }
