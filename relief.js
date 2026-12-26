@@ -1,5 +1,5 @@
 /* Invest Gabon — « Le Gabon en relief » : la carte animée de la vidéo, avec les notes en direct de l'application.
-   Chaque province monte à la hauteur de sa note ; un cadre doré marque le seuil ; en jaune, ce qui manque pour l'atteindre.
+   Chaque province monte à la hauteur de sa note ; en vert, le seuil est atteint ; en jaune, ce qui manque pour l'atteindre.
    Chargé seulement quand la personne arrive sur la carte. Moteur 3D : three.js (licence MIT), dans vendor/. */
 import * as T from './vendor/three-relief.js';
 
@@ -29,10 +29,6 @@ export async function creer(boite, o) {
   const corpsG = new T.CylinderGeometry(.05, .062, .17, 12); corpsG.translate(0, .085, 0); const teteG = new T.SphereGeometry(.052, 14, 10); teteG.translate(0, .235, 0);
   const gens = cases.filter(() => hasard() < .24), corps = serie(corpsG, gens.length), tetes = serie(teteG, gens.length), TEINTES = ['#FFFFFF', '#FFD978', '#A9C9FF', '#9BE8C6'].map(c => new T.Color(c));
   gens.forEach((g, i) => { corps.setColorAt(i, TEINTES[i % 4]); tetes.setColorAt(i, TEINTES[i % 4]); });
-  const cadre = new T.Group(), voile = new T.Mesh(new T.PlaneGeometry(6.5, 6.9), new T.MeshBasicMaterial({ color: '#FFE9A8', transparent: true, opacity: .2, depthWrite: false, side: T.DoubleSide })), or = new T.MeshBasicMaterial({ color: '#F2B51D', transparent: true });
-  voile.rotation.x = -Math.PI / 2; cadre.add(voile);
-  for (const [w, h, x, z] of [[6.5, .035, 0, 3.45], [6.5, .035, 0, -3.45], [.035, 6.9, 3.25, 0], [.035, 6.9, -3.25, 0]]) { const m = new T.Mesh(new T.BoxGeometry(w, .02, h), or); m.position.set(x, 0, z); cadre.add(m); }
-  scene.add(cadre);
   // La personne qui regarde : un grand pion doré, à sa vraie place, si elle est au Gabon
   let moi = null;
   if (o.moi && provinceDe(o.moi.lon, o.moi.lat)) {
@@ -45,12 +41,12 @@ export async function creer(boite, o) {
 
   /* ---- État : on passe des notes « de » aux notes « vers » à partir de t0 ---- */
   const vides = () => Object.fromEntries(geo.features.map(f => [f.properties.nom, 0]));
-  let de = vides(), vers = vides(), avait = false, premier = true, seuilVu = 0, t0 = Infinity, debut = 0, fini = false, vu = true, phase = '', image = 0, horloge = 0, dernier = 0, angle = 0, choisie = '', lents = 0, change = true, L = 0, H = 0;
+  let de = vides(), vers = vides(), avait = false, premier = true, t0 = Infinity, debut = 0, fini = false, vu = true, phase = '', image = 0, horloge = 0, dernier = 0, angle = 0, choisie = '', lents = 0, change = true, L = 0, H = 0;
   const attenteSeuil = () => premier ? 3.6 : 0, attenteJaune = () => premier ? 6.4 : 1.9;
   const etat = (p, r) => {
     const s = horloge - t0, v = s > 0 ? doux((s - .25 - r * .7) / 1.5) : 0, n = entre(de[p], vers[p], v), jaune = Math.max(avait ? 1 - doux(s / .35) : 0, s > 0 ? freine((s - attenteJaune() - r * .8) / 1.3) : 0);
     const a1 = premier ? 0 : de[p] >= S ? 1 : 0, a2 = vers[p] >= S ? 1 : 0;
-    return { n, m: n < S ? (S - n) * jaune : 0, a: premier ? a2 * doux((s - 5.2 - r * .5) / .6) : entre(a1, a2, v), b: premier ? borne(v * 1.6) : 1 };
+    return { n, m: n < S ? (S - n) * jaune : 0, a: premier ? a2 * doux((s - 3.8 - r * .7) / .6) : entre(a1, a2, v), b: premier ? borne(v * 1.6) : 1 };
   };
   const M = new T.Matrix4(), Q = new T.Quaternion(), V = new T.Vector3(), W = new T.Vector3(), C = new T.Color(), VERT = new T.Color('#25A46F'), BLEU = new T.Color('#3F76E0'), TERRE = new T.Color('#1F6B4D'), JAUNE = new T.Color('#F2B51D');
   for (let i = 0; i < cases.length; i++) manques.setColorAt(i, JAUNE);
@@ -64,7 +60,6 @@ export async function creer(boite, o) {
     gens.forEach((c, i) => { const a = borne((t - 1.3 - c.r * 1.1) / .55), k = a > 0 ? 1.15 : 0; V.set(c.x, c.y + (1 - a * a) * 3, c.z); W.set(k, k, k); M.compose(V, Q, W); corps.setMatrixAt(i, M); tetes.setMatrixAt(i, M); });
     for (const m of [blocs, manques, corps, tetes]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
     if (moi) { const a = borne((t - 2.6) / .6); moi.g.visible = a > 0; moi.g.position.y = moi.c.y + (1 - a * a) * 3.5; }
-    const k = Math.max(seuilVu, doux((horloge - t0 - attenteSeuil()) / 1.2)); cadre.visible = k > 0; cadre.position.y = SOCLE + S * HAUT + (1 - k) * 2.2; voile.material.opacity = .2 * k; or.opacity = k;
     R.shadowMap.needsUpdate = R.shadowMap.enabled;
   }
   function viser() {
@@ -135,11 +130,11 @@ export async function creer(boite, o) {
   return {
     /** notes = { province: note sur 100 }. La première fois, la carte se construit puis tout s'explique pas à pas. */
     montrer(notes) {
-      if (t0 !== Infinity) { const h = Object.fromEntries(noms.map(l => [l.n, etat(l.n, .5).n])); avait = horloge - t0 > attenteJaune(); seuilVu = 1; premier = false; de = h; t0 = horloge; } else t0 = Math.max(horloge, debut + 3.3);
+      if (t0 !== Infinity) { const h = Object.fromEntries(noms.map(l => [l.n, etat(l.n, .5).n])); avait = horloge - t0 > attenteJaune(); premier = false; de = h; t0 = horloge; } else t0 = Math.max(horloge, debut + 3.3);
       vers = { ...vides(), ...notes }; change = true; phase = '';
       if (!o.anime) { horloge = t0 + 30; dessiner(); } else relancer();
     },
-    rejouer() { de = vides(); vers = vides(); avait = false; premier = true; seuilVu = 0; t0 = Infinity; debut = horloge; angle = 0; change = true; relancer(); },
+    rejouer() { de = vides(); vers = vides(); avait = false; premier = true; t0 = Infinity; debut = horloge; angle = 0; change = true; relancer(); },
     choisir(p) { choisie = p || ''; if (!o.anime) dessiner(); },
     arreter
   };
