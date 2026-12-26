@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.27.0';
+const APP_VERSION = '3.28.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -25,7 +25,7 @@ const T = {
   tel: ['Numéro de téléphone', 'Phone number'], telMM: ['Numéro Airtel Money ou Moov Money', 'Airtel Money or Moov Money number'], telMMAide: ['Exemple : 077 12 34 56 (Airtel) ou 066 12 34 56 (Moov).', 'Example: 077 12 34 56 (Airtel) or 066 12 34 56 (Moov).'], NUMERO_MOBILE_MONEY: ['Entrez un numéro gabonais Airtel Money (07…) ou Moov Money (06…).', 'Enter a Gabonese Airtel Money (07…) or Moov Money (06…) number.'], telAide: ['Exemple : 077 12 34 56. Hors du Gabon, commencez par + et l\'indicatif du pays.', 'Example: 077 12 34 56. Outside Gabon, start with + and the country code.'], mdp: ['Mot de passe', 'Password'], mdpAide: ['8 caractères au minimum. Notez-le : il ne peut pas être renvoyé par SMS.', 'At least 8 characters. Write it down: it cannot be sent by SMS.'], voir: ['Afficher', 'Show'], cacher: ['Masquer', 'Hide'],
   accord: ["J'accepte que mon numéro serve à gérer mon compte.", 'I agree that my number is used to manage my account.'], confid: ['Lire la confidentialité', 'Read the privacy notice'],
   confidT: ['Confidentialité', 'Privacy'],
-  confidP: ["<p>Responsable des données : ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>Nous ne demandons pas votre nom. Nous enregistrons votre numéro, votre mot de passe chiffré, la date de vos visites, les lieux consultés, vos forfaits et vos paiements déclarés. Un code tiré au hasard sur votre téléphone sert à limiter un forfait à un seul appareil. Le gestionnaire de l'application les voit pour suivre les comptes et les paiements. Quand vous payez, le SMS de confirmation de l'opérateur peut contenir le nom de votre compte Mobile Money. Un nom donné lors d'une ancienne inscription reste enregistré jusqu'à la suppression du compte.</p><p>L'idée d'activité que vous écrivez reste sur votre téléphone. Si vous touchez « Envoyer mon idée », le gestionnaire la reçoit avec votre numéro. L'activité et la province choisies sont envoyées à notre serveur pour trouver les zones, sans être enregistrées.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri, le plan d'OpenFreeMap et le relief d'Amazon (Terrain Tiles).</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>Data controller: ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>We do not ask for your name. We store your number, your encrypted password, the dates of your visits, the places you open and the payments you declare. The app manager sees them to follow up on accounts and payments. When you pay, the operator\'s confirmation SMS may contain the name on your Mobile Money account. A name given at an earlier sign-up is kept until the account is deleted.</p><p>The business idea you write stays on your phone. If you tap “Send my idea”, the manager receives it with your number. The business type and province you choose are sent to our server to find areas, and are not stored.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri, the map from OpenFreeMap and the relief from Amazon (Terrain Tiles).</p><p>You can delete your account and data at any time in the Account tab.</p>'],
+  confidP: ["<p>Responsable des données : ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>Nous ne demandons pas votre nom. Nous enregistrons votre numéro, votre mot de passe chiffré, la date de vos visites, les lieux consultés, vos forfaits et vos paiements déclarés. Un code tiré au hasard sur votre téléphone sert à limiter un forfait à un seul appareil. Le gestionnaire de l'application les voit pour suivre les comptes et les paiements. Quand vous payez, le SMS de confirmation de l'opérateur peut contenir le nom de votre compte Mobile Money. Un nom donné lors d'une ancienne inscription reste enregistré jusqu'à la suppression du compte.</p><p>Essai gratuit : nous ne demandons ni numéro ni nom. Nous gardons une empreinte du code de votre téléphone et de votre adresse réseau pour que l'essai ne serve qu'une fois. Le compte d'invité et ses lieux consultés sont effacés 30 jours après l'essai.</p><p>L'idée d'activité que vous écrivez reste sur votre téléphone. Si vous touchez « Envoyer mon idée », le gestionnaire la reçoit avec votre numéro. L'activité et la province choisies sont envoyées à notre serveur pour trouver les zones, sans être enregistrées.</p><p>Votre position n'est pas enregistrée chez nous. Elle est envoyée au service de calcul d'itinéraire (OSRM) pour tracer la ligne bleue. Les images satellite viennent d'Esri, le plan d'OpenFreeMap et le relief d'Amazon (Terrain Tiles).</p><p>Vous pouvez supprimer votre compte et vos données à tout moment dans l'onglet Compte.</p>", '<p>Data controller: ASAPH ÉNERGY & SERVICES, asaphservices1@gmail.com.</p><p>We do not ask for your name. We store your number, your encrypted password, the dates of your visits, the places you open and the payments you declare. The app manager sees them to follow up on accounts and payments. When you pay, the operator\'s confirmation SMS may contain the name on your Mobile Money account. A name given at an earlier sign-up is kept until the account is deleted.</p><p>Free trial: we ask for no number or name. We keep a fingerprint of your phone\'s code and network address so that the trial is used only once. The guest account and the places it opened are erased 30 days after the trial.</p><p>The business idea you write stays on your phone. If you tap “Send my idea”, the manager receives it with your number. The business type and province you choose are sent to our server to find areas, and are not stored.</p><p>We do not store your location. It is sent to the routing service (OSRM) to draw the blue line. Satellite images come from Esri, the map from OpenFreeMap and the relief from Amazon (Terrain Tiles).</p><p>You can delete your account and data at any time in the Account tab.</p>'],
   TELEPHONE_INVALIDE: ['Ce numéro n\'est pas valide. Vérifiez les chiffres.', 'This number is not valid. Check the digits.'], MOT_DE_PASSE_COURT: ['Le mot de passe doit avoir 8 caractères au minimum.', 'The password needs at least 8 characters.'], MOT_DE_PASSE_FAIBLE: ['Ce mot de passe est trop facile à deviner. Choisissez-en un autre.', 'This password is too easy to guess. Choose another one.'], ACCORD_REQUIS: ['Cochez la case pour continuer.', 'Tick the box to continue.'],
   DEJA_INSCRIT: ['Ce numéro a déjà un compte. Touchez « Se connecter ».', 'This number already has an account. Tap “Sign in”.'], TROP_ESSAIS: ['Trop d\'essais. Réessayez dans une heure.', 'Too many attempts. Try again in an hour.'], IDENTIFIANTS: ['Numéro ou mot de passe incorrect.', 'Wrong number or password.'], RESEAU: ['Pas de connexion. Vérifiez votre réseau et réessayez.', 'No connection. Check your network and try again.'], ERREUR: ['Une erreur est survenue. Réessayez dans un instant.', 'Something went wrong. Try again in a moment.'],
   gpsT: ['Activez la localisation', 'Turn on location'], gpsP: ["L'application en a besoin pour tracer l'itinéraire entre vous et le lieu choisi. Votre position n'est pas enregistrée.", 'The app needs it to draw the route between you and the place you choose. Your location is not stored.'], gpsB: ['Activer la localisation', 'Turn on location'], gpsC: ['Recherche de votre position…', 'Finding your location…'],
@@ -105,7 +105,12 @@ const T = {
   v_school: ['École', 'School'], v_college: ['Établissement d\'enseignement', 'College'], v_university: ['Université', 'University'], v_kindergarten: ['École maternelle', 'Kindergarten'], v_language_school: ['École de langues', 'Language school'], v_driving_school: ['Auto-école', 'Driving school'], v_clinic: ['Clinique, centre de santé', 'Clinic'], v_hospital: ['Hôpital', 'Hospital'], v_pharmacy: ['Pharmacie', 'Pharmacy'], v_doctors: ['Cabinet médical', 'Doctor'], v_dentist: ['Dentiste', 'Dentist'], v_bank: ['Banque', 'Bank'], v_atm: ['Distributeur de billets', 'ATM'], v_restaurant: ['Restaurant', 'Restaurant'], v_fast_food: ['Restauration rapide', 'Fast food'], v_cafe: ['Café', 'Café'], v_bar: ['Bar', 'Bar'], v_nightclub: ['Boîte de nuit', 'Nightclub'], v_hotel: ['Hôtel', 'Hotel'], v_motel: ['Motel', 'Motel'], v_guest_house: ['Maison d\'hôtes', 'Guest house'], v_hostel: ['Auberge', 'Hostel'], v_fuel: ['Station-service', 'Fuel station'], v_car_repair: ['Garage', 'Car repair'], v_tyres: ['Pneus', 'Tyres'], v_car_parts: ['Pièces auto', 'Car parts'], v_car_wash: ['Lavage auto', 'Car wash'], v_car: ['Vente de voitures', 'Car dealer'], v_marketplace: ['Marché', 'Market'], v_supermarket: ['Supermarché', 'Supermarket'], v_convenience: ['Alimentation', 'Convenience store'], v_grocery: ['Épicerie', 'Grocery'], v_bakery: ['Boulangerie', 'Bakery'], v_hardware: ['Quincaillerie', 'Hardware store'], v_hairdresser: ['Coiffure', 'Hairdresser'], v_beauty: ['Beauté', 'Beauty'], v_clothes: ['Vêtements', 'Clothes'], v_dry_cleaning: ['Pressing', 'Dry cleaning'], v_laundry: ['Laverie', 'Laundry'], v_mobile_phone: ['Téléphones', 'Mobile phones'], v_tailor: ['Couture', 'Tailor'], v_money_transfer: ['Mobile money, transfert d\'argent', 'Mobile money, transfers'], v_beverages: ['Dépôt de boissons', 'Drinks shop'], v_shoes: ['Chaussures', 'Shoes'], v_electronics: ['Électronique', 'Electronics'], v_furniture: ['Meubles', 'Furniture'], v_copyshop: ['Photocopie, impression', 'Copy shop'], v_kiosk: ['Kiosque', 'Kiosk'], ptsT: ['Relevé sur place le {j}', 'Recorded on site on {j}'],
   NOM_REQUIS: ['Écrivez le nom du commerce.', 'Enter the business name.'], TYPE_INVALIDE: ['Choisissez un type.', 'Choose a type.'], HORS_GABON: ['Cette position est hors du Gabon.', 'This position is outside Gabon.'], GPS_IMPRECIS: ['Position trop imprécise. Sortez à ciel ouvert, attendez un peu, puis réessayez.', 'Position not accurate enough. Go outside, wait a moment, then try again.'], ACCES_REFUSE: ['Réservé à l\'administrateur.', 'Administrators only.'],
   v_greengrocer: ['Fruits et légumes', 'Greengrocer'], v_butcher: ['Boucherie', 'Butcher'],
-  prT: ['Ce que vous trouvez dans Invest Gabon', 'What you find in Invest Gabon'], prG: ['Créez un compte gratuit pour ouvrir la fiche de Ntoum en exemple. Les autres lieux ont un aperçu gratuit, puis s\'ouvrent avec un forfait de 24 heures.', 'Create a free account to open the Ntoum page as an example. Other places have a free preview, then open with a 24-hour pass.'],
+  invT: ['Essai gratuit de 1 jour', 'Free 1-day trial'], invP: ['Entrez en tant qu\'invité, sans numéro ni mot de passe. Toutes les zones sont ouvertes pendant {m}.', 'Enter as a guest, with no number or password. All places are open for {m}.'], invB: ['Continuer en tant qu\'invité', 'Continue as a guest'], invR: ['Reprendre mon essai gratuit', 'Resume my free trial'],
+  invC: ['Un seul essai par téléphone. En continuant, vous acceptez la', 'One trial per phone. By continuing, you accept the'], invCl: ['confidentialité', 'privacy notice'], ouCompte: ['Ou avec un compte', 'Or with an account'], invite: ['Invité', 'Guest'],
+  cond: ['Conditions d\'accès', 'Access terms'], cond1: ['Invité : essai gratuit de 1 jour ({m}), une seule fois par téléphone, avec 1 fiche PDF.', 'Guest: free 1-day trial ({m}), once per phone, with 1 PDF page.'], cond2: ['Avec un compte : l\'exemple de Ntoum et une première idée sont gratuits, puis un forfait payant ouvre toutes les zones pendant {m}.', 'With an account: the Ntoum example and a first idea are free, then a paid pass opens all places for {m}.'], cond3: ['Rien n\'est prélevé tout seul : l\'accès se verrouille à la fin.', 'Nothing is charged automatically: access simply locks at the end.'],
+  ESSAI_TERMINE: ['L\'essai gratuit a déjà été utilisé sur ce téléphone. Créez un compte pour continuer.', 'The free trial has already been used on this phone. Create an account to continue.'], LIMITE_ESSAIS_JOUR: ['Trop d\'essais gratuits depuis cette connexion aujourd\'hui. Réessayez demain ou créez un compte.', 'Too many free trials from this connection today. Try again tomorrow or create an account.'], INVITE_COMPTE: ['Créez un compte pour continuer.', 'Create an account to continue.'], APPAREIL_INVALIDE: ['Une erreur est survenue. Réessayez dans un instant.', 'Something went wrong. Try again in a moment.'],
+  esFini: ['Votre essai gratuit est terminé. Créez un compte pour continuer.', 'Your free trial has ended. Create an account to continue.'], esCours: ['Votre essai gratuit est en cours', 'Your free trial is running'], es5: ['Il reste 5 minutes sur votre essai gratuit.', '5 minutes left on your free trial.'], esFinT: ['Votre essai gratuit est terminé', 'Your free trial has ended'], esFinP: ['Pour continuer, créez votre compte avec un numéro et un mot de passe. Ensuite, {p} FCFA ouvrent toutes les zones pendant {m}.', 'To continue, create your account with a number and a password. Then {p} FCFA opens all places for {m}.'], esCree: ['Créer mon compte', 'Create my account'], esCompte: ['Vous utilisez Invest Gabon en tant qu\'invité.', 'You are using Invest Gabon as a guest.'], esBienv: ['Bienvenue ! Toutes les zones sont ouvertes pendant {m}.', 'Welcome! All places are open for {m}.'], esQuitte: ['Quitter l\'essai', 'Leave the trial'],
+  prT: ['Ce que vous trouvez dans Invest Gabon', 'What you find in Invest Gabon'], prG: ['Essayez gratuitement pendant 1 jour en tant qu\'invité. Ensuite, créez un compte : la fiche de Ntoum reste gratuite en exemple et les autres lieux s\'ouvrent avec un forfait de 24 heures.', 'Try it free for 1 day as a guest. Then create an account: the Ntoum page stays free as an example, and other places open with a 24-hour pass.'],
   pr1: ['Les zones attrayantes', 'Attractive areas'], pr1p: ['53 villes et 196 quartiers dans les 9 provinces, de Libreville à Port-Gentil, Franceville, Oyem ou Makokou.', '53 towns and 196 neighbourhoods in all 9 provinces, from Libreville to Port-Gentil, Franceville, Oyem or Makokou.'],
   pr2: ['Le prix des terrains', 'Land prices'], pr2p: ['Les prix au m² relevés, avec leur source et leur date.', 'Prices per m² found, with their source and date.'],
   pr3: ['La concurrence', 'Competition'], pr3p: ['Les commerces déjà répertoriés autour de chaque lieu et les activités qui manquent.', 'Businesses already listed around each place and the activities that are missing.'],
@@ -157,22 +162,23 @@ function dessinerChrono() {
   const z = $('chrono'), s = resteS(); z.hidden = !(session && forfaitIci()); if (z.hidden) return;
   const h = Math.floor(s / 3600), m = String(Math.floor(s / 60) % 60).padStart(2, '0'), x = String(s % 60).padStart(2, '0');
   z.classList.toggle('bientot', s <= 300);
-  z.innerHTML = `<span>${t('fLib', { n: esc(nomF(forfait)) })}</span><b>${h ? h + ':' : ''}${m}:${x}</b><span>${t('fResteP', { n: forfait.pdf })}</span>`;
+  z.innerHTML = `<span>${forfait.essai ? esc(nomF(forfait)) : t('fLib', { n: esc(nomF(forfait)) })}</span><b>${h ? h + ':' : ''}${m}:${x}</b><span>${t('fResteP', { n: forfait.pdf })}</span>`;
 }
 async function pointForfait() {
   if (!session || !cat || cat.admin || !sb) return null;
   try { const { data, error } = await sb.rpc('mon_forfait', { p_appareil: APPAREIL }); if (error) return null; const avait = !!forfait; noterForfait(data); if (avait && !forfait) finForfait(!data.actif); return data; } catch { return null; }
 }
 function finForfait(termine) {
+  const essai = forfait ? forfait.essai : cat && cat.invite;
   forfait = null; fiches = {}; dessinerChrono();
-  if (termine) toast(t('fFini'), 8000);
+  if (termine) toast(t(essai ? 'esFini' : 'fFini'), 8000);
   if (ficheOuverte && ficheOuverte.parForfait || ['#forfaits', '#idee'].includes(location.hash)) { ficheOuverte = null; afficher(); }
 }
 setInterval(() => {
   if (!forfait) return;
   const s = resteS(); if (!s) return finForfait(true);
   dessinerChrono();
-  if (s <= 300 && !alerte5) { alerte5 = true; toast(t('fFin5'), 8000); }
+  if (s <= 300 && !alerte5) { alerte5 = true; toast(t(forfait.essai ? 'es5' : 'fFin5'), 8000); }
   if (Math.abs(Date.now() - dernierPoint) > 60000 && !document.hidden) { dernierPoint = Date.now(); pointForfait(); }
 }, 1000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && forfait) pointForfait(); });
@@ -250,11 +256,12 @@ const mobileMoney = tel => /^241[67]\d{7}$/.test(tel);
 function vueConnexion(entre) {
   const c = mode === 'creer';
   poser(`<h2 class="titre">${t('bienvenue')}</h2><p class="sous">${t('bienvenueP')}</p>
+  ${lire('essaiFini') ? '' : `<section class="carte form essai" id="essai"><h3>${t('invT')}</h3><p>${t('invP', { m: '24 h' })}</p><button type="button" class="btn btn-primary" id="b-inv">${t(lire('essai') ? 'invR' : 'invB')}</button><p class="erreur" id="err-inv" role="alert"></p><p class="aide">${t('invC')} <button type="button" class="lien" id="confid-inv">${t('invCl')}</button>.</p></section><p class="ou"><span>${t('ouCompte')}</span></p>`}
   <form class="carte form" id="f-cnx" novalidate>
     <div class="bascule"><button type="button" data-mode="creer" aria-pressed="${c}">${t('creer')}</button><button type="button" data-mode="connecter" aria-pressed="${!c}">${t('connecter')}</button></div>
     <div class="field"><label for="tel">${t(c ? 'telMM' : 'tel')}</label><input id="tel" type="${c ? 'tel' : 'text'}" inputmode="${c ? 'tel' : 'text'}" autocomplete="username" autocapitalize="none" required><p class="aide">${t(c ? 'telMMAide' : 'telAide')}</p></div>
     <div class="field"><label for="mdp">${t('mdp')}</label><input id="mdp" type="password" autocomplete="${c ? 'new-password' : 'current-password'}" required><p class="aide">${c ? t('mdpAide') + ' ' : ''}<button type="button" class="lien" id="voir-mdp">${t('voir')}</button></p></div>
-    ${c ? `<label class="case"><input type="checkbox" id="accord"><span>${t('accord')} <button type="button" class="lien" id="confid">${t('confid')}</button></span></label>` : `<p class="aide" style="margin-bottom:14px">${t('oubli')}</p>`}
+    ${c ? `<label class="case"><input type="checkbox" id="accord"><span>${t('accord')} <button type="button" class="lien" id="confid">${t('confid')}</button></span></label>${conditions()}` : `<p class="aide" style="margin-bottom:14px">${t('oubli')}</p>`}
     <button class="btn btn-primary" id="b-cnx">${t(mode)}</button><p class="erreur" id="err" role="alert"></p>
   </form>${presentation()}${pied()}`, entre);
   $('b-ml').onclick = mentionsLegales;
@@ -262,7 +269,24 @@ function vueConnexion(entre) {
   $('voir-mdp').onclick = () => { const m = $('mdp'), vu = m.type === 'text'; m.type = vu ? 'password' : 'text'; $('voir-mdp').textContent = t(vu ? 'voir' : 'cacher'); };
   if (c) $('confid').onclick = confidentialite;
   $('f-cnx').onsubmit = connexion;
+  if ($('b-inv')) { $('b-inv').onclick = entrerInvite; $('confid-inv').onclick = confidentialite; }
 }
+const conditions = () => `<div class="conditions"><b>${t('cond')}</b><ul><li>${t('cond1', { m: '24 h' })}</li><li>${t('cond2', { m: '24 h' })}</li><li>${t('cond3')}</li></ul></div>`;
+/** Essai gratuit : le serveur crée un compte d'invité, ouvert 24 heures sur ce téléphone et une seule fois. */
+async function entrerInvite() {
+  const b = $('b-inv'), z = $('err-inv'), avant = b.textContent; b.disabled = true; b.textContent = t('chargement'); z.textContent = '';
+  try {
+    if (!sb) throw new Error('RESEAU');
+    const r = await fetch(URL_SB + '/functions/v1/invite', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: CLE_SB }, body: JSON.stringify({ appareil: APPAREIL, accord: true }) });
+    const j = await r.json().catch(() => ({ code: 'ERREUR' }));
+    if (j.code === 'ESSAI_TERMINE') { garder('essaiFini', 1); garder('essai', null); mode = 'creer'; vueConnexion(false); toast(t('ESSAI_TERMINE'), 8000); return; }
+    if (j.code !== 'OK') throw new Error(j.code || 'ERREUR');
+    const { data, error } = await sb.auth.signInWithPassword({ email: j.identifiant, password: j.secret }); if (error) throw new Error('ERREUR');
+    garder('essai', 1); session = data.session; await demarrer(); if (session && j.nouveau) toast(t('esBienv', { m: '24 h' }), 7000);
+  } catch (x) { if ($('err-inv')) { $('err-inv').textContent = t(code(x)); $('b-inv').disabled = false; $('b-inv').textContent = avant; } }
+}
+/** L'invité passe à un vrai compte. */
+async function versCompte() { const fini = !forfaitIci(); await sortir(); if (fini) garder('essaiFini', 1); mode = 'creer'; vueConnexion(); scrollTo(0, 0); if ($('f-cnx')) $('f-cnx').scrollIntoView({ block: 'center' }); }
 const presentation = () => `<section class="presentation"><h2 class="titre">${t('prT')}</h2><dl>${[1, 2, 3, 4, 6, 5].map(i => `<div><dt>${t('pr' + i)}</dt><dd>${t('pr' + i + 'p')}</dd></div>`).join('')}</dl><p class="aide">${t('prG')}</p></section>`;
 const pied = () => `<p class="pied">${t('editePar')} <b>${esc(EDITEUR.nom)}</b><br><button type="button" class="lien" id="b-ml">${t('mlT')}</button></p>`;
 const confidentialite = () => dialogue(t('confidT'), t('confidP'), [[t('compris')]]);
@@ -319,10 +343,10 @@ const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLow
 function vueExplorer(entre) {
   const r = cat.reglages; if (monIdee.retour) { monIdee.retour = false; garderIdee(); }
   poser(`${note()}${r.paiement_actif ? cat.admin || forfaitIci() ? '' : `<p class="sous" style="margin-bottom:10px">${r.offre ? t('fP1', { p: nb(r.offre.prix), m: minutesTexte(r.offre.minutes) }) : t('fP')}</p><p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#forfaits">${t('fVoir')}</a></p>` : `<p class="sous">${t('lancement')}</p>`}
-  ${cat.admin ? `<p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#ajouter">Ajouter un commerce sur place</a></p>` : ''}${blocIdee()}${cat.cles ? blocRelief() + blocCarte() : ''}${blocRecyclage(true)}
+  ${cat.admin ? `<p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#ajouter">Ajouter un commerce sur place</a></p>` : ''}${blocIdee()}${cat.cles ? a3D() ? blocRelief() + blocProjets() : blocCarte() : ''}${blocRecyclage(true)}
   <input class="recherche" id="q" type="search" placeholder="${t('chercher')}" aria-label="${t('chercher')}"><div id="liste"></div>`, entre);
-  if (cat.cles) { lancerCarte(); lancerRelief(); }
-  if ($('b-recyc')) $('b-recyc').onclick = () => { $('activite').value = 'recyclage'; $('activite').dispatchEvent(new Event('change')); $('activite').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); };
+  if (cat.cles) { if ($('plan')) lancerCarte(); lancerRelief(); }
+  if ($('b-recyc')) $('b-recyc').onclick = () => { const a = $('rel-act') || $('activite'); a.value = 'recyclage'; a.dispatchEvent(new Event('change')); a.scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); };
   const provinces = () => cat.provinces.map(p => {
     const v = cat.lieux.filter(l => l.p === p.nom && l.t === 'ville'), q = cat.lieux.filter(l => l.p === p.nom && l.t === 'quartier');
     return `<details class="province" data-p="${esc(p.nom)}"><summary><span><b>${esc(p.nom)}</b><small>${esc(p.chef_lieu)} · ${nb(p.population)} ${t('hab')} · ${compte(v.length, 'nVilles')}${q.length ? ', ' + compte(q.length, 'nQuartiers') : ''}</small></span><span class="fl">${ic('droite')}</span></summary>
@@ -376,6 +400,7 @@ const blocCarte = () => `<section class="opp"><h2 class="titre">${t('carteT')}</
   <div class="field"><label for="activite">${t('activite')}</label><select id="activite"><option value="">${t('toutes')}</option>${activites().map(c => `<option value="${esc(c)}" ${c === filtre ? 'selected' : ''}>${esc(nomSecteur(c))}</option>`).join('')}</select></div>
   ${legende()}<div id="plan" class="nat"><p class="vide">${t('chargement')}</p></div><div id="choix" aria-live="polite"><p class="aide">${t('carteP')}</p></div>
   <h3 class="sec">${t('projT')}</h3><div class="quartiers">${(cat.projets || []).map((p, i) => `<button type="button" class="puce" data-projet="${i}">${esc(p.n)}</button>`).join('')}</div><p class="aide" style="margin-bottom:22px">${t('carteA')}</p></section>`;
+const blocProjets = () => (cat.projets || []).length ? `<section class="projets"><h3 class="sec">${t('projT')}</h3>${cat.projets.map(p => `<details><summary><b>${esc(p.n)}</b><small>${esc(p.e)} · ${esc(p.p)}</small></summary><p>${esc(p.d)}</p><small>${t('source')} : ${esc(p.o)}, ${esc(p.q)}</small></details>`).join('')}<p class="aide">${t('carteA')}</p></section>` : '';
 const blocProjet = p => `<b>${esc(p.n)}</b><span class="statut">${esc(p.e)} · ${esc(p.p)}</span><p>${esc(p.d)}${p.x ? ' ' + t('approx') : ''}</p><small>${t('source')} : ${esc(p.o)}, ${esc(p.q)}</small>`;
 /* Hologramme : la province qui compte le plus de commerces et services répertoriés, et ses activités les mieux notées.
    Si une activité est choisie, la province où elle est la mieux notée. */
@@ -414,16 +439,18 @@ function lancerRelief() {
   };
   const histoire = () => { change = false; suite = filtre ? [filtre] : ['btp', 'agriculture'].filter(c => activites().includes(c)); if (!suite.length) suite = activites().slice(0, 1); if (!ANIME) suite = suite.slice(0, 1); jouer(suite.shift()); };
   const choisirAct = s => { suite = []; change = false; jouer(s); };
+  // Pas de 3D possible : la carte simple prend sa place
+  const repli = () => { if (!bloc.isConnected || $('plan')) return; relief3d = null; const p = document.querySelector('.projets'); if (p) p.remove(); bloc.outerHTML = blocCarte(); lancerCarte(); };
   const ouvrir = async () => {
     try {
       const m = await import('./relief.js'); if (!scene.isConnected) return;
-      const x = await m.creer(scene, { seuil: SEUIL, anime: ANIME, moi: position, texteMoi: t('relMoi'), etape: e => etape(e), toucher: p => { touchee = touchee === p ? '' : p; r.choisir(touchee); fiche(); }, perdu: () => bloc.remove() });
+      const x = await m.creer(scene, { seuil: SEUIL, anime: ANIME, moi: position, texteMoi: t('relMoi'), etape: e => etape(e), toucher: p => { touchee = touchee === p ? '' : p; r.choisir(touchee); fiche(); }, perdu: () => repli() });
       if (!scene.isConnected) { x.arreter(); return; }
       r = relief3d = x; histoire();
       choix.onchange = () => { filtre = choix.value; choisirAct(filtre); const a = $('activite'); if (a && a.value !== filtre) { a.value = filtre; a.dispatchEvent(new Event('change')); } };
       suivreRelief = () => { if (filtre && filtre !== act) choisirAct(filtre); };
       $('rel-re').onclick = () => { r.rejouer(); histoire(); };
-    } catch { bloc.remove(); }
+      } catch { repli(); }
   };
   if (!window.IntersectionObserver) return ouvrir();
   const o = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { o.disconnect(); ouvrir(); } }, { rootMargin: '120px' }); o.observe(scene);
@@ -530,24 +557,24 @@ function vueInfos(entre) {
 
 /* ---- Clients (administrateur) ---- */
 let clients = null, clientFiltre = '', clientQ = '';
-const telLisible = v => { const m = String(v).match(/^(?:241|0)(\d{2})(\d{2})(\d{2})(\d{2})$/); return m ? '0' + m.slice(1).join(' ') : '+' + v; };
-const etatClient = c => +c.paye > 0 ? 'paye' : c.attente ? 'attente' : c.lieux.length || (c.forfaits || []).length ? 'gratuit' : 'rien';
-const ETATS = { paye: 'A payé', attente: 'Paiement à vérifier', gratuit: 'A consulté sans payer', rien: 'Compte créé, rien consulté' };
+const telLisible = v => { if (/^invite/.test(v)) return 'Invité ' + String(v).slice(7, 11).toUpperCase(); const m = String(v).match(/^(?:241|0)(\d{2})(\d{2})(\d{2})(\d{2})$/); return m ? '0' + m.slice(1).join(' ') : '+' + v; };
+const etatClient = c => c.invite ? 'invite' : +c.paye > 0 ? 'paye' : c.attente ? 'attente' : c.lieux.length || (c.forfaits || []).length ? 'gratuit' : 'rien';
+const ETATS = { paye: 'A payé', attente: 'Paiement à vérifier', gratuit: 'A consulté sans payer', rien: 'Compte créé, rien consulté', invite: 'Invité, essai gratuit' };
 function carteClient(c) {
   const e = etatClient(c);
   return `<article class="client"><div class="tete"><b>${esc(c.nom || telLisible(c.tel))}</b><span class="etat ${e}">${ETATS[e]}</span></div>
   ${c.nom || +c.paye ? `<p>${[c.nom ? esc(telLisible(c.tel)) : '', +c.paye ? `<strong>${nb(c.paye)} FCFA payés</strong>` : ''].filter(Boolean).join(' · ')}</p>` : ''}
   <small>Compte créé le ${heure(c.cree)}<br>Dernière visite : ${c.vu ? heure(c.vu) : 'inconnue'}${c.visites > 1 ? ` · ${nb(c.visites)} visites` : ''}</small>
   ${c.lieux.length ? `<details class="suite"><summary class="lien">${c.lieux.length} lieu${c.lieux.length > 1 ? 'x' : ''} consulté${c.lieux.length > 1 ? 's' : ''}</summary><ul>${c.lieux.map(l => `<li><b>${esc(l.n)}</b> (${esc(l.p)})<br><small>${heure(l.le)} · ${l.m ? nb(l.m) + ' FCFA' + (l.f ? ' · ' + esc(l.f) : '') + (l.t && l.t.slice(-8) !== c.tel.slice(-8) ? ' · payé avec ' + esc(telLisible(l.t)) : '') : 'gratuit'}</small></li>`).join('')}</ul></details>` : ''}
-  ${(c.forfaits || []).length ? `<details class="suite"><summary class="lien">${c.forfaits.length} forfait${c.forfaits.length > 1 ? 's' : ''}</summary><ul>${c.forfaits.map(x => `<li><b>${esc(x.n)}</b> · ${x.en_cours ? 'en cours' : x.debut ? 'terminé' : 'pas encore commencé'}<br><small>${heure(x.le)} · ${nb(x.m)} FCFA · ${esc(x.f)}${x.t && x.t.slice(-8) !== c.tel.slice(-8) ? ' · payé avec ' + esc(telLisible(x.t)) : ''}${x.debut ? `<br>${x.lieux.length ? 'Lieux vus : ' + esc(x.lieux.join(', ')) : 'Aucun lieu vu'} · ${x.pdf} PDF` : ''}</small></li>`).join('')}</ul></details>` : ''}
-  <div class="btns"><a class="btn btn-secondary" href="tel:+${esc(c.tel)}">Appeler</a><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/${esc(c.tel)}">WhatsApp</a></div></article>`;
+  ${(c.forfaits || []).length ? `<details class="suite"><summary class="lien">${c.forfaits.length} forfait${c.forfaits.length > 1 ? 's' : ''}</summary><ul>${c.forfaits.map(x => `<li><b>${esc(x.n)}</b> · ${x.en_cours ? 'en cours' : x.debut ? 'terminé' : 'pas encore commencé'}<br><small>${x.m == null ? heure(x.debut) + ' · gratuit' : `${heure(x.le)} · ${nb(x.m)} FCFA · ${esc(x.f)}`}${x.t && x.t.slice(-8) !== c.tel.slice(-8) ? ' · payé avec ' + esc(telLisible(x.t)) : ''}${x.debut ? `<br>${x.lieux.length ? 'Lieux vus : ' + esc(x.lieux.join(', ')) : 'Aucun lieu vu'} · ${x.pdf} PDF` : ''}</small></li>`).join('')}</ul></details>` : ''}
+  ${c.invite ? '' : `<div class="btns"><a class="btn btn-secondary" href="tel:+${esc(c.tel)}">Appeler</a><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/${esc(c.tel)}">WhatsApp</a></div>`}</article>`;
 }
 async function vueClients(entre) {
   const dessiner = e => {
     const n = k => clients.filter(c => etatClient(c) === k).length;
     const liste = () => { const q = sansAccent(clientQ.trim()), ch = q.replace(/\D/g, '').replace(/^0/, ''); const l = clients.filter(c => (!clientFiltre || etatClient(c) === clientFiltre) && (!q || sansAccent(c.nom || '').includes(q) || (ch.length > 1 && c.tel.includes(ch)))); return l.length ? l.map(carteClient).join('') : `<p class="vide">Aucun compte pour ce choix.</p>`; };
     poser(`${note()}<h2 class="titre">Clients</h2><p class="sous">Toutes les personnes qui ont créé un compte. Vous seul voyez cette rubrique.</p><div id="l-idees"></div>
-    <div class="duo" style="margin:0 0 18px"><div class="kpi"><b>${nb(clients.length)}</b><span>comptes créés</span></div><div class="kpi"><b>${nb(n('paye'))}</b><span>ont payé</span></div><div class="kpi"><b>${nb(n('gratuit') + n('rien') + n('attente'))}</b><span>n'ont pas encore payé</span></div><div class="kpi"><b>${nb(clients.reduce((a, c) => a + +c.paye, 0))}</b><span>FCFA payés</span></div></div>
+    <div class="duo" style="margin:0 0 18px"><div class="kpi"><b>${nb(clients.length - n('invite'))}</b><span>comptes créés</span></div><div class="kpi"><b>${nb(n('paye'))}</b><span>ont payé</span></div><div class="kpi"><b>${nb(n('gratuit') + n('rien') + n('attente'))}</b><span>n'ont pas encore payé</span></div><div class="kpi"><b>${nb(clients.reduce((a, c) => a + +c.paye, 0))}</b><span>FCFA payés</span></div></div>
     <input class="recherche" id="q-client" type="search" placeholder="Chercher un numéro" aria-label="Chercher un numéro" value="${esc(clientQ)}">
     <div class="quartiers" id="f-client">${[['', 'Tous', clients.length], ...Object.keys(ETATS).map(k => [k, ETATS[k], n(k)])].filter(x => !x[0] || x[2] || x[0] === clientFiltre).map(([k, x, q]) => `<button type="button" class="puce ${k === clientFiltre ? 'ouvert' : ''}" data-f="${k}" aria-pressed="${k === clientFiltre}">${x} (${q})</button>`).join('')}</div>
     <div id="l-clients">${liste()}</div>`, e); chargerIdees();
@@ -816,7 +843,7 @@ async function pdfIdee(r) {
 /** Administrateur : idées envoyées par les clients dont l'activité n'est pas dans la liste. */
 async function chargerIdees() {
   const { data, error } = await sb.rpc('admin_idees').then(x => x, e => ({ error: e })), z = $('l-idees'); if (!z || error) return;
-  z.innerHTML = data.length ? `<h3 class="sec">Idées reçues (${data.length})</h3>${data.map(x => `<article class="client"><div class="tete"><b>${esc(x.nom || 'Idée d\'un client')}</b><span class="etat">${heure(x.le)}</span></div><p>${esc(x.texte)}</p><small>${esc(x.province || 'Partout au Gabon')}${x.budget == null ? '' : ' · budget ' + nb(x.budget) + ' FCFA'} · ${esc(telLisible(x.tel))}</small><div class="btns"><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/${esc(x.tel)}">WhatsApp</a><button type="button" class="btn btn-secondary" data-idee="${x.id}">Idée traitée</button></div></article>`).join('')}<h3 class="sec">Comptes</h3>` : '';
+  z.innerHTML = data.length ? `<h3 class="sec">Idées reçues (${data.length})</h3>${data.map(x => `<article class="client"><div class="tete"><b>${esc(x.nom || 'Idée d\'un client')}</b><span class="etat">${heure(x.le)}</span></div><p>${esc(x.texte)}</p><small>${esc(x.province || 'Partout au Gabon')}${x.budget == null ? '' : ' · budget ' + nb(x.budget) + ' FCFA'} · ${esc(telLisible(x.tel))}</small><div class="btns">${/^invite/.test(x.tel) ? '' : `<a class="btn btn-secondary" target="_blank" rel="noopener" href="https://wa.me/${esc(x.tel)}">WhatsApp</a>`}<button type="button" class="btn btn-secondary" data-idee="${x.id}">Idée traitée</button></div></article>`).join('')}<h3 class="sec">Comptes</h3>` : '';
   z.querySelectorAll('[data-idee]').forEach(b => { b.onclick = async () => { b.disabled = true; const { error: e } = await sb.rpc('admin_idee_traitee', { p_id: +b.dataset.idee }).then(x => x, q => ({ error: q })); if (e) { toast(t(code(e))); b.disabled = false; } else chargerIdees(); }; });
 }
 
@@ -1096,7 +1123,7 @@ async function photoApercu(l) {
 function vueForfaits(v, tete, l, a) {
   const titre = x => `${tete}${l ? `<p class="sous" style="margin-bottom:6px">${esc(l.n)}</p>` : ''}<h2 class="titre">${x}</h2>`;
   const agir = (b, appel) => async () => { b.disabled = true; $('err').textContent = ''; try { const { data, error } = await appel(); if (error) throw error; noterForfait(data); if (l) return ouvrirLieu(l.id); onglet = 'explorer'; if (monIdee.retour) { monIdee.retour = false; versResultat = true; garderIdee(); location.hash = 'idee'; return; } if (location.hash) location.hash = ''; else afficher(); } catch (x) { if ($('err')) $('err').textContent = t(code(x)); b.disabled = false; } };
-  if (v.actif && v.actif.ici) return poser(`${titre(t('fCours'))}<p class="sous">${t('fCoursP')}</p>`);
+  if (v.actif && v.actif.ici) return poser(`${titre(t(v.actif.essai ? 'esCours' : 'fCours'))}<p class="sous">${t('fCoursP')}</p>`);
   if (v.actif) { poser(`${titre(t('fAutre'))}<p class="sous">${t('fAutreP')}</p><button type="button" class="btn btn-primary large" id="b-ici">${t('fIci')}</button><p class="erreur" id="err" role="alert"></p>`); const b = $('b-ici'); b.onclick = agir(b, () => sb.rpc('transferer_forfait', { p_appareil: APPAREIL })); return; }
   if (v.prets.length) {
     const f = v.prets[0], m = minutesTexte(f.minutes);
@@ -1112,6 +1139,10 @@ function vueForfaits(v, tete, l, a) {
   const seule = v.offres.length === 1;
   let choix = v.offres.find(o => o.code === vueForfaits.choix) || v.offres[0];
   const apercu = l && a;
+  if (cat.invite) {
+    poser(`${apercu ? `${tete}<h2 class="titre">${esc(l.n)}</h2><p class="sous">${l.c && lieu(l.c) ? esc(lieu(l.c).n) + ' · ' : ''}${esc(l.p)}</p>${blocApercu(a, l, choix)}<h2 class="titre" id="payer">${t('esFinT')}</h2>` : titre(t('esFinT'))}<p class="sous">${t('esFinP', { p: nb(choix.prix), m: minutesTexte(choix.minutes) })}</p><button type="button" class="btn btn-primary large" id="b-cree">${t('esCree')}</button>`);
+    $('b-cree').onclick = versCompte; if (apercu) { photoApercu(l); $('b-tout').onclick = () => $('payer').scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' }); } return;
+  }
   poser(`${apercu ? `${tete}<h2 class="titre">${esc(l.n)}</h2><p class="sous">${l.c && lieu(l.c) ? esc(lieu(l.c).n) + ' · ' : ''}${esc(l.p)}</p>${blocApercu(a, l, choix)}<h2 class="titre" id="payer">${t(seule ? 'fT1' : 'fT')}</h2>` : titre(t(seule ? 'fT1' : 'fT'))}<p class="sous">${seule ? t('fP1', { p: nb(choix.prix), m: minutesTexte(choix.minutes) }) : t('fP')}</p>${v.refuse ? `<div class="avis">${t('payRefus')}</div>` : ''}
   <div class="offres${seule ? ' seule' : ''}" role="group" aria-label="${t('fT')}">${v.offres.map(o => `<button type="button" class="carte offre" data-offre="${esc(o.code)}" aria-pressed="${o === choix}"><span>${esc(nomF(o))}</span><strong>${nb(o.prix)} FCFA</strong><b>${minutesTexte(o.minutes)}</b><ul><li>${t('fZones')}</li><li>${t('fPdf', { n: o.pdf })}</li></ul></button>`).join('')}</div>
   <form class="carte form" id="f-pay" novalidate><b id="p-1">${t('pay1', { p: nb(choix.prix) })}</b>
@@ -1179,11 +1210,12 @@ async function creerFacture(f) {
 
 /* ===================== COMPTE ET ADMINISTRATION ===================== */
 function vueCompte(entre) {
-  poser(`<h2 class="titre">${t('compte')}</h2><svg class="profil" viewBox="0 0 132 132" aria-hidden="true">${[24, 36, 48, 60].map((r, i) => `<path class="anneau" pathLength="1" style="--i:${i};opacity:${1 - i * .22}" d="M66 ${66 - r}a${r} ${r} 0 1 1-.01 0"/>`).join('')}<g transform="translate(48 47) scale(1.5)">${IC.compte}</g></svg><p class="sous centre">${cat.admin ? 'Administrateur' : '+' + esc(cat.telephone)}</p><div id="admin"></div>${cat.admin ? '' : `${cat.reglages.paiement_actif ? `<p><a class="btn btn-primary bouton-lien" href="#forfaits">${t('fVoir')}</a></p>` : ''}<h3 class="sec">${t('factures')}</h3><div id="factures" style="margin-bottom:26px"><p class="aide">${t('chargement')}</p></div>`}
-  <p><button type="button" class="btn btn-secondary large" id="b-sortir">${t('deconnexion')}</button></p><p><button type="button" class="lien" id="b-confid" style="min-height:44px">${t('confid')}</button></p>${cat.admin ? '' : `<p><button type="button" class="lien" id="b-suppr" style="min-height:44px">${t('supprimer')}</button></p>`}${pied()}<p class="aide">Version ${APP_VERSION}</p>`, entre);
+  poser(`<h2 class="titre">${t('compte')}</h2><svg class="profil" viewBox="0 0 132 132" aria-hidden="true">${[24, 36, 48, 60].map((r, i) => `<path class="anneau" pathLength="1" style="--i:${i};opacity:${1 - i * .22}" d="M66 ${66 - r}a${r} ${r} 0 1 1-.01 0"/>`).join('')}<g transform="translate(48 47) scale(1.5)">${IC.compte}</g></svg><p class="sous centre">${cat.admin ? 'Administrateur' : cat.invite ? t('esCompte') : '+' + esc(cat.telephone)}</p><div id="admin"></div>${cat.admin ? '' : cat.invite ? `<p><button type="button" class="btn btn-primary large" id="b-cree">${t('esCree')}</button></p>` : `${cat.reglages.paiement_actif ? `<p><a class="btn btn-primary bouton-lien" href="#forfaits">${t('fVoir')}</a></p>` : ''}<h3 class="sec">${t('factures')}</h3><div id="factures" style="margin-bottom:26px"><p class="aide">${t('chargement')}</p></div>`}
+  <p><button type="button" class="btn btn-secondary large" id="b-sortir">${t(cat.invite ? 'esQuitte' : 'deconnexion')}</button></p><p><button type="button" class="lien" id="b-confid" style="min-height:44px">${t('confid')}</button></p>${cat.admin ? '' : `<p><button type="button" class="lien" id="b-suppr" style="min-height:44px">${t('supprimer')}</button></p>`}${pied()}<p class="aide">Version ${APP_VERSION}</p>`, entre);
   $('b-ml').onclick = mentionsLegales;
   $('b-sortir').onclick = sortir; $('b-confid').onclick = confidentialite;
-  if (!cat.admin) vueFactures();
+  if ($('b-cree')) $('b-cree').onclick = versCompte;
+  if (!cat.admin && !cat.invite) vueFactures();
   if (cat.admin) vueAdmin(); else $('b-suppr').onclick = () => dialogue(t('supprimer'), `<p>${t('supprimerQ')}</p>`, [[t('supprimer'), async () => { const { error } = await sb.rpc('supprimer_mon_compte'); if (error) return toast(t(code(error))); await sortir(); toast(t('supprime')); }], [t('annuler')]]);
 }
 async function vueFactures() {

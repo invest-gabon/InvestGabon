@@ -427,3 +427,23 @@ textarea{font:inherit;}
 .rel-leg span{display:inline-flex;align-items:center;gap:7px;}.rel-leg i{width:13px;height:13px;border-radius:3px;}
 .rel #rel-re{margin-top:10px;min-height:46px;}
 @media (min-width:700px){.rel-noms small{font-size:13px;}.rel-noms b{font-size:19px;}.rel-dit{min-height:84px;}}
+
+/* Essai gratuit et conditions */
+.essai{border-color:var(--gold);}
+.essai h3{margin:0 0 6px;font-size:21px;color:var(--gold);}
+.essai p{margin:0 0 14px;font-size:15px;line-height:1.5;}
+.essai .btn{width:100%;}
+.essai .erreur:empty{display:none;}
+.essai .aide{margin:10px 0 0;font-size:13px;}
+.ou{display:flex;align-items:center;gap:12px;margin:20px 0;color:var(--ink-soft);font-size:14px;}
+.ou::before,.ou::after{content:'';flex:1;height:1px;background:var(--line);}
+.conditions{border:1px solid var(--line);border-radius:var(--radius);padding:12px 14px;margin:0 0 16px;font-size:14px;line-height:1.45;}
+.conditions ul{margin:6px 0 0;padding-left:18px;}
+.conditions li{margin:4px 0;color:#DCEBE3;}
+.projets{margin-bottom:28px;}
+.projets details{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin-bottom:8px;padding:0 14px;}
+.projets summary{padding:12px 0;min-height:44px;cursor:pointer;}
+.projets summary b{font-size:15.5px;}
+.projets small{display:block;font-size:13px;color:var(--ink-soft);margin-top:2px;}
+.projets details p{font-size:14.5px;line-height:1.5;margin:0 0 6px;}
+.projets details>small{padding-bottom:12px;}
