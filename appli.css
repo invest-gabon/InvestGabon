@@ -685,8 +685,34 @@ html,body{overflow-x:clip;}
 @media(max-width:379px){.reglage{flex-wrap:wrap;}.reglage .bascule{width:100%;}}
 
 /* ---- 4.2.1 ---- */
-.ligne em{font-style:normal;font-weight:500;font-size:14px;color:var(--muted);}
+.ligne em{font-style:normal;font-weight:500;font-size:14px;color:var(--ink-soft);}
 .ligne.flou .jauge i{opacity:.45;}
 .ligne small .lien{display:inline-block;padding:13px 0;min-height:44px;}
 .trajet small{display:block;font-weight:400;margin-top:4px;}
 a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);}
+
+/* ===================== RANGEMENT 4.3 : une question à la fois ===================== */
+.titre.grand{font-size:30px;line-height:1.1;}
+.portes{display:grid;gap:12px;margin-bottom:32px;}
+.porte{display:grid;grid-template-columns:52px 1fr 24px;align-items:center;gap:16px;width:100%;min-height:104px;padding:16px;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:16px;color:var(--ink);text-decoration:none;cursor:pointer;}
+.porte .des{width:52px;height:52px;}.porte .ic,.liens .ic,.option .ic{width:22px;height:22px;position:static;color:var(--ink-soft);flex:none;}
+.porte b{display:block;font:700 20px/1.2 'Space Grotesk',sans-serif;}.porte small{display:block;font-size:15px;line-height:1.35;color:var(--ink-soft);margin-top:4px;}
+.liens{display:grid;}.liens a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;}
+.guide-e{display:grid;gap:8px;margin:4px 0 16px;}.guide-e p{margin:0;color:var(--ink-soft);font-size:15px;}
+.guide-e div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;}.guide-e i{height:6px;border-radius:3px;background:var(--surface-hover);}.guide-e .fait{background:var(--vif);}
+.rappel{display:grid;gap:8px;margin-bottom:20px;}.rappel a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 16px;border-radius:12px;background:var(--surface-2);color:var(--ink);text-decoration:none;font-weight:600;}.rappel em{font-style:normal;color:var(--lien);text-decoration:underline;}
+.guide-t{font-size:18px;margin:16px 0 8px;}
+.options{display:grid;gap:8px;margin-top:12px;}.option{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;}
+.option>span:first-child{flex:1;min-width:0;}.option b{display:block;font-size:17px;line-height:1.3;}.option small{font-size:14px;color:var(--ink-soft);}
+.note-o{font-size:14px;color:var(--ink);padding:4px 10px;border-radius:14px;background:var(--surface-2);white-space:nowrap;}.note-o strong{font-size:18px;}
+.note-o.n3{background:color-mix(in srgb,var(--vif) 26%,var(--surface));}.note-o.n2{background:color-mix(in srgb,var(--achat) 34%,var(--surface));}
+.autres summary{display:flex;align-items:center;min-height:56px;color:var(--lien);font-weight:600;text-decoration:underline;cursor:pointer;}
+.aide-l{list-style:none;counter-reset:e;margin:16px 0 24px;padding:0;display:grid;gap:20px;}.aide-l li{counter-increment:e;display:grid;grid-template-columns:40px 1fr;gap:4px 16px;}.aide-l li::before{content:counter(e);grid-row:1/3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--vif);color:var(--vif-ink);font-weight:700;}
+.aide-l b{font-size:18px;align-self:center;}.aide-l p{margin:0;color:var(--ink-soft);line-height:1.5;}
+.parties{position:sticky;top:0;z-index:15;display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px 16px;padding:0 12px;}
+.avec-chrono .parties{top:64px;}
+.parties button{min-height:52px;border:0;border-bottom:4px solid transparent;background:none;color:var(--ink-soft);font-weight:600;font-size:15px;padding:4px 4px 0;cursor:pointer;white-space:nowrap;}
+.parties [aria-selected=true]{color:var(--ink);border-bottom-color:var(--vif);}
+.partie[hidden]{display:none;}.partie>:first-child{margin-top:0;}.suivant{margin-top:28px;}
+.anime .porte,.anime .option{transition:transform .15s,background .2s;}.anime .porte:active,.anime .option:active{transform:scale(.98);}
+.partie .trajet{margin:0 0 12px;}.partie #plan:not(:fullscreen):not(.maplibregl-pseudo-fullscreen){height:340px;}

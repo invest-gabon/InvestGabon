@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.2.1';
+const APP_VERSION = '4.3.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -127,6 +127,12 @@ const T = {
   tbTop: ['Les trois meilleurs choix', 'The three best choices'], tbEg: ['Plusieurs choix à égalité', 'Several choices tie'], tbEgP: ['{n} provinces ont la même note. Comparez-les sur place.', '{n} provinces have the same score. Compare them on site.'], tbEgA: ['{n} activités ont la même note. Comparez-les sur place.', '{n} businesses have the same score. Compare them on site.'],
   tbOcc: ['Occasion possible', 'Possible opportunity'], tbOccP: ['Aucun concurrent répertorié : {l}.', 'No listed competitor: {l}.'], tbMoins: ['Moins favorable pour l\'instant', 'Less favourable for now'], tbEst: ['Note estimée', 'Estimated score'], tbEstP: ['Aucun comptage de concurrents pour cette activité.', 'Competitors are not counted for this business.'], tbPeu: ['Données peu nombreuses', 'Limited data'], tbPeuP: ['Seulement {n} commerces et services répertoriés. Vérifiez sur place.', 'Only {n} businesses and services listed. Check on site.'],
   tbVue: ['En un coup d\'œil', 'At a glance'], tbVueP: ['{n} activités attrayantes sur {m}.', '{n} attractive businesses out of {m}.'], tbToutP: ['Toutes les provinces', 'All provinces'], tbToutA: ['Toutes les activités de la province', 'All businesses in the province'], tbVoir: ['Voir les lieux', 'See the places'], tbAide: ['Conseil calculé avec les notes de l\'application. Ce n\'est pas une garantie de réussite.', 'Advice computed from the app\'s scores. It does not guarantee success.'], tbChoix: ['Votre choix', 'Your choice'],
+  acQ: ['Que voulez-vous faire ?', 'What do you want to do?'], acQP: ['Choisissez une réponse, l\'application vous guide en 3 étapes.', 'Pick an answer, the app guides you in 3 steps.'],
+  ac1: ['J\'ai une activité', 'I have a business in mind'], ac1p: ['Trouver le bon endroit pour l\'installer', 'Find the right place for it'], ac2: ['Je cherche une idée', 'I need an idea'], ac2p: ['Voir ce qui peut marcher dans une province', 'See what could work in a province'], ac3: ['Je connais la ville', 'I know the town'], ac3p: ['Ouvrir directement sa fiche', 'Open its page directly'],
+  voirA: ['Voir aussi', 'See also'], liCarte: ['La carte du Gabon en relief', 'Gabon relief map'], liProv: ['Les 9 provinces', 'The 9 provinces'], liTab: ['Le tableau de bord complet', 'The full dashboard'], liIdee: ['Faire analyser mon idée', 'Have my idea analysed'], liAide: ['Comment ça marche ?', 'How does it work?'],
+  guE: ['Étape {n} sur 3', 'Step {n} of 3'], guA: ['Quelle activité ?', 'Which business?'], guP: ['Quelle province ?', 'Which province?'], guP2: ['Où l\'installer ?', 'Where to set it up?'], guA2: ['Que lancer ici ?', 'What to start here?'], guL: ['Choisissez un lieu', 'Choose a place'], guLp: ['Touchez un lieu pour ouvrir sa fiche.', 'Tap a place to open its page.'], guBon: ['Les meilleurs choix', 'The best choices'], guAut: ['Voir les autres', 'Show the others'], guIci: ['Vous êtes ici', 'You are here'], guTous: ['Voir tous les lieux', 'See all places'], guCh: ['Changer', 'Change'], guOu: ['Où vous êtes : {p}', 'Where you are: {p}'],
+  on1: ['Le lieu', 'Place'], on2: ['L\'activité', 'Business'], on3: ['Le terrain', 'Land'], on4: ['Les démarches', 'Next steps'], onS: ['Suivant : {n}', 'Next: {n}'], prixRien: ['Aucun prix relevé pour ce lieu. Demandez à la mairie ou à l\'ANUTTC.', 'No price found for this place. Ask the town hall or ANUTTC.'],
+  aiT: ['Comment ça marche ?', 'How does it work?'], ai1: ['Choisissez', 'Choose'], ai1p: ['Dites ce que vous voulez faire. L\'application compare les lieux et donne une note sur 100.', 'Say what you want to do. The app compares places and gives a score out of 100.'], ai2: ['Ouvrez un lieu', 'Open a place'], ai2p: ['La fiche se lit en 4 parties : le lieu, l\'activité, le terrain, les démarches.', 'Each page has 4 parts: place, business, land, next steps.'], ai3: ['Débloquez si besoin', 'Unlock if needed'], ai3p: ['Avec un forfait ou l\'essai gratuit, toutes les zones s\'ouvrent pendant 24 h.', 'With a pass or the free trial, all areas open for 24 h.'], ai4: ['Gardez le PDF et vérifiez', 'Keep the PDF and check'], ai4p: ['Téléchargez la fiche, puis vérifiez sur place avant d\'acheter ou de louer.', 'Download the page, then check on site before buying or renting.'], aiN: ['Que veut dire la note ?', 'What does the score mean?'], aiNp: ['Elle tient compte de la population (40), de la concurrence (35) et du secteur (25). « Provisoire » veut dire que la concurrence est mal connue dans ce lieu.', 'It uses population (40), competition (35) and sector (25). “Provisional” means competition is poorly known there.'], aiB: ['Commencer', 'Start'],
   prDet: ['Prix et détails de la province', 'Prices and details for the province'], paOk: ['Forfait confirmé', 'Pass confirmed'],
   prT: ['Ce que vous trouvez dans Invest Gabon', 'What you find in Invest Gabon'], prG: ['Essayez gratuitement pendant 1 jour en tant qu\'invité. Ensuite, créez un compte : la fiche de Ntoum reste gratuite en exemple et les autres lieux s\'ouvrent avec un forfait de 24 heures.', 'Try it free for 1 day as a guest. Then create an account: the Ntoum page stays free as an example, and other places open with a 24-hour pass.'],
   pr1: ['Les zones attrayantes', 'Attractive areas'], pr1p: ['53 villes et 196 quartiers dans les 9 provinces, de Libreville à Port-Gentil, Franceville, Oyem ou Makokou.', '53 towns and 196 neighbourhoods in all 9 provinces, from Libreville to Port-Gentil, Franceville, Oyem or Makokou.'],
@@ -283,7 +289,7 @@ function afficher(entre = true) {
   const pret = session && cat && position;
   if (!ongletsDe().includes(onglet)) onglet = 'explorer';
   $('onglets').hidden = !pret;
-  $('actions').hidden = !!(pret && (idLieu() || location.hash === '#recherche' || location.hash === '#forfaits' || location.hash === '#ajouter' || location.hash === '#idee' || onglet !== 'explorer'));
+  $('actions').hidden = !!(pret && (idLieu() || location.hash === '#recherche' || location.hash === '#forfaits' || location.hash === '#ajouter' || location.hash === '#idee' || /^#(choix|tout|aide)/.test(location.hash) || onglet !== 'explorer'));
   if (!session) return vueConnexion(entre);
   if (!cat) return poser(squelette(5), false);
   if (!position) return vueGps(entre);
@@ -295,6 +301,9 @@ function afficher(entre = true) {
   if (location.hash === '#forfaits' && !cat.admin && cat.reglages.paiement_actif) { ficheOuverte = null; return ouvrirForfaits(); }
   if (location.hash === '#ajouter' && cat.admin) { ficheOuverte = null; return vueAjouter(); }
   if (location.hash === '#idee') return vueIdee(entre);
+  if (location.hash.startsWith('#choix/')) { ficheOuverte = null; return vueChoix(entre); }
+  if (location.hash.startsWith('#tout/')) { ficheOuverte = null; return vueTout(location.hash.slice(6), entre); }
+  if (location.hash === '#aide') { ficheOuverte = null; return vueAide(entre); }
   if (location.hash === '#recherche') { ficheOuverte = null; return vueRecherche(entre); }
   ficheOuverte = null;
   ({ explorer: vueExplorer, secteurs: vueSecteurs, infos: vueInfos, clients: vueClients, mesLieux: vueMesLieux, compte: vueCompte })[onglet](entre);
@@ -475,16 +484,53 @@ function lancerProvinces() {
   montrerProvince = n => { const i = l.findIndex(p => p.nom === n); if (i < 0) return; aller(i); suivre(); };
   aller(Math.max(0, l.findIndex(p => p.nom === ici))); suivre();
 }
+/* ---- Accueil : une seule question. Le reste est rangé dans des pages courtes. ---- */
+const porte = (h, n, a, b) => `<a class="porte" href="${h}">${n}<span><b>${a}</b><small>${b}</small></span>${ic('droite')}</a>`;
+const DES = {
+  but: '<svg class="des" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-12.500 14-24a14 14 0 0 0-28 0c0 11.500 14 24 14 24z" fill="var(--vif)"/><circle cx="24" cy="20" r="6" fill="var(--surface)"/></svg>',
+  idee: '<svg class="des" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5a14 14 0 0 0-8 25.500c1.600 1.200 2.500 3 2.500 5h11c0-2 .9-3.800 2.500-5A14 14 0 0 0 24 5z" fill="#F2B51D"/><path d="M19 40h10M20.500 44h7" stroke="var(--lien)" stroke-width="3" stroke-linecap="round"/></svg>',
+  ville: '<svg class="des" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 43V22h12v21zM30 43V17h12v26z" fill="var(--lien)" opacity=".55"/><path d="M16 43V7h16v36z" fill="var(--lien)"/><path d="M21 14h2m4 0h0M21 21h2m2 0h2M21 28h2m2 0h2" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg>'
+};
 function vueExplorer(entre) {
   if (monIdee.retour) { monIdee.retour = false; garderIdee(); }
-  const acts = (cat.cles || []).length ? secteurs.filter(x => cat.cles.includes(x.code)) : [];
-  poser(`${note()}<button type="button" class="cherche" id="b-cherche">${ic('loupe')}<span>${t('reQ')}</span></button>
-  ${acts.length ? `<section class="bloc"><div class="bloc-t"><h2>${t('acAct')}</h2><a href="#recherche" data-tout>${t('acTout')}</a></div><div class="rail">${acts.map(x => `<button type="button" class="puce" data-cat="${esc(x.code)}">${esc(nomSecteur(x.code))}</button>`).join('')}</div></section>` : ''}
-  ${acts.length ? blocTableau() : ''}${blocOffre()}${cat.admin ? `<p style="margin:0 0 24px"><a class="btn btn-primary bouton-lien" href="#ajouter">Ajouter un commerce sur place</a></p>` : ''}
-  ${cat.cles ? a3D() ? blocRelief() : blocCarte() : ''}${blocReco()}<div class="bloc">${blocIdee()}</div>
-  <section class="bloc"><div class="bloc-t"><h2>${t('acProv')}</h2></div><div class="provs" id="provs" tabindex="0" aria-label="${t('acProv')}"></div><div class="pv-pts" id="pv-pts" aria-hidden="true"></div><ul class="tb-top" id="pv-top"></ul><div id="liste"></div></section>${cat.cles && a3D() ? blocProjets() : ''}${blocRecyclage(true)}`, entre);
+  poser(`${note()}<h2 class="titre grand">${t('acQ')}</h2><p class="sous">${t('acQP')}</p>
+  <div class="portes">${cat.cles ? porte('#choix/act', DES.but, t('ac1'), t('ac1p')) + porte('#choix/prov', DES.idee, t('ac2'), t('ac2p')) : ''}<button type="button" class="porte" id="b-cherche">${DES.ville}<span><b>${t('ac3')}</b><small>${t('ac3p')}</small></span>${ic('droite')}</button></div>
+  ${blocOffre()}<section class="bloc"><div class="bloc-t"><h2>${t('voirA')}</h2></div><nav class="liens">${[['#aide', 'liAide'], ...(cat.cles ? [['#tout/carte', 'liCarte']] : []), ['#tout/provinces', 'liProv'], ...(cat.cles ? [['#tout/tableau', 'liTab']] : []), ['#idee', 'liIdee']].map(([h, k]) => `<a href="${h}">${t(k)}${ic('droite')}</a>`).join('')}${cat.admin ? `<a href="#ajouter">Ajouter un commerce sur place${ic('droite')}</a>` : ''}</nav></section>`, entre);
   $('b-cherche').onclick = () => { rech = rechVide(); rech.focus = true; location.hash = 'recherche'; };
-  $('vue').querySelectorAll('[data-cat],[data-tout]').forEach(b => { b.onclick = () => { rech = { ...rechVide(), act: b.dataset.cat || '' }; if (b.dataset.cat) location.hash = 'recherche'; }; });
+}
+const retourEn = (h = '') => { $('b-retour').onclick = () => { onglet = 'explorer'; history.length > 1 ? history.back() : location.hash = h; }; };
+const boutonRetour = () => `<button type="button" class="retour" id="b-retour">${ic('gauche')}${t('retour')}</button>`;
+/* ---- Le guide en 3 étapes : #choix/act/<activité>/<province> ou #choix/prov/<province>/<activité> ---- */
+function vueChoix(entre) {
+  const [sens, a, b] = location.hash.slice(7).split('/').map(decodeURIComponent), acts = activites(), ici = maProvince(), parAct = sens === 'act', act = parAct ? a : b, prov = parAct ? b : a, n = a ? b ? 3 : 2 : 1;
+  const pot = (p, s) => (p.pot || []).find(x => x.s === s) || { i: 0, n: null }, u = (...x) => '#choix/' + [sens, ...x].map(encodeURIComponent).join('/');
+  if ((act && !acts.includes(act)) || (prov && !cat.provinces.some(p => p.nom === prov))) { location.hash = ''; return; }
+  const jauge = `<div class="guide-e"><p role="status">${t('guE', { n })}</p><div aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= n ? 'fait' : ''}"></i>`).join('')}</div></div>`;
+  const deja = [act && [nomSecteur(act), parAct ? '#choix/act' : u(prov)], prov && [prov, parAct ? u(act) : '#choix/prov']].filter(Boolean); if (!parAct) deja.reverse();
+  const rappel = deja.length ? `<div class="rappel">${deja.map(([x, h]) => `<a href="${h}"><span>${esc(x)}</span><em>${t('guCh')}</em></a>`).join('')}</div>` : '';
+  const ligne = (h, nom, v, plus = '') => `<a class="option" href="${h}"><span><b>${esc(nom)}</b>${plus ? `<small>${plus}</small>` : ''}</span>${v == null ? '' : `<span class="note-o n${niveauNote(v)}"><strong>${v}</strong>/100</span>`}${ic('droite')}</a>`;
+  let titre = '', corps = '';
+  if (n === 1 && parAct) { titre = t('guA'); corps = `<div class="options">${[...acts].sort((x, y) => nomSecteur(x).localeCompare(nomSecteur(y), 'fr')).map(x => ligne(u(x), nomSecteur(x))).join('')}</div>`; }
+  else if (n === 1) { titre = t('guP'); const l = [...cat.provinces].sort((x, y) => (y.nom === ici) - (x.nom === ici) || y.population - x.population); corps = `<div class="options">${l.map(p => ligne(u(p.nom), p.nom, null, p.nom === ici ? t('guIci') : esc(p.chef_lieu))).join('')}</div>`; }
+  else if (n === 2) {
+    titre = t(parAct ? 'guP2' : 'guA2'); const pr = cat.provinces.find(p => p.nom === prov);
+    const l = parAct ? cat.provinces.map(p => ({ k: p.nom, n: p.nom, v: pot(p, act).i, t: p.nb, plus: p.nom === ici ? t('guIci') : '' })) : acts.map(x => ({ k: x, n: nomSecteur(x), v: pot(pr, x).i, t: 0, plus: '' })); l.sort((x, y) => y.v - x.v || y.t - x.t || x.n.localeCompare(y.n, 'fr'));
+    const o = x => ligne(u(a, x.k), x.n, x.v, x.plus), mien = parAct && l.findIndex(x => x.k === ici) > 2 ? l.find(x => x.k === ici) : null;
+    corps = `<h3 class="guide-t">${t('guBon')}</h3><div class="options">${l.slice(0, 3).map(o).join('')}${mien ? o(mien) : ''}</div>${!parAct && pr.nb < 60 ? `<div class="avis">${t('tbPeuP', { n: nb(pr.nb) })}</div>` : ''}<details class="autres"><summary>${t('guAut')}</summary><div class="options">${l.slice(3).filter(x => x !== mien).map(o).join('')}</div></details><p class="aide">${t('tbAide')}</p>`;
+  } else {
+    titre = t('guL'); rech = { ...rechVide(), act, prov }; const l = resultats();
+    corps = `<p class="sous">${t('guLp')}</p>${l.slice(0, 6).map(carteLieu).join('')}${l.length > 6 ? `<a class="btn btn-secondary large bouton-lien" href="#recherche">${t('guTous')} (${l.length})</a>` : ''}`;
+  }
+  poser(`${boutonRetour()}${jauge}${rappel}<h2 class="titre grand">${titre}</h2>${corps}`, entre); retourEn();
+}
+function vueAide(entre) {
+  poser(`${boutonRetour()}<h2 class="titre grand">${t('aiT')}</h2><ol class="aide-l">${[1, 2, 3, 4].map(k => `<li><b>${t('ai' + k)}</b><p>${t('ai' + k + 'p')}</p></li>`).join('')}</ol><h3 class="sec">${t('aiN')}</h3><p class="sous">${t('aiNp')}</p><a class="btn btn-primary large bouton-lien" href="#">${t('aiB')}</a>`, entre); retourEn();
+}
+/* ---- Pages complètes : la carte, les provinces, le tableau de bord ---- */
+let provVoulue = '';
+function ouvrirProvince(n) { const d = [...document.querySelectorAll('details.province')].find(x => x.dataset.p === n); if (!d) { provVoulue = n; location.hash = 'tout/provinces'; return; } montrerProvince(n); d.open = true; d.querySelector('.graphe').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); }
+function vueTout(quoi, entre) {
+  poser(`${boutonRetour()}${quoi === 'carte' ? (cat.cles ? a3D() ? blocRelief() : blocCarte() : '') + (cat.cles && a3D() ? blocProjets() : '') + blocRecyclage(true) : quoi === 'tableau' ? blocTableau() : `<section class="bloc"><h2 class="titre">${t('acProv')}</h2><div class="provs" id="provs" tabindex="0" aria-label="${t('acProv')}"></div><div class="pv-pts" id="pv-pts" aria-hidden="true"></div><ul class="tb-top" id="pv-top"></ul><div id="liste"></div></section>${blocReco()}`}`, entre); retourEn();
   if (cat.cles) { if ($('plan')) lancerCarte(); lancerRelief(); }
   if ($('b-recyc')) $('b-recyc').onclick = () => { const a = $('rel-act') || $('activite'); a.value = 'recyclage'; a.dispatchEvent(new Event('change')); a.scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); };
   const provinces = () => cat.provinces.map(p => {
@@ -492,7 +538,7 @@ function vueExplorer(entre) {
     return `<details class="province" data-p="${esc(p.nom)}"><summary><span><b>${t('prDet')}</b><small>${esc(p.nom)}, ${compte(v.length, 'nVilles')}${q.length ? ', ' + compte(q.length, 'nQuartiers') : ''}</small></span><span class="fl">${ic('droite')}</span></summary>
     <p class="filieres">${esc(p.filieres)}</p>${blocProvince(p)}<h3 class="sec">${langue ? 'Towns' : 'Villes'}</h3>${v.map(l => boutonLieu(l) + (q.some(x => x.c === l.id) ? `<div class="quartiers">${q.filter(x => x.c === l.id).map(x => `<button type="button" class="puce ${cat.ouverts.includes(x.id) ? 'ouvert' : ''}" data-lieu="${esc(x.id)}">${esc(x.n)}</button>`).join('')}</div>` : '')).join('')}</details>`;
   }).join('');
-  $('liste').innerHTML = provinces(); lancerProvinces(); lancerTableau();
+  if ($('liste')) { $('liste').innerHTML = provinces(); lancerProvinces(); } lancerTableau(); if (provVoulue && $('liste')) { const n = provVoulue; provVoulue = ''; setTimeout(() => ouvrirProvince(n), 350); }
 }
 
 /* ---- Résultats : recherche, filtres et tri sur le téléphone, donc instantanés et disponibles hors ligne ---- */
@@ -611,7 +657,7 @@ function lancerRelief() {
     const z = $('rel-choix'); if (!z) return; const p = cat.provinces.find(x => x.nom === touchee); if (!p || !act) { z.innerHTML = ''; return; }
     const i = noteDe(p, act), m = SEUIL - i, n = niveauNote(i);
     z.innerHTML = `<div class="choix"><b>${esc(p.nom)}</b><span class="legende"><span class="n${n}"><i></i>${t('niv' + n)}</span></span><p>${t('noteP', { s: esc(nomSecteur(act)), i })}. ${m > 1 ? t('relP', { n: m }) : m === 1 ? t('relP1') : t('relPOk')}</p><button type="button" class="btn btn-secondary" id="rel-graphe">${t('voirGraphe')}</button></div>`;
-    $('rel-graphe').onclick = () => { const d = [...document.querySelectorAll('details.province')].find(x => x.dataset.p === p.nom); montrerProvince(d.dataset.p); d.open = true; d.querySelector('.graphe').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); };
+    $('rel-graphe').onclick = () => ouvrirProvince(p.nom);
   };
   const jouer = s => { act = s; choix.value = s; r.montrer(notes(s)); fiche(); };
   const etape = e => {
@@ -655,7 +701,7 @@ async function lancerCarte() {
   document.querySelector('.opp').onclick = e => {
     const b = e.target.closest('[data-projet],[data-graphe],[data-pays]'); if (!b) return;
     if (b.dataset.projet) { const p = cat.projets[b.dataset.projet]; choisir('projet', p.n); if (c) c.aller(p.lo, p.la, 7.6); boite.scrollIntoView({ block: 'center', behavior: ANIME ? 'smooth' : 'auto' }); }
-    else if (b.dataset.graphe) { const d = [...document.querySelectorAll('details.province')].find(x => x.dataset.p === b.dataset.graphe); montrerProvince(d.dataset.p); d.open = true; d.querySelector('.graphe').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); }
+    else if (b.dataset.graphe) ouvrirProvince(b.dataset.graphe);
     else { choisi = null; montrer(); if (c) c.pays(); }
   };
   try {
@@ -1123,20 +1169,27 @@ function poserPoints(f, c) {
   z.forEach(b => { b.onclick = () => { b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); filtrer(); }; });
   filtrer();
 }
-/** Raccourcis vers les parties de la fiche, pour ne pas tout faire défiler. */
-function sommaire() {
-  const l = [...$('vue').querySelectorAll('h3.sec')].filter(h => !h.closest('details')); if (l.length < 3) return;
-  const n = document.createElement('nav'); n.className = 'sommaire rail'; n.setAttribute('aria-label', t('somm'));
-  n.innerHTML = l.map((h, i) => { h.id = 'p-' + i; return `<a href="#p-${i}">${esc(h.textContent)}</a>`; }).join('');
-  n.onclick = e => { const a = e.target.closest('a'); if (!a) return; e.preventDefault(); $(a.getAttribute('href').slice(1)).scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' }); };
-  $('vue').querySelector('.sous').after(n);
+/** La fiche se lit en 4 parties, une à la fois. */
+let partie = 1, partieDe = '';
+function parties(f) {
+  const v = $('vue'), dep = v.querySelector('.sous'), z = [1, 2, 3, 4].map(k => { const e = document.createElement('div'); e.className = 'partie'; e.id = 'partie-' + k; e.setAttribute('role', 'tabpanel'); e.setAttribute('aria-labelledby', 'ong-' + k); return e; });
+  const ou = { [t('chT')]: 2, [t('prixT')]: 3, [t('indT')]: 2, [t('manqT')]: 2, [t('manqTp')]: 2, [t('filT')]: 1, [t('projT')]: 1, [t('sigT')]: 2, [t('contT')]: 4 }; let c = 1;
+  for (let e = dep.nextElementSibling; e;) { const s = e.nextElementSibling, h = e.matches('h3.sec') ? e : e.id === 'choisir' ? e.querySelector('h3.sec') : null; if (h) c = ou[h.textContent] || c; z[c - 1].append(e); e = s; }
+  if (!z[2].children.length) z[2].innerHTML = `<h3 class="sec">${t('prixT')}</h3><div class="avis">${t('prixRien')}</div>`;
+  const n = document.createElement('div'); n.className = 'parties'; n.setAttribute('role', 'tablist'); n.setAttribute('aria-label', t('somm')); n.innerHTML = [1, 2, 3, 4].map(k => `<button type="button" role="tab" id="ong-${k}" aria-controls="partie-${k}">${t('on' + k)}</button>`).join('');
+  dep.after(n, ...z);
+  const aller = (k, voir) => { const de = partie; partie = k; [1, 2, 3, 4].forEach(x => { z[x - 1].hidden = x !== k; const o = $('ong-' + x); o.setAttribute('aria-selected', x === k); o.tabIndex = x === k ? 0 : -1; }); if (voir) { const y = dep.getBoundingClientRect().bottom + scrollY - (document.body.classList.contains('avec-chrono') || document.querySelector('.avec-chrono') ? 64 : 0); if (scrollY > y) scrollTo(0, y); animer(z[k - 1], [{ opacity: 0, transform: `translateX(${Math.sign(k - de) * 28}px)` }, { opacity: 1, transform: 'none' }], 260); if (k === 1 && carte && carte.resize) carte.resize(); } };
+  [1, 2, 3].forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary large suivant'; b.textContent = t('onS', { n: t('on' + (k + 1)) }); b.onclick = () => aller(k + 1, true); z[k - 1].append(b); });
+  n.onclick = e => { const b = e.target.closest('button'); if (b) aller(+b.id.slice(4), true); };
+  n.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const k = (partie + d + 3) % 4 + 1; aller(k, true); $('ong-' + k).focus(); } };
+  if (partieDe !== f.id) { partieDe = f.id; partie = 1; } aller(partie);
 }
 function vueFiche(f, tete, local) {
   const r = f.rayon_m / 1000, abs = f.potentiels.filter(x => !x.nb), v = f.type === 'quartier';
   const peu = f.nb_total < 40, ville = f.commune || f.nom, chez = x => recherche(nomSecteur(x.s) + ' ' + (f.type === 'quartier' ? f.nom + ' ' : '') + ville + ' Gabon');
   const ligne = x => { const flou = peu && !x.nb; return `<div class="ligne${flou ? ' flou' : ''}"><span>${esc(nomSecteur(x.s))}</span><strong>${x.i}/100${flou ? ` <em>${t('prov1')}</em>` : ''}</strong><div class="jauge"><i style="width:${x.i}%"></i></div><small>${flou ? `${t('deja0')} <a class="lien" target="_blank" rel="noopener" href="${esc(chez(x))}">${t('voirG')}</a>` : t('deja', { n: x.nb, r: nb(r) })}</small></div>`; };
   poser(`${tete}${local ? `<div class="avis">${t('horsLigne')}</div>` : ''}${f.exemple ? `<div class="avis">${t('fExN')} <a class="lien" href="#forfaits">${t('fVoir')}</a></div>` : ''}<h2 class="titre">${esc(f.nom)}</h2><p class="sous">${f.chef_lieu ? t('chefLieu') : t(f.type)}${f.commune ? ' · ' + esc(f.commune) : ''} · ${esc(f.province)}</p>
-  <div id="plan"></div><p class="trajet"><i></i><span id="trajet">${t('trajetC')}</span></p>${blocPoints(f)}<p class="aide">${t('relief')}</p>
+  <p class="trajet"><i></i><span id="trajet">${t('trajetC')}</span></p><div id="plan"></div>${blocPoints(f)}<p class="aide">${t('relief')}</p>
   <p><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}">${t('naviguer')}</a></p>
   <div class="duo"><div class="kpi"><b>${f.population ? nb(f.population) : t('nonPub')}</b><span>${f.population_de ? t('popDe', { v: esc(f.population_de) }) : t('popInc')}</span><small>${esc(f.population_source || '')}${v ? (f.population_source ? '. ' : '') + t('pasQuartier') : ''}</small></div>
   <div class="kpi"><b>${nb(f.province_population)}</b><span>${t('popProv')}</span><small>RGPL 2026</small></div></div>
@@ -1150,7 +1203,7 @@ function vueFiche(f, tete, local) {
   ${f.signaux.length ? `<h3 class="sec">${t('sigT')}</h3>${f.signaux.map(s => `<div class="secteur"><div class="tete"><b>${esc(s.zone)}</b><span class="niveau">${esc(nomSecteur(s.secteur))}</span></div><p>${esc(s.signal)}</p><small>${t('source')} : ${esc(s.source || '—')}</small>${s.prix ? `<div class="zone-price">${nb(s.prix)} FCFA/m²</div><small>${t('source')} : ${esc(s.prix_source || '—')}${s.prix_date ? ' · ' + dateFr(s.prix_date) : ''}</small>` : ''}</div>`).join('')}` : ''}
   <h3 class="sec">${t('contT')}</h3>${contacts(f)}
   <p style="margin-top:26px"><button type="button" class="btn btn-primary large" id="b-pdf">${ic('bas')}<span>${t('pdf')}</span></button></p><p class="aide">${t('avert')}</p>`);
-  $('b-pdf').onclick = () => creerPdf(f); brancherChoix(f); sommaire();
+  $('b-pdf').onclick = () => creerPdf(f); brancherChoix(f); parties(f);
   tracer(f);
 }
 const dateFr = d => new Date(d + 'T00:00:00').toLocaleDateString(langue ? 'en-GB' : 'fr-FR');
