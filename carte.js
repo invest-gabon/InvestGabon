@@ -141,19 +141,67 @@ const Cartes = (() => {
     c.image3D = requestAnimationFrame(pas);
   }
 
+  /* ---- La carte s'agrandit : elle grandit depuis sa place jusqu'à remplir l'écran, puis y revient ---- */
+  const LENT = 'cubic-bezier(.62,0,.16,1)';
+  const AGR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>', RED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  function agrandissable(c, boite, tx) {
+    let place = null; const z = document.createElement('div'); z.className = 'maplibregl-ctrl maplibregl-ctrl-group agr'; z.innerHTML = `<button type="button">${AGR}</button>`; const b = z.firstChild;
+    const nommer = () => { b.innerHTML = c.grande ? RED : AGR; b.title = c.grande ? tx.quitter : tx.plein; b.setAttribute('aria-label', b.title); }; nommer();
+    const coins = q => `inset(${Math.max(0, q.top)}px ${Math.max(0, innerWidth - q.right)}px ${Math.max(0, innerHeight - q.bottom)}px ${Math.max(0, q.left)}px round 14px)`, tout = 'inset(0px 0px 0px 0px round 0px)';
+    const mouvoir = (de, a, ms) => MOUV.matches ? Promise.resolve() : boite.animate([{ clipPath: de }, { clipPath: a }], { duration: ms, easing: LENT, fill: 'forwards' });
+    const decaler = (x, y) => { try { c.panBy([x, y], { duration: 0 }); } catch { /* la carte n'est pas prête */ } };
+    c.grande = false; c.fiche = html => { let i = boite.querySelector('.carte-info'); if (!html) { if (i) i.remove(); return; } if (!i) { i = document.createElement('div'); i.className = 'carte-info'; i.setAttribute('aria-live', 'polite'); boite.append(i); } i.innerHTML = html; if (!MOUV.matches) i.animate([{ transform: 'translateY(110%)' }, { transform: 'none' }], { duration: 1100, delay: 500, easing: 'cubic-bezier(.16,.75,.24,1)', fill: 'backwards' }); };
+    c.agrandir = () => {
+      if (c.grande) return; c.grande = true; const q = boite.getBoundingClientRect(); c.avant = { center: c.getCenter(), zoom: c.getZoom(), pitch: c.getPitch(), bearing: c.getBearing() };
+      place = document.createElement('div'); place.style.height = q.height + 'px'; place.className = 'carte-place'; boite.before(place);
+      boite.classList.add('carte-grande'); document.documentElement.classList.add('carte-ouverte'); c.resize(); c.cooperativeGestures.disable();
+      decaler(innerWidth / 2 - (q.left + q.right) / 2, innerHeight / 2 - (q.top + q.bottom) / 2); nommer();
+      history.pushState({ carte: 1 }, ''); const a = mouvoir(coins(q), tout, 1100); if (a.finished) a.finished.then(() => a.cancel(), () => {});
+    };
+    c.reduire = async parRetour => {
+      if (!c.grande) return; c.grande = false; if (!parRetour && history.state && history.state.carte) history.back();
+      c.fiche(''); c.stop(); const q = place.getBoundingClientRect(), a = mouvoir(tout, coins(q), 850); if (a.finished) await a.finished.catch(() => {});
+      ranger(); if (c.fini) return; c.resize(); decaler((q.left + q.right) / 2 - innerWidth / 2, (q.top + q.bottom) / 2 - innerHeight / 2); c.cooperativeGestures.enable(); nommer(); if (a.cancel) a.cancel(); if (c.apresReduire) c.apresReduire(); else if (c.vol) { c.vol = null; c.libre = true; c.easeTo({ ...c.avant, duration: MOUV.matches ? 0 : 2200, essential: true }); }
+    };
+    const ranger = () => { boite.classList.remove('carte-grande'); document.documentElement.classList.remove('carte-ouverte'); if (place) place.remove(); place = null; };
+    b.onclick = () => c.grande ? c.reduire() : c.agrandir();
+    const retour = () => c.reduire(true), touche = e => { if (e.key === 'Escape' && c.grande) c.reduire(); };
+    addEventListener('popstate', retour); addEventListener('keydown', touche);
+    c.once('remove', () => { removeEventListener('popstate', retour); removeEventListener('keydown', touche); c.grande = false; ranger(); });
+    /** Agrandit la carte puis descend doucement sur un point. */
+    c.voir = async (p, zoom) => {
+      c.libre = true; cancelAnimationFrame(c.image3D); c.agrandir(); const trois = auto3D(); if (trois && !c.trois) { await c.stylePret; relief(c, true); }
+      const but = { center: p, zoom, pitch: trois ? 56 : 40, bearing: trois ? 24 : 0 }, moi = c.vol = {};
+      if (MOUV.matches) return c.jumpTo(but);
+      c.flyTo({ ...but, duration: Math.min(5200, 2600 + Math.abs(zoom - c.getZoom()) * 320), curve: 1.3, essential: true }); await finMouvement(c);
+      if (c.vol === moi && c.trois && !c.isMoving()) { c.libre = false; orbite(c); }
+    };
+    return { onAdd: () => z, onRemove: () => z.remove() };
+  }
+  /** Le point où se trouve la personne : le toucher agrandit la carte jusqu'à elle. */
+  function pointMoi(c, moi, texte, suite) {
+    const e = document.createElement('button'); e.type = 'button'; e.className = 'point-moi'; e.setAttribute('aria-label', texte); e.innerHTML = '<i aria-hidden="true"></i>';
+    e.onclick = v => { v.stopPropagation(); c.voir([moi.lon, moi.lat], 16.4); if (suite) suite(); };
+    return new maplibregl.Marker({ element: e }).setLngLat([moi.lon, moi.lat]).addTo(c);
+  }
+
   function creer(boite, o, tx) {
     boite.innerHTML = '';
     const c = new maplibregl.Map({
       container: boite, style: style(o.sat), center: o.centre, zoom: o.zoom, minZoom: 4.2, maxZoom: 19, maxPitch: 80, attributionControl: false, cooperativeGestures: true, dragRotate: false, pitchWithRotate: false, fadeDuration: 150,
-      locale: { 'CooperativeGesturesHandler.MobileHelpText': tx.deuxDoigts, 'CooperativeGesturesHandler.WindowsHelpText': tx.ctrl, 'CooperativeGesturesHandler.MacHelpText': tx.ctrl, 'FullscreenControl.Enter': tx.plein, 'FullscreenControl.Exit': tx.quitter, 'NavigationControl.ZoomIn': tx.plus, 'NavigationControl.ZoomOut': tx.moins, 'Popup.Close': tx.fermer }
+      locale: { 'CooperativeGesturesHandler.MobileHelpText': tx.deuxDoigts, 'CooperativeGesturesHandler.WindowsHelpText': tx.ctrl, 'CooperativeGesturesHandler.MacHelpText': tx.ctrl, 'NavigationControl.ZoomIn': tx.plus, 'NavigationControl.ZoomOut': tx.moins, 'Popup.Close': tx.fermer }
     });
     c.stylePret = new Promise(ok => c.once('style.load', ok));
     c.touchZoomRotate.disableRotation();
     c.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
     // Les crédits restent accessibles par le bouton « i », repliés après quelques secondes
     setTimeout(() => { const a = boite.querySelector('.maplibregl-ctrl-attrib'); if (a) { a.classList.remove('maplibregl-compact-show'); a.removeAttribute('open'); } }, 7000);
-    c.addControl(new maplibregl.FullscreenControl(), 'top-right');
+    c.addControl(agrandissable(c, boite, tx), 'top-right');
     c.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    c.on('zoom', () => { if (c.trois && c.terrain) c.terrain.exaggeration = ampleur(c.getZoom()); });
+    for (const n of ['pointerdown', 'wheel', 'touchstart']) c.getCanvasContainer().addEventListener(n, () => { c.libre = true; }, { passive: true });
+    c.once('remove', () => { c.fini = true; cancelAnimationFrame(c.image3D); });
+    if (o.nu) return c;
     // Bouton Plan / Satellite
     const z = document.createElement('div'); z.className = 'maplibregl-ctrl fonds';
     z.innerHTML = [[0, tx.plan], [1, tx.sat]].map(([s, n]) => `<button type="button" data-s="${s}" aria-pressed="${!!s === o.sat}">${n}</button>`).join('');
@@ -167,9 +215,6 @@ const Cartes = (() => {
       choix3D.garder(oui); await c.stylePret; c.libre = true; relief(c, oui); c.easeTo({ pitch: oui ? o.pente : 0, bearing: oui ? -18 : 0, duration: MOUV.matches ? 0 : 1100 });
     };
     c.addControl({ onAdd: () => q, onRemove: () => q.remove() }, o.bas ? 'bottom-right' : 'top-left');
-    c.on('zoom', () => { if (c.trois && c.terrain) c.terrain.exaggeration = ampleur(c.getZoom()); });
-    for (const n of ['pointerdown', 'wheel', 'touchstart']) c.getCanvasContainer().addEventListener(n, () => { c.libre = true; }, { passive: true });
-    c.once('remove', () => { c.fini = true; cancelAnimationFrame(c.image3D); });
     return c;
   }
   const repere = (cls, titre) => { const e = document.createElement('div'); e.className = cls; e.title = titre; e.setAttribute('aria-label', titre); return e; };
@@ -193,8 +238,9 @@ const Cartes = (() => {
       c.flyTo({ ...but, duration: 3600, curve: 1.3, essential: true }); await finMouvement(c); c.off('render', compter);
       if (choix3D.lire() !== '1' && !c.libre && !document.hidden && images / ((performance.now() - t0) / 1000) < 10) { relief(c, false); c.jumpTo({ center: but.center, zoom, pitch: 0, bearing: 0 }); }
     });
-    new maplibregl.Marker({ element: repere('point-lieu', f.nom) }).setLngLat([f.lon, f.lat]).addTo(c);
-    if (moi) new maplibregl.Marker({ element: repere('point-moi', 'GPS') }).setLngLat([moi.lon, moi.lat]).addTo(c);
+    const la = repere('point-lieu', f.nom); la.setAttribute('role', 'button'); la.tabIndex = 0; la.onclick = e => { e.stopPropagation(); c.voir([f.lon, f.lat], f.type === 'ville' ? 14.8 : 16); }; la.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); la.onclick(e); } };
+    new maplibregl.Marker({ element: la }).setLngLat([f.lon, f.lat]).addTo(c);
+    if (moi) pointMoi(c, moi, tx.moi);
     return {
       remove: () => { cancelAnimationFrame(image); c.remove(); },
       async points(liste, info) {
@@ -344,9 +390,6 @@ const Cartes = (() => {
     const holo = hologramme(() => d.vogue && choisir('province', d.vogue.nom)), borne = new maplibregl.Marker({ element: holo.el, anchor: 'bottom', offset: [0, -13] });
     const viser = () => { const f = d.vogue && geo.features.find(x => x.properties.nom === d.vogue.nom); if (!f) { borne.remove(); return; } holo.maj(d.vogue, f, d.lieux); borne.setLngLat([f.properties.x, f.properties.y]).addTo(c); };
     holo.el.classList.toggle('petit', boite.clientHeight < 500); viser(); c.once('remove', () => holo.stop());
-    // En plein écran, la carte du pays passe en relief si le téléphone le permet
-    const plein = () => { if (document.fullscreenElement && !c.trois && auto3D()) { relief(c, true); c.easeTo({ pitch: 36, bearing: -12, duration: MOUV.matches ? 0 : 1400 }); } };
-    document.addEventListener('fullscreenchange', plein); c.once('remove', () => document.removeEventListener('fullscreenchange', plein));
     const habiller = () => { for (const p of d.provinces) if (noms[p.nom]) { noms[p.nom].className = 'nom-prov n' + p.v; noms[p.nom].innerHTML = '<b></b><small></small>'; noms[p.nom].firstChild.textContent = p.nom; noms[p.nom].lastChild.textContent = d.textes[p.v] || ''; noms[p.nom].setAttribute('aria-label', p.nom + ', ' + (d.textes[p.v] || '')); } };
     boite.classList.toggle('etroit', boite.clientWidth < 520);
     habiller();
@@ -370,5 +413,116 @@ const Cartes = (() => {
       pays: () => c.fitBounds(cadre, { padding: marge(), pitch: c.trois ? 36 : 0, bearing: c.trois ? -12 : 0, duration: MOUV.matches ? 0 : 900 })
     };
   }
-  return { fiche, nationale, hologramme, COUL, CATS, eclaircir };
+  /* ---- Le Gabon vivant : photo satellite, provinces éclairées, colonnes de lumière à la hauteur des notes ----
+     o = { seuil, moi, textes, etape(phase), toucher(province), lieux: [{id, n, t, lo, la}], niveau(id), info(id) : html, infoMoi() : html }
+     Renvoie { montrer(notes), rejouer(), choisir(province), arreter() }, comme relief.js. */
+  function contour(geo) {
+    const n = new Map(), cle = p => p[0] + ' ' + p[1], voisins = new Map();
+    for (const f of geo.features) { const l = f.geometry.coordinates[0]; for (let i = 1; i < l.length; i++) { const a = cle(l[i - 1]), b = cle(l[i]), k = a < b ? a + '|' + b : b + '|' + a; n.set(k, (n.get(k) || 0) + 1); } }
+    for (const [k, v] of n) if (v === 1) { const [a, b] = k.split('|'); for (const [x, y] of [[a, b], [b, a]]) voisins.has(x) ? voisins.get(x).push(y) : voisins.set(x, [y]); }
+    // On suit les arêtes ; dès qu'un point revient, on détache la boucle fermée. La plus longue est le tour du pays.
+    let long = [];
+    for (const d of voisins.keys()) while (voisins.get(d).length) {
+      const l = [d], ou = new Map([[d, 0]]);
+      for (let q = d; voisins.get(q).length;) {
+        const s = voisins.get(q).pop(), v = voisins.get(s); v.splice(v.indexOf(q), 1);
+        if (ou.has(s)) { const b = l.splice(ou.get(s) + 1); b.unshift(s); if (b.length > long.length) long = b; for (const x of b) if (x !== s) ou.delete(x); } else { ou.set(s, l.length); l.push(s); }
+        q = s;
+      }
+    }
+    const r = long.map(p => p.split(' ').map(Number)); r.push(r[0]); return r;
+  }
+  const borne = x => Math.min(1, Math.max(0, x)), doux = x => { x = borne(x); return x * x * (3 - 2 * x); }, freine = x => 1 - (1 - borne(x)) ** 3;
+  async function vivante(boite, o) {
+    const [geo] = await Promise.all([fetch('provinces.geojson').then(r => { if (!r.ok) throw new Error('RESEAU'); return r.json(); }), charger()]);
+    if (!boite.isConnected) return null; const S = o.seuil, anime = !MOUV.matches, H = 620; // 620 m par point de note, vus de très haut
+    const cadre = [[8.75, -3.95], [14.45, 2.35]], tx = o.textes, c = creer(boite, { sat: true, nu: true, centre: [11.6, -.9], zoom: 4.3 }, tx);
+    boite.classList.add('vivante'); await charge(c); if (!boite.isConnected) { c.remove(); return null; }
+    const trois = auto3D(), pente = 34, marge = () => ({ top: Math.round(boite.clientHeight * .17), bottom: 22, left: 26, right: 26 });
+    const pays = () => { const p = c.cameraForBounds(cadre, { padding: marge() }); return { center: [p.center.lng, p.center.lat], zoom: p.zoom, pitch: pente, bearing: -8 }; };
+    if (trois) relief(c, true);
+    for (const l of ['s-nv', 's-front']) c.setLayoutProperty(l, 'visibility', 'none');
+    const feats = geo.features.map((f, i) => ({ ...f, id: i + 1, properties: { nom: f.properties.nom, x: f.properties.x, y: f.properties.y } })), rang = [...feats].sort((a, b) => b.properties.y - a.properties.y).map(f => f.id);
+    const hexa = f => { const { x, y } = f.properties, l = []; for (let i = 0; i <= 24; i++) l.push([x + .135 * Math.cos(i * Math.PI / 12), y + .135 * Math.sin(i * Math.PI / 12)]); return { ...f, geometry: { type: 'Polygon', coordinates: [l] } }; };
+    const pts = q => ({ type: 'FeatureCollection', features: q.map(l => ({ type: 'Feature', properties: { id: l.id, n: l.n, t: l.t, v: o.niveau(l.id) }, geometry: { type: 'Point', coordinates: [+l.lo, +l.la] } })) });
+    const gj = d => ({ type: 'geojson', data: d }), tour = contour(geo), E = (k, d) => ['coalesce', ['feature-state', k], d];
+    c.addSource('v-dehors', gj({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[-40, -45], [70, -45], [70, 45], [-40, 45], [-40, -45]], tour] } }));
+    c.addSource('v-tour', gj({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: tour } }));
+    c.addSource('v-prov', gj({ type: 'FeatureCollection', features: feats })); c.addSource('v-col', gj({ type: 'FeatureCollection', features: feats.map(hexa) }));
+    c.addSource('v-pied', gj({ type: 'FeatureCollection', features: feats.map(f => ({ ...f, geometry: { type: 'Point', coordinates: [f.properties.x, f.properties.y] } })) })); c.addSource('v-lieux', gj(pts(o.lieux))); c.addSource('v-mots', gj(pts(o.lieux)));
+    const z = (...x) => ['interpolate', ['linear'], ['zoom'], ...x], coul = ['case', ['>', E('ok', 0), .5], '#35D994', '#5B9BFF'], tr = ms => ({ duration: anime ? ms : 0, delay: 0 });
+    c.addLayer({ id: 'v-ombre', type: 'fill', source: 'v-dehors', paint: { 'fill-color': '#04140E', 'fill-opacity': z(5, .74, 8, .5, 11, 0) } });
+    c.addLayer({ id: 'v-teinte', type: 'fill', source: 'v-prov', maxzoom: 10, paint: { 'fill-color': coul, 'fill-opacity': z(6.4, ['*', .3, E('vu', 0)], 8.5, 0) } });
+    c.addLayer({ id: 'v-choix', type: 'line', source: 'v-prov', maxzoom: 11, paint: { 'line-color': '#FFE08A', 'line-width': 4, 'line-opacity': E('choisie', 0) } });
+    c.addLayer({ id: 'v-lim', type: 'line', source: 'v-prov', paint: { 'line-color': '#FFFFFF', 'line-width': 1.1, 'line-opacity': ['*', .75, E('vu', 0)] } }, 'v-choix');
+    c.addLayer({ id: 'v-lueur', type: 'line', source: 'v-tour', paint: { 'line-color': '#7CF0C2', 'line-width': 16, 'line-blur': 14, 'line-opacity': anime ? 0 : .5, 'line-opacity-transition': tr(1900) } });
+    c.addLayer({ id: 'v-bord', type: 'line', source: 'v-tour', paint: { 'line-color': '#EFFFF8', 'line-width': 2.2, 'line-opacity': .95 } });
+    c.addLayer({ id: 'v-halo', type: 'circle', source: 'v-pied', maxzoom: 8, paint: { 'circle-color': coul, 'circle-blur': .7, 'circle-radius': 14, 'circle-opacity': 0, 'circle-pitch-alignment': 'map', 'circle-radius-transition': tr(1900), 'circle-opacity-transition': tr(1900) } });
+    const op = z(6.3, .92, 7.2, 0);
+    c.addLayer({ id: 'v-note', type: 'fill-extrusion', source: 'v-col', maxzoom: 7.3, paint: { 'fill-extrusion-color': coul, 'fill-extrusion-height': ['*', H, E('n', 0)], 'fill-extrusion-opacity': op, 'fill-extrusion-vertical-gradient': true } });
+    c.addLayer({ id: 'v-manque', type: 'fill-extrusion', source: 'v-col', maxzoom: 7.3, paint: { 'fill-extrusion-color': ['case', ['>', E('m', 0), .5], '#F2B51D', coul], 'fill-extrusion-base': ['*', H, E('n', 0)], 'fill-extrusion-height': ['*', H, ['+', E('n', 0), E('m', 0)]], 'fill-extrusion-opacity': op, 'fill-extrusion-vertical-gradient': true } });
+    const niv = ['match', ['get', 'v'], 1, COUL[1], 2, COUL[2], 3, COUL[3], '#8A9690'];
+    for (const [t, min] of [['ville', 6.5], ['quartier', 10.6]]) {
+      const l = { source: 'v-lieux', minzoom: min, filter: ['==', ['get', 't'], t] };
+      c.addLayer({ ...l, id: 'v-h' + t, type: 'circle', paint: { 'circle-color': niv, 'circle-radius': 17, 'circle-opacity': z(min, 0, min + .5, .35) } });
+      c.addLayer({ ...l, id: 'v-p' + t, type: 'circle', paint: { 'circle-color': niv, 'circle-radius': 7.5, 'circle-stroke-color': '#fff', 'circle-stroke-width': 2.5, 'circle-opacity': z(min, 0, min + .4, 1), 'circle-stroke-opacity': z(min, 0, min + .4, 1) } });
+      c.addLayer({ ...l, source: 'v-mots', id: 'v-n' + t, type: 'symbol', layout: { 'text-field': ['get', 'n'], 'text-font': ['Noto Sans Bold'], 'text-size': t === 'ville' ? 15 : 13.5, 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': .9, 'text-max-width': 8 }, paint: { 'text-color': '#fff', 'text-halo-color': 'rgba(4,14,9,.95)', 'text-halo-width': 2 } });
+    }
+    const st = (i, e) => c.setFeatureState({ source: 'v-prov', id: i }, e), sc = (i, e) => { c.setFeatureState({ source: 'v-col', id: i }, e); c.setFeatureState({ source: 'v-pied', id: i }, { ok: e.ok || 0 }); };
+    // Étiquettes : le nom et la note, posés en haut de la colonne
+    const noms = feats.map(f => { const w = document.createElement('div'), e = document.createElement('button'); w.className = 'v-etiq'; e.type = 'button'; e.innerHTML = '<small></small><b>0</b>'; e.firstChild.textContent = f.properties.nom.replace('Ogooué-', 'Og.-').replace('-Ogooué', '-Og.'); e.onclick = v => { v.stopPropagation(); o.toucher(f.properties.nom); }; w.append(e); return { n: f.properties.nom, id: f.id, k: rang.indexOf(f.id), e, x: f.properties.x, y: f.properties.y, h: 0, m: new maplibregl.Marker({ element: w, anchor: 'bottom' }).setLngLat([f.properties.x, f.properties.y]).addTo(c) }; });
+    let choisie = '', de = {}, vers = {}, premier = true, t0 = Infinity, naissance = performance.now(), fini = false, image = 0, phase = '', vu = true, minuteur = 0, haut = false;
+    const attendre = () => premier ? 7 : 2.8, etat = (l, s) => {
+      const v = doux((s - .2 - l.k * .14) / 2), a = de[l.n] || 0, n = a + ((vers[l.n] || 0) - a) * v, j = freine((s - attendre() - l.k * .12) / 1.7);
+      return { n, m: n < S ? (S - n) * j : 0, ok: (premier ? s > 4.4 + l.k * .12 : v > .85) && (vers[l.n] || 0) >= S ? 1 : 0 };
+    };
+    const lever = () => { const mpp = 40075016.7 / 512 / 2 ** c.getZoom(), k = Math.sin(c.getPitch() * Math.PI / 180); for (const l of noms) l.m.setOffset([0, -Math.min(120, l.h * H / mpp * k) - 5]); boite.classList.toggle('pres', c.getZoom() > 6.6); }; c.on('move', lever);
+    // Les étiquettes ne se recouvrent jamais : celle qui gêne ne garde que sa note
+    let tri = 0; const ranger = () => {
+      if (performance.now() < tri || c.getZoom() > 6.6) return; tri = performance.now() + 260;
+      const L = c.getContainer().clientWidth, pris = [], libre = r => r[0] > 3 && r[2] < L - 3 && !pris.some(p => r[0] < p[2] + 3 && r[2] > p[0] - 3 && r[1] < p[3] + 2 && r[3] > p[1] - 2);
+      const q = noms.map(l => { const p = c.project([l.x, l.y]), y = p.y + l.m.getOffset().y; if (!l.w) { l.e.classList.remove('court'); l.w = l.e.offsetWidth || 110; } return { l, x: p.x, y }; });
+      const boite = (o, w) => [o.x - w / 2, o.y - 28, o.x + w / 2, o.y];
+      // d'abord la place des notes seules, puis les noms là où il reste de l'air
+      for (const o of q) pris.push(boite(o, 40));
+      q.forEach((o, i) => { const seul = pris[i]; pris[i] = [-9e3, -9e3, -9e3, -9e3]; const r = boite(o, o.l.w + 8), bon = libre(r); pris[i] = bon ? r : seul; o.l.e.classList.toggle('court', !bon); });
+    }; c.on('move', ranger);
+    const annoncer = s => { const p = s < 0 ? 'debut' : s >= attendre() + 4 ? 'fin' : s >= attendre() ? 'bilan' : premier && s >= 4.2 ? 'seuil' : 'notes'; if (p !== phase) { phase = p; o.etape(p); } };
+    function tracer(h) {
+      const s = (h - t0) / 1000, a = (h - naissance) / 1000;
+      for (const l of noms) { const e = etat(l, s), ap = anime ? doux((a - 1.2 - l.k * .22) / 1.1) : 1; l.h = e.n + e.m; st(l.id, { vu: ap, ok: e.ok }); sc(l.id, { n: s > 0 ? e.n : 0, m: s > 0 ? e.m : 0, ok: e.ok }); const n = String(Math.round(s > 0 ? e.n : 0)); if (l.t !== n) l.e.lastChild.textContent = l.t = n; l.e.dataset.e = e.ok ? 'ok' : e.m > .5 ? 'non' : ''; l.e.classList.toggle('la', s > .2); }
+      lever(); ranger(); annoncer(s); return s;
+    }
+    function pas(h) { image = 0; if (fini) return; const s = tracer(h); if (!(s > attendre() + 4.5)) relancer(); }
+    const relancer = () => { if (!image && !fini && vu && !document.hidden && anime) image = requestAnimationFrame(pas); };
+    const battre = () => { if (document.hidden || !vu) return; haut = !haut; c.setPaintProperty('v-lueur', 'line-opacity', haut ? .75 : .3); c.setPaintProperty('v-halo', 'circle-radius', haut ? 40 : 16); c.setPaintProperty('v-halo', 'circle-opacity', haut ? .1 : .7); };
+    if (anime) { minuteur = setInterval(battre, 2000); setTimeout(() => { if (!fini) battre(); }, 900); }
+    // Arrivée : la caméra descend de très haut et se pose devant le pays
+    const arriver = ms => { const p = pays(); if (!anime) return c.jumpTo(p); c.jumpTo({ center: [11.6, 1.5], zoom: Math.max(4.2, p.zoom - 1.3), pitch: 0, bearing: 14 }); return c.easeTo({ ...p, duration: ms, easing: x => 1 - (1 - x) ** 3, essential: true }); };
+    arriver(4600);
+    const revenir = () => { c.libre = true; c.vol = null; c.fiche(''); c.easeTo({ ...pays(), duration: anime ? 2600 : 0, essential: true }); }; c.apresReduire = () => { choisie ? viser(choisie) : revenir(); };
+    function viser(n) { const f = feats.find(x => x.properties.nom === n); if (!f) return revenir(); const b = new maplibregl.LngLatBounds(); f.geometry.coordinates[0].forEach(p => b.extend(p)); c.libre = true; c.vol = null; const p = c.cameraForBounds(b, { padding: { top: 60, bottom: 30, left: 30, right: 30 } }); c.flyTo({ center: p.center, zoom: Math.max(6.7, p.zoom), pitch: 48, bearing: 6, duration: anime ? 2800 : 0, curve: 1.2, essential: true }); }
+    if (o.moi) { const m = pointMoi(c, o.moi, tx.moi, () => c.fiche(o.infoMoi())).getElement(), b = document.createElement('span'); b.className = 'v-moi'; b.textContent = tx.moi; m.append(b); }
+    // Deux raccourcis, toujours au même endroit
+    const rac = document.createElement('div'); rac.className = 'maplibregl-ctrl v-rac'; rac.innerHTML = (o.moi ? `<button type="button" data-v="moi"><i></i>${tx.ouSuis}</button>` : '') + `<button type="button" data-v="pays">${tx.toutPays}</button>`;
+    rac.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v === 'moi') { c.voir([o.moi.lon, o.moi.lat], 16.4); c.fiche(o.infoMoi()); } else { if (choisie) o.toucher(choisie); revenir(); } }; c.addControl({ onAdd: () => rac, onRemove: () => rac.remove() }, 'top-left');
+    c.on('click', e => {
+      const k = 14, q = c.queryRenderedFeatures([[e.point.x - k, e.point.y - k], [e.point.x + k, e.point.y + k]], { layers: ['v-pquartier', 'v-pville'] })[0];
+      if (q) { const l = o.lieux.find(x => x.id === q.properties.id); c.voir([+l.lo, +l.la], l.t === 'ville' ? 14.6 : 15.9); c.fiche(o.info(l.id)); return; }
+      const col = c.queryRenderedFeatures(e.point, { layers: ['v-note', 'v-manque'].filter(x => c.getLayer(x)) })[0], p = col || (c.getZoom() < 9 && c.queryRenderedFeatures(e.point, { layers: ['v-prov-touche'] })[0]); if (p) o.toucher(p.properties.nom);
+    });
+    c.addLayer({ id: 'v-prov-touche', type: 'fill', source: 'v-prov', paint: { 'fill-color': '#000', 'fill-opacity': .001 } }, 'v-teinte');
+    const oeil = new IntersectionObserver(l => { vu = l.at(-1).isIntersecting; relancer(); }); oeil.observe(boite); document.addEventListener('visibilitychange', relancer);
+    const finir = () => { if (fini) return; fini = true; cancelAnimationFrame(image); clearInterval(minuteur); oeil.disconnect(); document.removeEventListener('visibilitychange', relancer); c.remove(); };
+    return {
+      montrer(notes) {
+        const h = performance.now(); if (t0 !== Infinity) { const s = (h - t0) / 1000; de = Object.fromEntries(noms.map(l => [l.n, etat(l, s).n])); premier = false; t0 = h; } else t0 = Math.max(h, naissance + 4300);
+        vers = { ...notes }; phase = ''; for (const k of ['v-lieux', 'v-mots']) c.getSource(k).setData(pts(o.lieux)); if (!anime) { t0 = h - 6e4; tracer(h); } else relancer();
+      },
+      rejouer() { de = {}; vers = {}; premier = true; t0 = Infinity; naissance = performance.now(); if (choisie) o.toucher(choisie); arriver(4600); relancer(); },
+      choisir(p) { for (const f of feats) st(f.id, { choisie: f.properties.nom === p ? 1 : 0 }); const avant = choisie; choisie = p || ''; for (const l of noms) l.e.classList.toggle('choisie', l.n === p); if (p) viser(p); else if (avant) revenir(); },
+      carte: c, arreter: finir
+    };
+  }
+  return { fiche, nationale, vivante, hologramme, COUL, CATS, eclaircir };
 })();

@@ -751,3 +751,27 @@ a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .feuille .note-o{background:#ffffff24;color:#fff;}.feuille .note-o.n3{background:#fff;color:#10291F;}.feuille .note-o.n2{background:#FFE08A;color:#1A1400;}
 .fantomes{position:fixed;left:0;right:0;bottom:0;z-index:3;overflow:hidden;pointer-events:none;}
 @media(min-width:760px){.piles,.pile-v{margin-left:0;margin-right:0;}.pile-v{border-radius:30px 30px 0 0;}}
+
+/* 4.7 — Le Gabon vu du ciel ; toute carte peut s'agrandir jusqu'à remplir l'écran */
+.rel-scene{height:clamp(430px,66svh,640px);background:#04140E;}
+.rel-scene canvas{touch-action:auto;}.rel-scene>canvas{touch-action:pan-y;}
+.rel-scene.maplibregl-map{font-family:'IBM Plex Sans',sans-serif;font-size:13px;color:#17211B;}
+.carte-grande{position:fixed!important;inset:0!important;width:100vw!important;height:100dvh!important;max-height:none!important;z-index:58!important;border:0!important;border-radius:0!important;margin:0!important;}
+.carte-ouverte,.carte-ouverte body{overflow:hidden;}
+.agr button{display:grid;place-items:center;}.agr svg{width:24px;height:24px;fill:none;stroke:#10291F;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;}
+.carte-grande .maplibregl-ctrl-top-right,.carte-grande .maplibregl-ctrl-top-left{top:env(safe-area-inset-top);}
+.point-moi{position:relative;padding:0;cursor:pointer;width:24px;height:24px;}.point-moi i{position:absolute;inset:-13px;border-radius:50%;}.point-lieu{cursor:pointer;}.point-lieu::before{content:"";position:absolute;inset:-14px;border-radius:50%;}
+.anime .point-moi i{background:#2F8CFF;opacity:0;animation:moi 2.6s ease-out infinite;}
+@keyframes moi{0%{transform:scale(.4);opacity:.6;}100%{transform:scale(1.35);opacity:0;}}
+.v-moi{position:absolute;left:50%;top:27px;transform:translateX(-50%);background:#fff;color:#10291F;border-radius:12px;padding:2px 9px;font:600 12.5px 'IBM Plex Sans',sans-serif;white-space:nowrap;pointer-events:none;}
+.v-etiq{z-index:2;}.v-etiq button{display:flex;align-items:center;gap:6px;border:0;border-radius:15px;background:rgba(4,20,14,.86);color:#fff;padding:3px 9px;min-height:28px;cursor:pointer;white-space:nowrap;opacity:0;transition:opacity .9s;}
+.v-etiq .la{opacity:1;}.v-etiq small{font:600 12.5px 'IBM Plex Sans',sans-serif;}.v-etiq b{font:700 16px 'Space Grotesk',sans-serif;color:#A9CBFF;font-variant-numeric:tabular-nums;}
+.v-etiq [data-e=ok] b{color:#5FE7AE;}.v-etiq [data-e=non] b{color:#FFCB45;}.v-etiq .choisie{outline:2px solid #FFE08A;}
+.v-etiq .court{padding:3px 8px;}.v-etiq .court small{display:none;}
+.vivante.pres .v-etiq{display:none;}.vivante:not(.pres) .v-moi{display:none;}
+.v-rac{display:flex;flex-wrap:wrap;gap:8px;max-width:calc(100vw - 120px);}.v-rac button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#fff;color:#10291F;font:600 14.5px 'IBM Plex Sans',sans-serif;cursor:pointer;}
+.v-rac button:hover,.v-rac button:focus-visible{background:#E3F2EA!important;}
+.v-rac i{width:12px;height:12px;border-radius:50%;background:#2F8CFF;box-shadow:0 0 0 3px #CFE3FF;}
+.carte-info{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;max-width:520px;margin:0 auto;background:var(--surface);color:var(--ink);border-radius:22px;padding:18px;display:grid;gap:6px;font-size:16px;}
+.carte-info b{font:700 24px/1.1 'Space Grotesk',sans-serif;}.carte-info small{font-size:15px;color:var(--ink-soft);}.carte-info .ci-moi{margin:0 0 4px;font-size:15px;line-height:1.4;color:var(--ink-soft);}.carte-info .btn{margin-top:8px;min-height:50px;}
+.carte-grande:has(.carte-info) .maplibregl-ctrl-bottom-left{bottom:auto;top:calc(64px + env(safe-area-inset-top));}
