@@ -678,9 +678,6 @@ body:has(.barre-achat:not(.loin)) #annonce{bottom:calc(148px + env(safe-area-ins
 @keyframes gonfle{from{transform:scale(.3);opacity:0;}}
 .anime .vue.entre{animation:arrive .32s cubic-bezier(.2,.8,.2,1);}
 @keyframes arrive{from{opacity:0;transform:translateX(calc(var(--sens,0)*40px));}}
-::view-transition-group(lieu){animation-duration:.38s;animation-timing-function:cubic-bezier(.2,.8,.2,1);}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.24s;}
-::view-transition-old(lieu),::view-transition-new(lieu){height:100%;object-fit:cover;object-position:top left;overflow:clip;}
 html,body{overflow-x:clip;}
 @media(max-width:379px){.reglage{flex-wrap:wrap;}.reglage .bascule{width:100%;}}
 
@@ -775,3 +772,17 @@ a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .carte-info{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:5;max-width:520px;margin:0 auto;background:var(--surface);color:var(--ink);border-radius:22px;padding:18px;display:grid;gap:6px;font-size:16px;}
 .carte-info b{font:700 24px/1.1 'Space Grotesk',sans-serif;}.carte-info small{font-size:15px;color:var(--ink-soft);}.carte-info .ci-moi{margin:0 0 4px;font-size:15px;line-height:1.4;color:var(--ink-soft);}.carte-info .btn{margin-top:8px;min-height:50px;}
 .carte-grande:has(.carte-info) .maplibregl-ctrl-bottom-left{bottom:auto;top:calc(64px + env(safe-area-inset-top));}
+
+/* 4.8 — Photo et feuille : toutes les pages s'ouvrent comme l'accueil */
+.page-v{position:relative;margin:-16px -16px -120px;overflow:clip;background:var(--k0);}
+.f-tete{position:sticky;top:0;height:clamp(176px,27svh,225px);}
+.f-avant{position:absolute;left:0;right:0;top:0;}
+.f-tete,.f-avant{isolation:isolate;}
+.f-page>.parties:first-child{margin:-24px -16px 16px;border-radius:28px 28px 0 0;padding:6px 14px 0;}
+.f-tete .txt{bottom:44px;right:76px;}.f-tete .titre{margin:0;color:#fff;font:700 27px/1.12 'Space Grotesk',sans-serif;letter-spacing:-.02em;text-shadow:0 1px 10px var(--k0);}
+.f-tete .sous{margin:5px 0 0;color:#fff;font-size:16px;line-height:1.35;text-shadow:0 1px 10px var(--k0);}
+.f-page{position:relative;z-index:1;margin-top:-28px;border-radius:28px 28px 0 0;background:var(--bg);padding:24px 16px 140px;min-height:78svh;}
+.f-page>.bloc:first-child,.f-page>:first-child{margin-top:0;}
+.f-page .barre-r{margin:-8px -16px 0;border-radius:28px 28px 0 0;}
+@media(min-width:760px){.page-v{margin-left:0;margin-right:0;border-radius:30px 30px 0 0;}}
+.carte-ouverte .f-page{z-index:60;}

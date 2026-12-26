@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.7.0';
+const APP_VERSION = '4.8.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -282,9 +282,53 @@ const CADENAS = '<svg class="cadenas" viewBox="0 0 268 190" aria-hidden="true"><
 function poser(html, entre = true) {
   if (carte) { carte.remove(); carte = null; }
   if (relief3d) { relief3d.arreter(); relief3d = null; }
-  const v = $('vue'); v.innerHTML = html; v.classList.remove('entre');
-  if (entre) { void v.offsetWidth; v.classList.add('entre'); relief(); }
+  const v = $('vue'), cle = session && cat && position ? location.hash || onglet : null, neuve = cle !== pageVue, avant = neuve && cle ? quitterPage(v) : null;
+  v.innerHTML = html; v.classList.remove('entre'); const p = cle && habiller(v);
+  if (neuve) { pageVue = cle; pageLe = performance.now(); venu = avant; dessous = null; document.querySelectorAll('.fantomes').forEach(e => e.remove()); if (avant) changerPage(v, avant, p); }
+  if (p) { entrerPage(p, entre); if (entre) relief(); } else if (entre) { void v.offsetWidth; v.classList.add('entre'); relief(); }
   observer(v);
+}
+/* ---- Photo et feuille : chaque page s'ouvre sur une photo du Gabon, puis son contenu monte sur une grande feuille ---- */
+let pageVue = null, pageLe = 0, venu = null, dessous = null;
+const COTE = ['Estuaire', 'Ogooué-Maritime', 'Nyanga'];
+function photoPage() {
+  const h = location.hash, l = idLieu() && lieu(idLieu()); if (l) return COTE.includes(l.p) ? 'v' : 'f';
+  if (h) return { '#tout/provinces': 'f', '#tout/tableau': 'm', '#aide': 'f', '#idee': 'f', '#ajouter': 'm' }[h] || 'v';
+  return { secteurs: 'm', infos: 'v', compte: 'm' }[onglet] || 'f';
+}
+/** Range la page déjà dessinée : le titre passe sur la photo, tout le reste sur la feuille. Les identifiants ne changent pas. */
+function habiller(v) {
+  if (v.querySelector('.piles,.pile-v')) return null;
+  const s = photoPage(), p = document.createElement('div'), txt = document.createElement('div'), f = document.createElement('div'), ret = v.querySelector('#b-retour');
+  let h = v.querySelector('.titre'); if (!h) { h = v.querySelector('.tb .bloc-t h2') || document.createElement('h2'); if (!h.textContent) h.textContent = t(location.hash === '#recherche' ? 'reT' : 'liCarte'); h.classList.add('titre'); }
+  const court = e => e && e.matches('.sous') && !e.children.length && e.textContent.length < 90 ? e : null, q = court(h.nextElementSibling) || court(h.previousElementSibling);
+  p.className = 'page-v p-' + s; p.innerHTML = `<div class="tete-p f-tete">${paysage(s).replace('async', 'sync')}</div>`; txt.className = 'txt'; f.className = 'f-page';
+  const vide = h.parentNode; txt.append(h); if (q) { q.removeAttribute('style'); txt.append(q); } if (vide && vide.matches && vide.matches('.bloc-t') && !vide.children.length) vide.remove();
+  p.firstChild.append(txt); if (ret) { ret.className = 'p-retour'; ret.setAttribute('aria-label', t('retour')); ret.innerHTML = ic('gauche'); p.firstChild.append(ret); }
+  f.append(...v.childNodes); p.append(f); v.append(p); return p;
+}
+/** Garde une image de l'ancienne page, pour la laisser partir pendant que la nouvelle arrive. */
+function quitterPage(v) {
+  if (!ANIME || document.hidden || !v.firstElementChild) return null;
+  const copie = e => { const r = e.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) return null; const c = e.cloneNode(true), a = [...e.children]; [...c.children].forEach((x, i) => { if (a[i].getBoundingClientRect().top > innerHeight + 40) x.remove(); }); const de = e.querySelector('#plan,.rel-scene'), vers = c.querySelector('#plan,.rel-scene'); if (de && vers) { vers.innerHTML = ''; vers.style.cssText = `height:${de.offsetHeight}px;background:#0F2A1E;border-radius:14px`; } return { e: c, r }; };
+  const g = v.querySelector('.f-tete'); return { page: !!g, tete: g && copie(g), l: [...v.querySelectorAll('.f-page,.carte-p,.pile-v>.tete-p,.pile-v>.feuille')].map(copie).filter(Boolean) };
+}
+function changerPage(v, a, p) {
+  if (!p && !a.page) return; const H = innerHeight; // d'une pile à l'autre : jouerPile s'en charge
+  fantomes(a.l.slice().reverse(), x => [{ transform: 'none' }, { transform: `translateY(${H - x.r.top + 40}px)` }], 1150, k => k * 90);
+  if (a.tete && !p) fantomes([a.tete], x => [{ transform: 'none' }, { transform: `translateY(${-x.r.bottom}px)` }], 1150);
+  if (a.tete && p) { a.tete.e.querySelectorAll('.p-retour').forEach(e => e.remove()); a.tete.e.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); a.tete.e.classList.add('f-avant'); a.tete.e.inert = true; a.tete.e.setAttribute('aria-hidden', 'true'); dessous = a.tete.e; }
+}
+/** La photo descend, la feuille monte, les lignes suivent. Si la page est redessinée en route, le mouvement continue où il en était. */
+function entrerPage(p, entre) {
+  if (!ANIME) return; const e = performance.now() - pageLe, d = venu ? 100 : 0, H = innerHeight, g = p.firstChild, f = p.lastChild;
+  if (e < 2000) {
+    if (dessous) { p.prepend(dessous); const x = dessous; setTimeout(() => x.remove(), 1700 - Math.min(e, 1600)); }
+    animer(g, [{ transform: 'translateY(-101%)' }, { transform: 'none' }], 1500, d - e, LENT); animer(g.querySelector('img'), [{ transform: 'scale(1.18)' }, { transform: 'scale(1.06)' }], 2400, d + 200 - e, POSE);
+    animer(g.querySelector('.txt'), [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], 1100, d + 850 - e, POSE); animer(g.querySelector('.p-retour'), [{ opacity: 0 }, { opacity: 1 }], 800, d + 1200 - e);
+    animer(f, [{ transform: `translateY(${H}px)` }, { transform: 'none' }], 1450, d + 220 - e, POSE);
+  }
+  if (entre || e < 2000) { const de = Math.max(0, d + 650 - e), l = [...f.children].flatMap(x => x.matches('section.bloc,.partie,[role=status],.mes') && !x.querySelector(':scope>.maplibregl-map') ? [...x.children] : [x]); l.filter(x => { const b = x.getBoundingClientRect(); return b.height && b.top < H * 2; }).slice(0, 9).forEach((x, k) => animer(x, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], 1100, de + k * 90, POSE)); }
 }
 function afficher(entre = true) {
   document.documentElement.lang = langue ? 'en' : 'fr';
@@ -318,22 +362,12 @@ function afficher(entre = true) {
 }
 const ongletsDe = () => ['explorer', 'secteurs', 'infos', cat && cat.admin ? 'clients' : 'mesLieux', 'compte'];
 const idLieu = () => { const m = location.hash.match(/^#lieu=(.+)$/); return m ? decodeURIComponent(m[1]) : null; };
-/* La carte touchée s'agrandit et devient la fiche ; au retour, elle reprend sa place, là où on l'avait laissée. */
-let touche = null, quittee = null, ancien = location.hash; const hauteurs = {};
-document.addEventListener('click', e => { const b = e.target.closest('.res[data-lieu],.reco[data-lieu],.lieu[data-lieu]'); touche = b; if (b) hauteurs[location.hash] = scrollY; }, true);
+/* Au retour d'une fiche, la liste reprend sa place, là où on l'avait laissée. */
+let ancien = location.hash; const hauteurs = {};
+document.addEventListener('click', e => { if (e.target.closest('[data-lieu]')) hauteurs[location.hash] = scrollY; }, true);
 addEventListener('hashchange', () => {
-  const de = ancien, vers = location.hash, retour = de.startsWith('#lieu=') && !vers.startsWith('#lieu='); ancien = vers;
-  const avant = photoPile(), changer = () => {
-    afficher(false); scrollTo(0, retour ? hauteurs[vers] || 0 : 0); jouerPile(avant);
-    if (!retour) return document.querySelector('#vue .fiche-tete') || document.querySelector('#vue .titre');
-    const l = [...document.querySelectorAll('#vue .res[data-lieu],#vue .reco[data-lieu]')].filter(x => x.dataset.lieu === quittee); return l.find(x => { const b = x.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });
-  };
-  const source = retour ? document.querySelector('#vue .fiche-tete') || document.querySelector('#vue .titre') : vers.startsWith('#lieu=') && touche && touche.isConnected ? touche : null;
-  if (!retour) quittee = idLieu(); touche = null;
-  if (!ANIME || !document.startViewTransition || !source) { changer(); return; }
-  source.style.viewTransitionName = 'lieu'; let cible = null;
-  const v = document.startViewTransition(() => { source.style.viewTransitionName = ''; cible = changer(); if (cible) cible.style.viewTransitionName = 'lieu'; });
-  v.ready.catch(() => {}); v.updateCallbackDone.catch(() => {}); v.finished.catch(() => {}).then(() => { if (cible) cible.style.viewTransitionName = ''; });
+  const de = ancien, vers = location.hash, retour = de.startsWith('#lieu=') && !vers.startsWith('#lieu='), avant = photoPile(); ancien = vers;
+  afficher(false); scrollTo(0, retour ? hauteurs[vers] || 0 : 0); jouerPile(avant);
 });
 const note = () => horsLigne ? `<div class="avis">${t('horsLigne')}</div>` : '';
 
@@ -520,16 +554,14 @@ const lointain = (e, de, a) => animer(e.querySelector('.dec img'), [{ transform:
 const poserLignes = (z, d) => [...z.querySelectorAll('h2,.option,.res,.guide-t,.sous,.avis,summary,.aide')].filter(e => e.getClientRects().length).slice(0, 9).forEach((e, k) => animer(e, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], 1100, d + k * 90, POSE));
 /** Enchaîne l'ancienne page (avant) et la nouvelle, déjà en place. */
 function jouerPile(avant) {
-  document.querySelectorAll('.fantomes').forEach(e => e.remove());
-  if (!avant) return; const v = $('vue'), H = innerHeight, cours = v.querySelector('.feuille.cours'), tete = v.querySelector('.tete-p'), cartes = [...v.querySelectorAll('.carte-p')];
+  if (!avant || document.querySelector('#vue .page-v')) return; document.querySelectorAll('.fantomes').forEach(e => e.remove()); const v = $('vue'), H = innerHeight, cours = v.querySelector('.feuille.cours'), tete = v.querySelector('.tete-p'), cartes = [...v.querySelectorAll('.carte-p')];
   const monter = d => { animer(cours, [{ transform: `translateY(${Math.max(120, H - cours.getBoundingClientRect().top)}px)` }, { transform: 'none' }], 1450, d, POSE); poserLignes(cours, d + 380); };
   const partir = l => fantomes(l.slice().reverse(), x => [{ transform: 'none' }, { transform: `translateY(${H - x.r.top + 40}px)` }], 1150, k => k * 110);
   if (avant.accueil && tete) {
     const i = avant.l.findIndex(x => x.s === tete.dataset.s); if (i < 0) return;
     fantomes(avant.l.filter((x, k) => k !== i), x => [{ transform: 'none' }, { transform: `translateY(${x.r.top < avant.l[i].r.top ? -H : H}px)` }], 1600);
     animer(tete, [{ transform: `translateY(${avant.l[i].r.top - tete.getBoundingClientRect().top}px)` }, { transform: 'none' }], 1500, 0, LENT); lointain(tete, 0, -1); animer($('b-retour'), [{ opacity: 0 }, { opacity: 1 }], 800, 1200); monter(800);
-  } else if (avant.accueil && location.hash === '#recherche') fantomes(avant.l, x => [{ transform: 'none' }, { transform: `translateY(${-H}px)` }], 1500);
-  else if (avant.tete && cartes.length) {
+  } else if (avant.tete && cartes.length) {
     const i = cartes.findIndex(c => c.dataset.s === avant.tete.s); partir(avant.l);
     cartes.forEach((c, k) => animer(c, [{ transform: `translateY(${k === i ? avant.tete.r.top - c.getBoundingClientRect().top : k < i ? -H : H}px)` }, { transform: 'none' }], 1600, 300, LENT)); if (cartes[i]) lointain(cartes[i], -1, 0); animer(v.querySelector('.titre'), [{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], 1100, 900, POSE);
   } else if (avant.tete && tete && avant.tete.s === tete.dataset.s) {
@@ -549,7 +581,7 @@ function vueExplorer(entre) {
   <div class="piles">${cat.cles ? carteP('m', '#choix/act', t('ac1'), t('ac1p')) + carteP('f', '#choix/prov', t('ac2'), t('ac2p')) : ''}${carteP('v', '#recherche', t('ac3'), t('ac3p'), 'b-cherche')}</div>
   ${blocOffre()}<section class="bloc"><div class="bloc-t"><h2>${t('voirA')}</h2></div><nav class="liens">${[['#aide', 'liAide'], ...(cat.cles ? [['#tout/carte', 'liCarte']] : []), ['#tout/provinces', 'liProv'], ...(cat.cles ? [['#tout/tableau', 'liTab']] : []), ['#idee', 'liIdee']].map(([h, k]) => `<a href="${h}">${t(k)}${ic('droite')}</a>`).join('')}${cat.admin ? `<a href="#ajouter">Ajouter un commerce sur place${ic('droite')}</a>` : ''}</nav></section>`, entre);
   $('b-cherche').onclick = () => { rech = rechVide(); rech.focus = true; };
-  if (entre) document.querySelectorAll('.carte-p').forEach((c, i) => { animer(c, [{ transform: `translateY(${innerHeight}px)` }, { transform: 'none' }], 1700, 150 + i * 220, POSE); lointain(c, 3, 0); });
+  if (entre || venu && venu.page) { document.querySelectorAll('.carte-p').forEach((c, i) => { animer(c, [{ transform: `translateY(${innerHeight}px)` }, { transform: 'none' }], 1700, (venu ? 350 : 150) + i * 220, POSE); lointain(c, 3, 0); }); if (venu) animer($('vue').querySelector('.titre'), [{ opacity: 0, transform: 'translateY(-30px)' }, { opacity: 1, transform: 'none' }], 1100, 800, POSE); }
 }
 const retourEn = (h = '') => { $('b-retour').onclick = () => { onglet = 'explorer'; history.length > 1 ? history.back() : location.hash = h; }; };
 const boutonRetour = () => `<button type="button" class="retour" id="b-retour">${ic('gauche')}${t('retour')}</button>`;
@@ -1262,13 +1294,13 @@ function poserPoints(f, c) {
 /** La fiche se lit en 4 parties, une à la fois. */
 let partie = 1, partieDe = '';
 function parties(f) {
-  const v = $('vue'), dep = v.querySelector('.sous'), z = [1, 2, 3, 4].map(k => { const e = document.createElement('div'); e.className = 'partie'; e.id = 'partie-' + k; e.setAttribute('role', 'tabpanel'); e.setAttribute('aria-labelledby', 'ong-' + k); return e; });
+  const dep = document.querySelector('#vue .f-page'), avis = [...dep.querySelectorAll(':scope>.avis')].filter(e => !e.previousElementSibling || e.previousElementSibling.matches('.avis')), z = [1, 2, 3, 4].map(k => { const e = document.createElement('div'); e.className = 'partie'; e.id = 'partie-' + k; e.setAttribute('role', 'tabpanel'); e.setAttribute('aria-labelledby', 'ong-' + k); return e; });
   const ou = { [t('chT')]: 2, [t('prixT')]: 3, [t('indT')]: 2, [t('manqT')]: 2, [t('manqTp')]: 2, [t('filT')]: 1, [t('projT')]: 1, [t('sigT')]: 2, [t('contT')]: 4 }; let c = 1;
-  for (let e = dep.nextElementSibling; e;) { const s = e.nextElementSibling, h = e.matches('h3.sec') ? e : e.id === 'choisir' ? e.querySelector('h3.sec') : null; if (h) c = ou[h.textContent] || c; z[c - 1].append(e); e = s; }
+  for (let e = avis.length ? avis.at(-1).nextElementSibling : dep.firstElementChild; e;) { const s = e.nextElementSibling, h = e.matches('h3.sec') ? e : e.id === 'choisir' ? e.querySelector('h3.sec') : null; if (h) c = ou[h.textContent] || c; z[c - 1].append(e); e = s; }
   if (!z[2].children.length) z[2].innerHTML = `<h3 class="sec">${t('prixT')}</h3><div class="avis">${t('prixRien')}</div>`;
   const n = document.createElement('div'); n.className = 'parties'; n.setAttribute('role', 'tablist'); n.setAttribute('aria-label', t('somm')); n.innerHTML = [1, 2, 3, 4].map(k => `<button type="button" role="tab" id="ong-${k}" aria-controls="partie-${k}">${t('on' + k)}</button>`).join('');
-  dep.after(n, ...z);
-  const aller = (k, voir) => { const de = partie; partie = k; [1, 2, 3, 4].forEach(x => { z[x - 1].hidden = x !== k; const o = $('ong-' + x); o.setAttribute('aria-selected', x === k); o.tabIndex = x === k ? 0 : -1; }); if (voir) { const y = dep.getBoundingClientRect().bottom + scrollY - (document.body.classList.contains('avec-chrono') || document.querySelector('.avec-chrono') ? 64 : 0); if (scrollY > y) scrollTo(0, y); animer(z[k - 1], [{ opacity: 0, transform: `translateX(${Math.sign(k - de) * 28}px)` }, { opacity: 1, transform: 'none' }], 260); if (k === 1 && carte && carte.resize) carte.resize(); } };
+  dep.prepend(n); dep.append(...z);
+  const aller = (k, voir) => { const de = partie; partie = k; [1, 2, 3, 4].forEach(x => { z[x - 1].hidden = x !== k; const o = $('ong-' + x); o.setAttribute('aria-selected', x === k); o.tabIndex = x === k ? 0 : -1; }); if (voir) { const y = dep.getBoundingClientRect().top + scrollY - (document.body.classList.contains('avec-chrono') || document.querySelector('.avec-chrono') ? 64 : 0); if (scrollY > y) scrollTo(0, y); animer(z[k - 1], [{ opacity: 0, transform: k === de ? 'none' : 'translateY(60px)' }, { opacity: 1, transform: 'none' }], 1000, 0, POSE); if (k === 1 && carte && carte.resize) carte.resize(); } };
   [1, 2, 3].forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-primary large suivant'; b.textContent = t('onS', { n: t('on' + (k + 1)) }); b.onclick = () => aller(k + 1, true); z[k - 1].append(b); });
   n.onclick = e => { const b = e.target.closest('button'); if (b) aller(+b.id.slice(4), true); };
   n.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const k = (partie + d + 3) % 4 + 1; aller(k, true); $('ong-' + k).focus(); } };
@@ -1743,7 +1775,7 @@ async function demarrer() {
 }
 $('lang-fr').onclick = () => { langue = 0; garder('langue', 'fr'); afficher(false); };
 $('lang-en').onclick = () => { langue = 1; garder('langue', 'en'); afficher(false); };
-$('onglets').onclick = e => { const b = e.target.closest('[data-onglet]'); if (!b) return; onglet = b.dataset.onglet; scrollTo(0, 0); if (location.hash) location.hash = ''; else afficher(); };
+$('onglets').onclick = e => { const b = e.target.closest('[data-onglet]'); if (!b) return; onglet = b.dataset.onglet; if (location.hash) location.hash = ''; else { afficher(); scrollTo(0, 0); } };
 $('vue').addEventListener('click', e => { const b = e.target.closest('[data-lieu]'); if (b) location.hash = 'lieu=' + encodeURIComponent(b.dataset.lieu); });
 // La page s'anime quand l'ouverture s'efface, pas cachée derrière
 $('ouverture').addEventListener('decouvre', () => { const v = $('vue'); if (!v.classList.contains('entre')) return; v.classList.remove('entre'); void v.offsetWidth; v.classList.add('entre'); relief(); });
