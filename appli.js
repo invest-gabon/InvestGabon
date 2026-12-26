@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.6.0';
+const APP_VERSION = '4.7.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -51,11 +51,11 @@ const T = {
   prixAvis: ['Un prix demandé n\'est pas un prix de vente. Il varie selon le titre foncier, l\'accès et la surface.', 'An asking price is not a sale price. It depends on the land title, access and size.'], toutProv: ['Toute la province', 'Whole province'],
   potT: ['Activités en vogue dans la province', 'Trending activities in the province'], potP: ['Note sur 100, avec les mêmes couleurs que la carte.', 'Score out of 100, with the same colours as the map.'], potN: ['{n} répertorié(s)', '{n} listed'], potE: ['Estimation, sans relevé de commerces', 'Estimate, no business listing'], potPlus: ['Voir toutes les activités en vogue', 'Show all trending activities'], potFaible: ['À prendre avec prudence : seulement {n} établissements répertoriés dans la province.', 'Use with caution: only {n} businesses listed in the province.'], potSrc: ['Calcul Invest Gabon, 2026. Activités relevées : rareté dans la province et dynamique du secteur, sur {n} établissements OpenStreetMap. Estimations : filières connues ou population de la province, et dynamique du secteur.', 'Invest Gabon calculation, 2026. Listed activities: scarcity in the province and sector momentum, from {n} OpenStreetMap businesses. Estimates: known industries or population of the province, and sector momentum.'],
   carteT: ['Carte des opportunités', 'Opportunity map'], activite: ['Activité en vogue', 'Trending activity'], toutes: ['Toutes les activités en vogue', 'All trending activities'],
-  relT: ['Le Gabon en relief', 'Gabon in 3D'], relAct: ['Choisissez une activité', 'Choose an activity'], relQ: ['Où votre activité peut-elle réussir ?', 'Where can your business succeed?'], relQP: ['Regardez le Gabon, province par province.', 'See Gabon, province by province.'],
+  relT: ['Le Gabon vu du ciel', 'Gabon from the sky'], relOu: ['Ma position', 'My location'], relPres: ['Le lieu le plus proche : {l}, à {k} km.', 'Nearest place: {l}, {k} km away.'], relAct: ['Choisissez une activité', 'Choose an activity'], relQ: ['Où votre activité peut-elle réussir ?', 'Where can your business succeed?'], relQP: ['Regardez le Gabon, province par province.', 'See Gabon, province by province.'],
   relN: ['Chaque province a une note sur 100.', 'Each province has a score out of 100.'], relS: ['Le seuil : {s} sur 100', 'The threshold: {s} out of 100'], relSP: ['Au-dessus, la province est attrayante.', 'Above it, the province is attractive.'], relC: ['Changez d\'activité, la carte change', 'Change the activity, the map changes'],
   relB: ['{n} provinces sur {m} atteignent le seuil', '{n} of {m} provinces reach the threshold'], relB1: ['1 province sur {m} atteint le seuil', '1 of {m} provinces reaches the threshold'], relB0: ['Aucune province n\'atteint le seuil', 'No province reaches the threshold'], relBT: ['Les {m} provinces atteignent le seuil', 'All {m} provinces reach the threshold'],
   relBP: ['{a}. En jaune, ce qui manque aux autres.', '{a}. Yellow shows what the others are missing.'], relOk: ['Seuil atteint', 'Threshold reached'], relNon: ['Ce qui manque', 'What is missing'], relNote: ['Note actuelle', 'Current score'],
-  relAide: ['Glissez le doigt pour tourner la carte. Touchez une province pour voir sa note.', 'Swipe to turn the map. Tap a province to see its score.'], relRe: ['Revoir l\'animation', 'Replay'], relMoi: ['Vous êtes ici', 'You are here'],
+  relAide: ['Touchez une province pour vous en approcher, puis une ville. Touchez le point bleu : la carte s\'agrandit jusqu\'à votre position.', 'Tap a province to get closer, then a town. Tap the blue dot: the map grows and zooms to your location.'], relRe: ['Revoir l\'animation', 'Replay'], relMoi: ['Vous êtes ici', 'You are here'],
   relP: ['Il manque {n} points pour atteindre le seuil.', '{n} points short of the threshold.'], relP1: ['Il manque 1 point pour atteindre le seuil.', '1 point short of the threshold.'], relPOk: ['Le seuil est atteint.', 'The threshold is reached.'],
   holoA: ['Province en tête : {p}. En vogue : {a}', 'Leading province: {p}. Trending: {a}'], holoP: ['Province la plus active : {n} commerces et services répertoriés. En vogue : {a}.', 'Most active province: {n} businesses and services listed. Trending: {a}.'],
   niv3: ['Attrayante', 'Attractive'], niv2: ['Peu attrayante', 'Less attractive'], niv1: ['Pas attrayante', 'Not attractive'], niv0: ['Non notée', 'Not rated'],
@@ -134,7 +134,7 @@ const T = {
   tbVue: ['En un coup d\'œil', 'At a glance'], tbVueP: ['{n} activités attrayantes sur {m}.', '{n} attractive businesses out of {m}.'], tbToutP: ['Toutes les provinces', 'All provinces'], tbToutA: ['Toutes les activités de la province', 'All businesses in the province'], tbVoir: ['Voir les lieux', 'See the places'], tbAide: ['Conseil calculé avec les notes de l\'application. Ce n\'est pas une garantie de réussite.', 'Advice computed from the app\'s scores. It does not guarantee success.'], tbChoix: ['Votre choix', 'Your choice'],
   acQ: ['Que voulez-vous faire ?', 'What do you want to do?'], acQP: ['Choisissez une réponse, l\'application vous guide en 3 étapes.', 'Pick an answer, the app guides you in 3 steps.'],
   ac1: ['J\'ai une activité', 'I have a business in mind'], ac1p: ['Trouver le bon endroit pour l\'installer', 'Find the right place for it'], ac2: ['Je cherche une idée', 'I need an idea'], ac2p: ['Voir ce qui peut marcher dans une province', 'See what could work in a province'], ac3: ['Je connais la ville', 'I know the town'], ac3p: ['Ouvrir directement sa fiche', 'Open its page directly'],
-  voirA: ['Voir aussi', 'See also'], liCarte: ['La carte du Gabon en relief', 'Gabon relief map'], liProv: ['Les 9 provinces', 'The 9 provinces'], liTab: ['Le tableau de bord complet', 'The full dashboard'], liIdee: ['Faire analyser mon idée', 'Have my idea analysed'], liAide: ['Comment ça marche ?', 'How does it work?'],
+  voirA: ['Voir aussi', 'See also'], liCarte: ['La carte du Gabon vue du ciel', 'Gabon seen from the sky'], liProv: ['Les 9 provinces', 'The 9 provinces'], liTab: ['Le tableau de bord complet', 'The full dashboard'], liIdee: ['Faire analyser mon idée', 'Have my idea analysed'], liAide: ['Comment ça marche ?', 'How does it work?'],
   guE: ['Étape {n} sur 3', 'Step {n} of 3'], guA: ['Quelle activité ?', 'Which business?'], guP: ['Quelle province ?', 'Which province?'], guP2: ['Où l\'installer ?', 'Where to set it up?'], guA2: ['Que lancer ici ?', 'What to start here?'], guL: ['Choisissez un lieu', 'Choose a place'], guLp: ['Touchez un lieu pour ouvrir sa fiche.', 'Tap a place to open its page.'], guBon: ['Les meilleurs choix', 'The best choices'], guAut: ['Voir les autres', 'Show the others'], guIci: ['Vous êtes ici', 'You are here'], guTous: ['Voir tous les lieux', 'See all places'], guCh: ['Changer', 'Change'], guOu: ['Où vous êtes : {p}', 'Where you are: {p}'],
   on1: ['Le lieu', 'Place'], on2: ['L\'activité', 'Business'], on3: ['Le terrain', 'Land'], on4: ['Les démarches', 'Next steps'], onS: ['Suivant : {n}', 'Next: {n}'], prixRien: ['Aucun prix relevé pour ce lieu. Demandez à la mairie ou à l\'ANUTTC.', 'No price found for this place. Ask the town hall or ANUTTC.'],
   aiT: ['Comment ça marche ?', 'How does it work?'], ai1: ['Choisissez', 'Choose'], ai1p: ['Dites ce que vous voulez faire. L\'application compare les lieux et donne une note sur 100.', 'Say what you want to do. The app compares places and gives a score out of 100.'], ai2: ['Ouvrez un lieu', 'Open a place'], ai2p: ['La fiche se lit en 4 parties : le lieu, l\'activité, le terrain, les démarches.', 'Each page has 4 parts: place, business, land, next steps.'], ai3: ['Débloquez si besoin', 'Unlock if needed'], ai3p: ['Toutes les zones s\'ouvrent pendant 7 jours avec l\'essai gratuit, ou pendant 24 h avec un forfait.', 'All areas open for 7 days with the free trial, or for 24 h with a pass.'], ai4: ['Gardez le PDF et vérifiez', 'Keep the PDF and check'], ai4p: ['Téléchargez la fiche, puis vérifiez sur place avant d\'acheter ou de louer.', 'Download the page, then check on site before buying or renting.'], aiN: ['Que veut dire la note ?', 'What does the score mean?'], aiNp: ['Elle tient compte de la population (40), de la concurrence (35) et du secteur (25). « Provisoire » veut dire que la concurrence est mal connue dans ce lieu.', 'It uses population (40), competition (35) and sector (25). “Provisional” means competition is poorly known there.'], aiB: ['Commencer', 'Start'],
@@ -663,7 +663,7 @@ function blocRecyclage(surCarte) {
 
 /* ---- Carte des opportunités ---- */
 let filtre = '';
-const textesCarte = () => ({ deuxDoigts: t('deuxDoigts'), ctrl: t('ctrl'), plein: t('plein'), quitter: t('quitter'), plus: t('plus'), moins: t('moins'), plan: t('plan'), sat: t('satellite'), vue3d: t('vue3d'), fermer: t('fermer') });
+const textesCarte = () => ({ deuxDoigts: t('deuxDoigts'), ctrl: t('ctrl'), plein: t('plein'), quitter: t('quitter'), plus: t('plus'), moins: t('moins'), plan: t('plan'), sat: t('satellite'), vue3d: t('vue3d'), fermer: t('fermer'), moi: t('relMoi'), ouSuis: t('relOu'), toutPays: t('toutPays') });
 const verts = p => (p.pot || []).filter(x => x.i >= 65).length;
 function niveauProvince(p) {
   if (filtre) { const x = (p.pot || []).find(y => y.s === filtre); return x ? niveauNote(x.i) : 0; }
@@ -690,7 +690,7 @@ function enVogue() {
   const m = Math.max(...p.pot.map(x => x.i)), noms = (filtre ? [filtre] : p.pot.filter(x => x.i === m).slice(0, 3).map(x => x.s)).map(nomSecteur);
   return { nom: p.nom, noms, dit: t('holoA', { p: p.nom, a: noms.join(', ') }) };
 }
-/* Le Gabon en relief : la carte animée de la vidéo, avec les notes de l'application. Le moteur 3D n'est téléchargé
+/* Le Gabon vu du ciel : photo satellite et colonnes de lumière à la hauteur des notes. Le moteur 3D n'est téléchargé
    que si la personne arrive jusqu'à elle ; sans 3D sur le téléphone, le bloc disparaît et la carte du dessous suffit. */
 const SEUIL = 65; let relief3d = null, suivreRelief = () => {};
 let troisD = null;
@@ -711,6 +711,8 @@ function lancerRelief() {
     z.innerHTML = `<div class="choix"><b>${esc(p.nom)}</b><span class="legende"><span class="n${n}"><i></i>${t('niv' + n)}</span></span><p>${t('noteP', { s: esc(nomSecteur(act)), i })}. ${m > 1 ? t('relP', { n: m }) : m === 1 ? t('relP1') : t('relPOk')}</p><button type="button" class="btn btn-secondary" id="rel-graphe">${t('voirGraphe')}</button></div>`;
     $('rel-graphe').onclick = () => ouvrirProvince(p.nom);
   };
+  const plusPres = () => { if (!position) return null; let m = null; for (const l of cat.lieux) if (l.lo != null) { const k = distance(position, { lat: +l.la, lon: +l.lo }); if (!m || k < m.k) m = { l, k }; } return m; };
+  const carteInfo = (id, km) => { const l = lieu(id), c = l.c && lieu(l.c), n = act ? +(l.v || '')[cat.cles.indexOf(act)] || 0 : niveauLieuTous(l); return `${km == null ? '' : `<p class="ci-moi">${t('relMoi')}. ${t('relPres', { l: esc(l.n), k: nb(km < 10 ? Math.round(km * 10) / 10 : Math.round(km)) })}</p>`}<b>${esc(l.n)}</b><small>${c ? esc(c.n) + ', ' : ''}${esc(l.p)}</small>${niveauL(n, (act ? nomSecteur(act) + ' : ' : '') + t('niv' + n))}<button type="button" class="btn btn-primary" data-lieu="${esc(l.id)}">${t('ouvrirFiche')}</button>`; };
   const jouer = s => { act = s; choix.value = s; r.montrer(notes(s)); fiche(); };
   const etape = e => {
     if (e === 'debut') return dire(t('relQ'), t('relQP')); if (e === 'notes') return change ? dire(t('relC'), nomSecteur(act)) : dire(nomSecteur(act), t('relN')); if (e === 'seuil') return dire(t('relS', { s: SEUIL }), t('relSP'));
@@ -723,8 +725,11 @@ function lancerRelief() {
   const repli = () => { if (!bloc.isConnected || $('plan')) return; relief3d = null; const p = document.querySelector('.projets'); if (p) p.remove(); bloc.outerHTML = blocCarte(); lancerCarte(); };
   const ouvrir = async () => {
     try {
-      const m = await import('./relief.js'); if (!scene.isConnected) return;
-      const x = await m.creer(scene, { seuil: SEUIL, anime: ANIME, moi: position, texteMoi: t('relMoi'), etape: e => etape(e), toucher: p => { touchee = touchee === p ? '' : p; r.choisir(touchee); fiche(); }, perdu: () => repli() });
+      const opt = { seuil: SEUIL, anime: ANIME, moi: position, texteMoi: t('relMoi'), etape: e => etape(e), toucher: p => { touchee = touchee === p ? '' : p; r.choisir(touchee); fiche(); }, perdu: () => repli(),
+        textes: textesCarte(), lieux: cat.lieux.filter(l => l.lo != null), niveau: id => { const l = lieu(id); return act ? +(l.v || '')[cat.cles.indexOf(act)] || 0 : niveauLieuTous(l); }, info: carteInfo, infoMoi: () => { const p = plusPres(); return p ? carteInfo(p.l.id, p.k) : ''; } };
+      let x = null; if (navigator.onLine !== false) try { x = await Cartes.vivante(scene, opt); if (!scene.isConnected) { if (x) x.arreter(); return; } } catch { x = null; }
+      // Hors ligne ou carte impossible : le relief dessiné, qui n'a pas besoin du réseau
+      if (!x) { scene.innerHTML = ''; scene.className = 'rel-scene'; const m = await import('./relief.js'); if (!scene.isConnected) return; x = await m.creer(scene, opt); }
       if (!scene.isConnected) { x.arreter(); return; }
       r = relief3d = x; histoire();
       choix.onchange = () => { filtre = choix.value; choisirAct(filtre); const a = $('activite'); if (a && a.value !== filtre) { a.value = filtre; a.dispatchEvent(new Event('change')); } };
