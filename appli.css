@@ -723,3 +723,31 @@ a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .alarme .erreur:empty{display:none;}.alarme summary{display:flex;align-items:center;min-height:48px;color:var(--lien);font-weight:600;text-decoration:underline;cursor:pointer;}
 .alarme ul{list-style:none;margin:0;padding:0;}.alarme li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);}.alarme small{display:block;color:var(--ink-soft);font-size:14px;}.alarme time{font-size:14px;color:var(--ink-soft);white-space:nowrap;}
 .alarme .btns{display:flex;flex-wrap:wrap;gap:8px;}
+
+/* 4.5 — La pile : paysages du Gabon et feuilles qui se posent l'une sur l'autre */
+.piles,.pile-v{margin:0 -16px;}
+.p-m{--k0:#3A1705;--k1:#8A4316;--k2:#A34F19;--vu:50%;}.p-f{--k0:#062A1C;--k1:#0F5C3E;--k2:#1A7050;--vu:33%;}.p-v{--k0:#071838;--vu:42%;}
+.piles{margin-bottom:28px;}
+.carte-p,.tete-p{position:relative;display:block;overflow:hidden;background:var(--k0);color:#fff;text-decoration:none;}
+.carte-p{height:clamp(178px,calc((100svh - 300px)/3 + 34px),250px);border-radius:30px 30px 0 0;}.carte-p+.carte-p{margin-top:-34px;}.carte-p:last-child{border-radius:30px;}
+.carte-p:focus-visible{outline:4px solid var(--achat);outline-offset:-6px;}
+.dec{position:absolute;left:0;top:0;width:100%;aspect-ratio:780/1118;transform:translateY(calc(var(--vu)*-1));pointer-events:none;}
+.dec img{position:absolute;inset:0;width:100%;height:100%;transform:scale(1.08);}
+.carte-p::after,.tete-p::after{content:"";position:absolute;inset:25% 0 -1px;background:linear-gradient(transparent,var(--k0) 78%);}
+.carte-p .txt,.tete-p .txt{position:absolute;z-index:1;left:20px;right:20px;bottom:48px;}.carte-p:last-child .txt{bottom:24px;}
+.txt b{display:block;font:700 27px/1.12 'Space Grotesk',sans-serif;letter-spacing:-.02em;}.txt>span{display:block;margin-top:5px;font-size:16px;line-height:1.35;}
+.pile-v{margin-top:-16px;margin-bottom:-120px;overflow:clip;}.pile-v.fond1{background:var(--k0);}.pile-v.fond2{background:var(--k1);}.pile-v.fond3{background:var(--k2);}
+.tete-p{height:clamp(160px,25svh,205px);}.tete-p .txt{bottom:42px;right:76px;}
+.rond{position:absolute;z-index:2;top:14px;right:16px;width:48px;height:48px;border:0;border-radius:50%;background:#fff;color:#10291F;display:grid;place-items:center;cursor:pointer;padding:0;}.rond .ic{width:24px;height:24px;position:static;}
+.feuille{position:relative;display:block;margin-top:-28px;border-radius:28px 28px 0 0;color:#fff;}
+.feuille.f1{background:var(--k1);}.feuille.f2{background:var(--k2);}
+.feuille.fait{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:88px;padding:8px 20px 36px;text-decoration:none;font:700 19px/1.2 'Space Grotesk',sans-serif;}.feuille.fait em{font:400 16px 'IBM Plex Sans',sans-serif;text-decoration:underline;text-underline-offset:3px;}
+.feuille.fait:focus-visible{outline:3px solid var(--achat);outline-offset:-5px;}
+.feuille.cours{min-height:80svh;padding:24px 20px 140px;}
+.feuille.f1.cours,.feuille.f2.cours{--ink:#fff;--ink-soft:#ffffffe6;--surface:transparent;--surface-2:#ffffff24;--surface-hover:#ffffff33;--line:#ffffff3d;--lien:#fff;}
+.feuille.f3{background:var(--bg);color:var(--ink);}
+.feuille .options{gap:0;margin-top:0;}.feuille .option{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:10px 0;background:none;}
+.anime .feuille .option{transition:opacity .4s,transform .15s;}.feuille[data-pris] .option:not(.prise){opacity:.3;}.feuille .option.prise b{color:#FFE08A;}
+.feuille .note-o{background:#ffffff24;color:#fff;}.feuille .note-o.n3{background:#fff;color:#10291F;}.feuille .note-o.n2{background:#FFE08A;color:#1A1400;}
+.fantomes{position:fixed;left:0;right:0;bottom:0;z-index:3;overflow:hidden;pointer-events:none;}
+@media(min-width:760px){.piles,.pile-v{margin-left:0;margin-right:0;}.pile-v{border-radius:30px 30px 0 0;}}

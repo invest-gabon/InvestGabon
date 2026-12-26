@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.4.3';
+const APP_VERSION = '4.5.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -320,8 +320,8 @@ let touche = null, quittee = null, ancien = location.hash; const hauteurs = {};
 document.addEventListener('click', e => { const b = e.target.closest('.res[data-lieu],.reco[data-lieu],.lieu[data-lieu]'); touche = b; if (b) hauteurs[location.hash] = scrollY; }, true);
 addEventListener('hashchange', () => {
   const de = ancien, vers = location.hash, retour = de.startsWith('#lieu=') && !vers.startsWith('#lieu='); ancien = vers;
-  const changer = () => {
-    afficher(false); scrollTo(0, retour ? hauteurs[vers] || 0 : 0);
+  const avant = photoPile(), changer = () => {
+    afficher(false); scrollTo(0, retour ? hauteurs[vers] || 0 : 0); jouerPile(avant);
     if (!retour) return document.querySelector('#vue .fiche-tete') || document.querySelector('#vue .titre');
     const l = [...document.querySelectorAll('#vue .res[data-lieu],#vue .reco[data-lieu]')].filter(x => x.dataset.lieu === quittee); return l.find(x => { const b = x.getBoundingClientRect(); return b.bottom > 0 && b.top < innerHeight; });
   };
@@ -496,18 +496,56 @@ function lancerProvinces() {
   aller(Math.max(0, l.findIndex(p => p.nom === ici))); suivre();
 }
 /* ---- Accueil : une seule question. Le reste est rangé dans des pages courtes. ---- */
-const porte = (h, n, a, b) => `<a class="porte" href="${h}">${n}<span><b>${a}</b><small>${b}</small></span>${ic('droite')}</a>`;
-const DES = {
-  but: '<svg class="des" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-12.500 14-24a14 14 0 0 0-28 0c0 11.500 14 24 14 24z" fill="var(--vif)"/><circle cx="24" cy="20" r="6" fill="var(--surface)"/></svg>',
-  idee: '<svg class="des" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5a14 14 0 0 0-8 25.500c1.600 1.200 2.500 3 2.500 5h11c0-2 .9-3.800 2.500-5A14 14 0 0 0 24 5z" fill="#F2B51D"/><path d="M19 40h10M20.500 44h7" stroke="var(--lien)" stroke-width="3" stroke-linecap="round"/></svg>',
-  ville: '<svg class="des" viewBox="0 0 48 48" aria-hidden="true"><path d="M6 43V22h12v21zM30 43V17h12v26z" fill="var(--lien)" opacity=".55"/><path d="M16 43V7h16v36z" fill="var(--lien)"/><path d="M21 14h2m4 0h0M21 21h2m2 0h2M21 28h2m2 0h2" stroke="var(--surface)" stroke-width="3" stroke-linecap="round"/></svg>'
-};
+/* ---- La pile : trois paysages au départ, puis chaque réponse se pose par-dessus la précédente ---- */
+const paysage = s => `<span class="dec" aria-hidden="true">${[0, 1, 2, 3].map(i => `<img src="paysages/${s}${i}.webp" alt="" width="780" height="1118" draggable="false">`).join('')}</span>`;
+const carteP = (s, h, a, b, id = '') => `<a class="carte-p p-${s}" data-s="${s}" href="${h}"${id && ` id="${id}"`}>${paysage(s)}<span class="txt"><b>${a}</b><span>${b}</span></span></a>`;
+const LENT = 'cubic-bezier(.62,0,.16,1)', POSE = 'cubic-bezier(.16,.75,.24,1)';
+/** Ce qui est à l'écran juste avant de changer de page : sert à enchaîner le mouvement. */
+function photoPile() {
+  if (!ANIME) return null; const v = $('vue'), prend = l => [...l].map(e => ({ e, s: e.dataset.s, n: +e.dataset.n, r: e.getBoundingClientRect() }));
+  if (v.querySelector('.piles')) return { accueil: true, l: prend(v.querySelectorAll('.carte-p')) };
+  return v.querySelector('.pile-v') ? { sens: location.hash, tete: prend(v.querySelectorAll('.tete-p'))[0], l: prend(v.querySelectorAll('.feuille')) } : null;
+}
+/** Laisse partir doucement les éléments de l'ancienne page, par-dessus la nouvelle. */
+function fantomes(l, images, duree, retard = () => 0) {
+  if (!l.length) return; const haut = Math.max(0, $('vue').getBoundingClientRect().top - 16), z = document.createElement('div'); z.className = 'fantomes'; z.inert = true; z.setAttribute('aria-hidden', 'true'); z.style.top = haut + 'px';
+  l.forEach((x, k) => { x.e.removeAttribute('id'); x.e.querySelectorAll('[id]').forEach(i => i.removeAttribute('id')); x.e.style.cssText += `;position:absolute;margin:0;top:${x.r.top - haut}px;left:${x.r.left}px;width:${x.r.width}px;height:${x.r.height}px`; z.append(x.e); x.e.animate(images(x), { duration: duree, delay: retard(k), easing: LENT, fill: 'both' }); });
+  document.body.append(z); setTimeout(() => z.remove(), duree + retard(l.length) + 60);
+}
+const lointain = (e, de, a) => e.querySelectorAll('.dec img').forEach((m, i) => animer(m, [{ transform: `translateY(${de * (3 - i) * 9}px) scale(1.08)` }, { transform: `translateY(${a * (3 - i) * 9}px) scale(1.08)` }], 2000, 0, POSE));
+const poserLignes = (z, d) => [...z.querySelectorAll('h2,.option,.res,.guide-t,.sous,.avis,summary,.aide')].filter(e => e.getClientRects().length).slice(0, 9).forEach((e, k) => animer(e, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], 1100, d + k * 90, POSE));
+/** Enchaîne l'ancienne page (avant) et la nouvelle, déjà en place. */
+function jouerPile(avant) {
+  document.querySelectorAll('.fantomes').forEach(e => e.remove());
+  if (!avant) return; const v = $('vue'), H = innerHeight, cours = v.querySelector('.feuille.cours'), tete = v.querySelector('.tete-p'), cartes = [...v.querySelectorAll('.carte-p')];
+  const monter = d => { animer(cours, [{ transform: `translateY(${Math.max(120, H - cours.getBoundingClientRect().top)}px)` }, { transform: 'none' }], 1450, d, POSE); poserLignes(cours, d + 380); };
+  const partir = l => fantomes(l.slice().reverse(), x => [{ transform: 'none' }, { transform: `translateY(${H - x.r.top + 40}px)` }], 1150, k => k * 110);
+  if (avant.accueil && tete) {
+    const i = avant.l.findIndex(x => x.s === tete.dataset.s); if (i < 0) return;
+    fantomes(avant.l.filter((x, k) => k !== i), x => [{ transform: 'none' }, { transform: `translateY(${x.r.top < avant.l[i].r.top ? -H : H}px)` }], 1600);
+    animer(tete, [{ transform: `translateY(${avant.l[i].r.top - tete.getBoundingClientRect().top}px)` }, { transform: 'none' }], 1500, 0, LENT); lointain(tete, 0, -1); animer($('b-retour'), [{ opacity: 0 }, { opacity: 1 }], 800, 1200); monter(800);
+  } else if (avant.accueil && location.hash === '#recherche') fantomes(avant.l, x => [{ transform: 'none' }, { transform: `translateY(${-H}px)` }], 1500);
+  else if (avant.tete && cartes.length) {
+    const i = cartes.findIndex(c => c.dataset.s === avant.tete.s); partir(avant.l);
+    cartes.forEach((c, k) => animer(c, [{ transform: `translateY(${k === i ? avant.tete.r.top - c.getBoundingClientRect().top : k < i ? -H : H}px)` }, { transform: 'none' }], 1600, 300, LENT)); if (cartes[i]) lointain(cartes[i], -1, 0); animer(v.querySelector('.titre'), [{ opacity: 0, transform: 'translateY(-40px)' }, { opacity: 1, transform: 'none' }], 1100, 900, POSE);
+  } else if (avant.tete && tete && avant.tete.s === tete.dataset.s) {
+    const de = Math.max(...avant.l.map(x => x.n)), a = +cours.dataset.n;
+    if (a > de) { monter(80); v.querySelectorAll(`.feuille.fait[data-n="${a - 1}"] span,.feuille.fait[data-n="${a - 1}"] em`).forEach(e => animer(e, [{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], 700, 120)); }
+    else if (a < de) partir(avant.l.filter(x => x.n > a));
+  }
+}
+/* La réponse touchée reste allumée un instant, puis la feuille suivante monte. */
+document.addEventListener('click', e => {
+  const o = e.target.closest('.feuille.cours .option'); if (!o || !ANIME || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); const f = o.closest('.feuille'); if (f.dataset.pris) return; f.dataset.pris = '1'; o.classList.add('prise');
+  setTimeout(() => { if (o.isConnected) location.hash = o.getAttribute('href'); }, 380);
+});
 function vueExplorer(entre) {
   if (monIdee.retour) { monIdee.retour = false; garderIdee(); }
   poser(`${note()}<h2 class="titre grand">${t('acQ')}</h2><p class="sous">${t('acQP')}</p>
-  <div class="portes">${cat.cles ? porte('#choix/act', DES.but, t('ac1'), t('ac1p')) + porte('#choix/prov', DES.idee, t('ac2'), t('ac2p')) : ''}<button type="button" class="porte" id="b-cherche">${DES.ville}<span><b>${t('ac3')}</b><small>${t('ac3p')}</small></span>${ic('droite')}</button></div>
+  <div class="piles">${cat.cles ? carteP('m', '#choix/act', t('ac1'), t('ac1p')) + carteP('f', '#choix/prov', t('ac2'), t('ac2p')) : ''}${carteP('v', '#recherche', t('ac3'), t('ac3p'), 'b-cherche')}</div>
   ${blocOffre()}<section class="bloc"><div class="bloc-t"><h2>${t('voirA')}</h2></div><nav class="liens">${[['#aide', 'liAide'], ...(cat.cles ? [['#tout/carte', 'liCarte']] : []), ['#tout/provinces', 'liProv'], ...(cat.cles ? [['#tout/tableau', 'liTab']] : []), ['#idee', 'liIdee']].map(([h, k]) => `<a href="${h}">${t(k)}${ic('droite')}</a>`).join('')}${cat.admin ? `<a href="#ajouter">Ajouter un commerce sur place${ic('droite')}</a>` : ''}</nav></section>`, entre);
-  $('b-cherche').onclick = () => { rech = rechVide(); rech.focus = true; location.hash = 'recherche'; };
+  $('b-cherche').onclick = () => { rech = rechVide(); rech.focus = true; };
+  if (entre) document.querySelectorAll('.carte-p').forEach((c, i) => { animer(c, [{ transform: `translateY(${innerHeight}px)` }, { transform: 'none' }], 1700, 150 + i * 220, POSE); lointain(c, 3, 0); });
 }
 const retourEn = (h = '') => { $('b-retour').onclick = () => { onglet = 'explorer'; history.length > 1 ? history.back() : location.hash = h; }; };
 const boutonRetour = () => `<button type="button" class="retour" id="b-retour">${ic('gauche')}${t('retour')}</button>`;
@@ -516,9 +554,8 @@ function vueChoix(entre) {
   const [sens, a, b] = location.hash.slice(7).split('/').map(decodeURIComponent), acts = activites(), ici = maProvince(), parAct = sens === 'act', act = parAct ? a : b, prov = parAct ? b : a, n = a ? b ? 3 : 2 : 1;
   const pot = (p, s) => (p.pot || []).find(x => x.s === s) || { i: 0, n: null }, u = (...x) => '#choix/' + [sens, ...x].map(encodeURIComponent).join('/');
   if ((act && !acts.includes(act)) || (prov && !cat.provinces.some(p => p.nom === prov))) { location.hash = ''; return; }
-  const jauge = `<div class="guide-e"><p role="status">${t('guE', { n })}</p><div aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= n ? 'fait' : ''}"></i>`).join('')}</div></div>`;
   const deja = [act && [nomSecteur(act), parAct ? '#choix/act' : u(prov)], prov && [prov, parAct ? u(act) : '#choix/prov']].filter(Boolean); if (!parAct) deja.reverse();
-  const rappel = deja.length ? `<div class="rappel">${deja.map(([x, h]) => `<a href="${h}"><span>${esc(x)}</span><em>${t('guCh')}</em></a>`).join('')}</div>` : '';
+  const sc = parAct ? 'm' : 'f', faites = deja.map(([x, h], k) => `<a class="feuille fait f${k + 1}" data-n="${k + 1}" href="${h}"><span>${esc(x)}</span><em>${t('guCh')}</em></a>`).join('');
   const ligne = (h, nom, v, plus = '') => `<a class="option" href="${h}"><span><b>${esc(nom)}</b>${plus ? `<small>${plus}</small>` : ''}</span>${v == null ? '' : `<span class="note-o n${niveauNote(v)}"><strong>${v}</strong>/100</span>`}${ic('droite')}</a>`;
   let titre = '', corps = '';
   if (n === 1 && parAct) { titre = t('guA'); corps = `<div class="options">${[...acts].sort((x, y) => nomSecteur(x).localeCompare(nomSecteur(y), 'fr')).map(x => ligne(u(x), nomSecteur(x))).join('')}</div>`; }
@@ -532,7 +569,7 @@ function vueChoix(entre) {
     titre = t('guL'); rech = { ...rechVide(), act, prov }; const l = resultats();
     corps = `<p class="sous">${t('guLp')}</p>${l.slice(0, 6).map(carteLieu).join('')}${l.length > 6 ? `<a class="btn btn-secondary large bouton-lien" href="#recherche">${t('guTous')} (${l.length})</a>` : ''}`;
   }
-  poser(`${boutonRetour()}${jauge}${rappel}<h2 class="titre grand">${titre}</h2>${corps}`, entre); retourEn();
+  poser(`<div class="pile-v p-${sc} fond${n}"><div class="tete-p" data-s="${sc}">${paysage(sc)}<button type="button" class="rond" id="b-retour" aria-label="${t('retour')}">${ic('gauche')}</button><div class="txt"><b>${t(parAct ? 'ac1' : 'ac2')}</b><span role="status">${t('guE', { n })}</span></div></div>${faites}<section class="feuille cours f${n}" data-n="${n}"><h2 class="titre grand">${titre}</h2>${corps}</section></div>`, entre); retourEn();
 }
 function vueAide(entre) {
   poser(`${boutonRetour()}<h2 class="titre grand">${t('aiT')}</h2><ol class="aide-l">${[1, 2, 3, 4].map(k => `<li><b>${t('ai' + k)}</b><p>${t('ai' + k + 'p')}</p></li>`).join('')}</ol><h3 class="sec">${t('aiN')}</h3><p class="sous">${t('aiNp')}</p><a class="btn btn-primary large bouton-lien" href="#">${t('aiB')}</a>`, entre); retourEn();
