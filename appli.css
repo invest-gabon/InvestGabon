@@ -683,3 +683,10 @@ body:has(.barre-achat:not(.loin)) #annonce{bottom:calc(148px + env(safe-area-ins
 ::view-transition-old(lieu),::view-transition-new(lieu){height:100%;object-fit:cover;object-position:top left;overflow:clip;}
 html,body{overflow-x:clip;}
 @media(max-width:379px){.reglage{flex-wrap:wrap;}.reglage .bascule{width:100%;}}
+
+/* ---- 4.2.1 ---- */
+.ligne em{font-style:normal;font-weight:500;font-size:14px;color:var(--muted);}
+.ligne.flou .jauge i{opacity:.45;}
+.ligne small .lien{display:inline-block;padding:13px 0;min-height:44px;}
+.trajet small{display:block;font-weight:400;margin-top:4px;}
+a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink);}

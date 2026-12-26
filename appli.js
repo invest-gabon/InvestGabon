@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.2.0';
+const APP_VERSION = '4.2.1';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -39,7 +39,10 @@ const T = {
   secT: ["Secteurs d'activité", 'Business sectors'], secP: ['Classés selon leur dynamique récente au Gabon, avec la source et la date.', 'Ranked by recent momentum in Gabon, with source and date.'], n5: ['Très porteur', 'Very strong'], n4: ['Porteur', 'Strong'], n3: ['Stable', 'Steady'], n2: ['En ralentissement', 'Slowing'], n1: ['En recul', 'Declining'], source: ['Source', 'Source'],
   mesVide: ['Vous n\'avez encore ouvert aucun lieu. Choisissez une ville dans Explorer.', 'You have not opened any place yet. Choose a town in Explore.'],
   retour: ['Retour', 'Back'], chargement: ['Chargement…', 'Loading…'], horsLigne: ['Sans réseau : données enregistrées sur ce téléphone.', 'Offline: data saved on this phone.'],
-  trajetC: ['Calcul de l\'itinéraire…', 'Finding the route…'], trajet: ['{d} km par la route, environ {h} depuis votre position', '{d} km by road, about {h} from your location'], volOiseau: ['Environ {d} km à vol d\'oiseau. Itinéraire routier indisponible pour ce trajet.', 'About {d} km in a straight line. No road route available for this trip.'], sansPos: ['Activez la localisation pour voir l\'itinéraire.', 'Turn on location to see the route.'], naviguer: ['Ouvrir dans Google Maps', 'Open in Google Maps'],
+  trajetC: ['Calcul de l\'itinéraire…', 'Finding the route…'], trajet: ['{d} km par la route, environ {h} depuis votre position', '{d} km by road, about {h} from your location'], volOiseau: ['Environ {d} km en ligne droite. Itinéraire par la route non trouvé : vérifiez sur Google Maps.', 'About {d} km in a straight line. No road route found: check on Google Maps.'], trajetLoin: ['{d} km par la route, environ {h}, à partir de la route la plus proche (à {k} km de vous)', '{d} km by road, about {h}, from the nearest road ({k} km from you)'], trajetVille: ['{d} km par la route depuis {v}, la grande ville la plus proche de vous', '{d} km by road from {v}, the main town closest to you'], trajetIci: ['Ce lieu est à {d} km de vous.', 'This place is {d} km from you.'], trajetT: ['Temps indicatif : l\'état de la route et la pluie peuvent l\'allonger.', 'Indicative time: road condition and rain can make it longer.'], reKmR: ['{k} km par la route', '{k} km by road'], reKmV: ['{k} km en ligne droite', '{k} km in a straight line'],
+  prov1: ['provisoire', 'provisional'], provP: ['Concurrence inconnue ici : la note est provisoire.', 'Competition unknown here: the score is provisional.'], deja0: ['Aucun relevé ne veut pas dire aucun concurrent.', 'No record does not mean no competitor.'], voirG: ['Vérifier sur Google Maps', 'Check on Google Maps'], manqTp: ['Activités à vérifier sur place', 'Businesses to check on site'], manqPp: ['Nos relevés sont trop peu nombreux ici pour dire que ces activités manquent. Touchez-en une pour chercher les concurrents sur Google Maps.', 'We have too few records here to say these businesses are missing. Tap one to look for competitors on Google Maps.'],
+  srcEtat: ['Tarif de l\'État, le même dans tout l\'intérieur du pays. Relayé par les notaires de Port-Gentil', 'State rate, the same across the whole interior. Relayed by the notaries of Port-Gentil'], srcEtatL: ['Tarif de l\'État pour Libreville. Relayé par les notaires de Port-Gentil', 'State rate for Libreville. Relayed by the notaries of Port-Gentil'], prixNon: ['Aucun prix du marché relevé à {l} pour le moment. Demandez à la mairie ou à l\'ANUTTC.', 'No market price found in {l} yet. Ask the town hall or ANUTTC.'],
+  reSans: ['Filtres retirés pour trouver « {q} ».', 'Filters removed to find “{q}”.'], tbOccV: ['À vérifier sur place', 'To check on site'], tbOccVP: ['Peu de relevés, donc concurrence inconnue : {l}.', 'Few records, so competition is unknown: {l}.'], apAbsV: ['types d\'activité sans aucun relevé ici, à vérifier sur place', 'business types with no record here, to check on site'], sansPos: ['Activez la localisation pour voir l\'itinéraire.', 'Turn on location to see the route.'], naviguer: ['Ouvrir dans Google Maps', 'Open in Google Maps'],
   popDe: ['Population, {v}', 'Population, {v}'], popInc: ['Population de la ville', 'Town population'], nonPub: ['Non disponible', 'Not available'], popProv: ['Population de la province', 'Province population'], pasQuartier: ['Le chiffre par quartier n\'est pas publié.', 'No figure is published per neighbourhood.'],
   indT: ["Indice d'opportunité", 'Opportunity index'], indP: ['Note sur 100 calculée avec la population de la ville (40), la concurrence répertoriée (35) et la dynamique du secteur (25). Ce n\'est pas une probabilité de réussite.', 'Score out of 100 based on town population (40), listed competition (35) and sector momentum (25). It is not a probability of success.'], deja: ['{n} répertorié(s) à moins de {r} km', '{n} listed within {r} km'], tout: ['Voir tous les secteurs', 'Show all sectors'],
   fiab: ['Fiabilité faible : seulement {n} commerces et services sont répertoriés ici sur OpenStreetMap. Vérifiez sur place avant de décider.', 'Low reliability: only {n} businesses and services are listed here on OpenStreetMap. Check on site before deciding.'], fiabOk: ['{n} commerces et services répertoriés autour de ce lieu (OpenStreetMap, 2026). La liste peut être incomplète.', '{n} businesses and services listed around this place (OpenStreetMap, 2026). The list may be incomplete.'],
@@ -225,6 +228,14 @@ const niveauL = (n, texte) => `<span class="niveau-l n${n}"><i aria-hidden="true
 /* ---- Mouvements qui répondent à un geste ---- */
 const RESSORT = 'cubic-bezier(.3,1.35,.5,1)', DOUX = 'cubic-bezier(.2,.8,.2,1)';
 const animer = (e, images, duree, retard = 0, courbe = DOUX) => { if (ANIME && e && e.animate) e.animate(images, { duration: duree, delay: retard, easing: courbe, fill: 'backwards' }); };
+/* Distances par la route entre les 9 chefs-lieux et les 53 villes (OpenStreetMap, calcul OSRM, décembre 2026) */
+let routes = null; fetch('routes.json').then(r => r.json()).then(r => { routes = r; }).catch(() => {});
+/** Kilomètres par la route depuis le chef-lieu le plus proche de la personne, à 40 km au plus. */
+function parRoute(id) {
+  if (!routes || !position) return null; const i = routes.v.indexOf(id); if (i < 0) return null; let m = null, k = 40;
+  for (const c of Object.keys(routes.d)) { const l = lieu(c); if (l && l.lo != null) { const d = distance(position, { lat: +l.la, lon: +l.lo }); if (d < k) { k = d; m = l; } } }
+  if (!m || m.id === id) return null; const km = routes.d[m.id][i]; return km == null ? null : { km, ville: m.n };
+}
 /** Fait défiler un nombre jusqu'à sa valeur. */
 function compter(e, a) {
   const de = +e.dataset.v || 0, id = e._id = (e._id || 0) + 1, t0 = performance.now(); e.dataset.v = a; if (!ANIME) { e.textContent = nb(a); return; }
@@ -395,8 +406,9 @@ function localiser() {
 const etat = l => cat.ouverts.includes(l.id) || forfaitIci() ? t('ouvert') : cat.reglages.paiement_actif && l.id === cat.reglages.exemple && !cat.admin ? t('gratuit') : cat.attente.includes(l.id) ? t('enVerif') : '';
 const boutonLieu = l => { const c = l.c && lieu(l.c); return `<button type="button" class="lieu" data-lieu="${esc(l.id)}"><span><b>${esc(l.n)}</b><small>${l.k ? t('chefLieu') : t(l.t)}${c ? ' · ' + esc(c.n) : ''}</small></span><span class="etat">${etat(l)}</span>${ic('droite')}</button>`; };
 const fourchette = x => x.a === x.b ? nb(x.a) : nb(x.a) + ' – ' + nb(x.b);
+const srcPrix = x => x.t === 'regularisation' ? t(x.z === 'Libreville' ? 'srcEtatL' : 'srcEtat') : x.s;
 const nomType = x => t(x.t, { n: x.n });
-const lignePrix = x => `<div class="prix"><b>${esc(x.z === 'Toute la province' ? t('toutProv') : x.z)}</b><strong>${fourchette(x)} FCFA</strong><small>${nomType(x)}${x.d ? '. ' + esc(x.d) : ''}<br>${t('source')} : ${esc(x.s)}, ${esc(x.q)}</small></div>`;
+const lignePrix = x => `<div class="prix"><b>${esc(x.z === 'Toute la province' ? t('toutProv') : x.z)}</b><strong>${fourchette(x)} FCFA</strong><small>${nomType(x)}${x.d ? '. ' + esc(x.d) : ''}<br>${t('source')} : ${esc(srcPrix(x))}, ${esc(x.q)}</small></div>`;
 /* Niveaux : 3 attrayante, 2 peu attrayante, 1 pas attrayante. La carte et le graphique utilisent la même note. */
 const niveauNote = i => i >= 65 ? 3 : i >= 45 ? 2 : 1;
 const legende = () => `<p class="legende">${[3, 2, 1].map(n => `<span class="n${n}"><i></i>${t('niv' + n)}</span>`).join('')}</p>`;
@@ -432,7 +444,7 @@ function lancerTableau() {
     av.innerHTML = `<p>${tb.m ? t(tb.k === ici ? 'tbIci' : 'tbP', { p: esc(tb.k) }) : t('tbA', { a: esc(nomSecteur(tb.k)) })}</p><b>${esc(h.n)}</b><div class="anneau"><svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="34"/><circle class="v" cx="40" cy="40" r="34" pathLength="100" stroke-dasharray="${h.v} 200"/></svg><span>0</span><small>/100</small></div>`;
     compter(av.querySelector('span'), h.v); animer(av.querySelector('.v'), [{ strokeDasharray: '0 200' }, { strokeDasharray: h.v + ' 200' }], 900); animer(av, [{ transform: 'scale(.97)', opacity: .5 }, { transform: 'none', opacity: 1 }], 360);
     $('tb-top').innerHTML = l.slice(0, 3).map(x => `<li><span>${esc(x.n)}</span><b>${x.v}</b><u><i style="width:${x.v}%"></i></u></li>`).join(''); [...$('tb-top').querySelectorAll('i')].forEach((e, i) => animer(e, [{ transform: 'scaleX(0)' }, { transform: 'none' }], 700, 100 + i * 90));
-    if (eg > 1) n.push([t('tbEg'), t(tb.m ? 'tbEgA' : 'tbEgP', { n: eg })]); if (sans.length) n.push([t('tbOcc'), t('tbOccP', { l: sans.slice(0, 3).join(', ') })]);
+    if (eg > 1) n.push([t('tbEg'), t(tb.m ? 'tbEgA' : 'tbEgP', { n: eg })]); if (sans.length) { const flou = tb.m ? p.nb < 60 : false, sur = tb.m ? sans : ok.filter(x => x.nb === 0 && x.t >= 60).map(x => esc(x.n)); if (!flou && sur.length) n.push([t('tbOcc'), t('tbOccP', { l: sur.slice(0, 3).join(', ') })]); else n.push([t('tbOccV'), t('tbOccVP', { l: sans.slice(0, 3).join(', ') })]); }
     if (tb.m) { if (p.nb < 60) n.push([t('tbPeu'), t('tbPeuP', { n: nb(p.nb) })]); n.push([t('tbVue'), t('tbVueP', { n: ok.length, m: l.length })]); } else { if (h.nb == null) n.push([t('tbEst'), t('tbEstP')]); const b = l[l.length - 1]; if (b.v < h.v) n.push([t('tbMoins'), `${esc(b.n)}, ${b.v}/100.`]); }
     $('tb-notes').innerHTML = n.slice(0, 3).map(x => `<li><b>${x[0]}</b>${x[1]}</li>`).join(''); [...$('tb-notes').children].forEach((e, i) => animer(e, [{ opacity: 0, transform: 'translateY(12px)' }, { opacity: 1, transform: 'none' }], 340, 200 + i * 70));
     $('tb-tout').textContent = t(tb.m ? 'tbToutA' : 'tbToutP'); $('tb-cases').innerHTML = l.map(x => `<button type="button" data-k="${esc(x.k)}" class="c${niveauNote(x.v)}"><span>${esc(x.n)}</span><strong>${x.v}</strong></button>`).join(''); [...$('tb-cases').children].forEach((e, i) => animer(e, [{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], 300, 240 + i * 16, RESSORT));
@@ -501,7 +513,7 @@ function acces(l) {
   if (l.id === r.exemple) return `<span class="acces oui">${t('reGra')}</span>`;
   return `<span class="acces">${LOQUET}${cat.attente.includes(l.id) ? t('enVerif') : t('reFor')}</span>`;
 }
-const carteLieu = ({ x, v, a, km }) => { const c = x.c && lieu(x.c); return `<button type="button" class="res" data-lieu="${esc(x.id)}"><b>${esc(x.n)}</b><small>${x.k ? t('chefLieu') : t(x.t)}${c ? ', ' + esc(c.n) : ''}, ${esc(x.p)}</small>${niveauL(v, rech.act ? t('niv' + v) : texteAttr(a))}<span class="droite">${acces(x)}<span>${km == null ? '' : t('reKm', { k: nb(km < 10 ? Math.round(km * 10) / 10 : Math.round(km)) })}</span></span></button>`; };
+const carteLieu = ({ x, v, a, km }) => { const c = x.c && lieu(x.c); return `<button type="button" class="res" data-lieu="${esc(x.id)}"><b>${esc(x.n)}</b><small>${x.k ? t('chefLieu') : t(x.t)}${c ? ', ' + esc(c.n) : ''}, ${esc(x.p)}</small>${niveauL(v, rech.act ? t('niv' + v) : texteAttr(a))}<span class="droite">${acces(x)}<span>${km == null ? '' : (z => z ? t('reKmR', { k: nb(z.km) }) : t('reKmV', { k: nb(km < 10 ? Math.round(km * 10) / 10 : Math.round(km)) }))(parRoute(x.id) || (x.c && parRoute(x.c)))}</span></span></button>`; };
 function vueRecherche(entre) {
   const opt = (l, v) => l.map(([k, n]) => `<option value="${esc(k)}" ${k === v ? 'selected' : ''}>${esc(n)}</option>`).join('');
   const f = (k, nom, l) => `<label class="filtre"><span class="cache">${nom}</span><select data-r="${k}">${opt(l, rech[k])}</select></label>`;
@@ -518,9 +530,14 @@ function vueRecherche(entre) {
     if ($('r-eff')) $('r-eff').onclick = () => { rech = rechVide(); vueRecherche(false); };
   };
   /* Une activité tapée au clavier (« pêche ») devient un filtre quand aucun lieu ne porte ce nom */
+  /* Une ville écrite au clavier passe avant les filtres restés actifs */
+  const sansFiltre = () => {
+    const q = rech.q.trim(); if ($('r-sans')) $('r-sans').remove(); if (q.length < 3 || resultats().length || !(rech.act || rech.prov || rech.niv || rech.type)) return; const avant = rech; rech = { ...rechVide(), q: rech.q, tri: rech.tri };
+    if (!resultats().length) { rech = avant; return; } document.querySelectorAll('[data-r]').forEach(x => { x.value = rech[x.dataset.r]; }); $('r-n').insertAdjacentHTML('beforebegin', `<p class="aide" id="r-sans" role="status">${t('reSans', { q: esc(q) })}</p>`);
+  };
   const parActivite = () => { const s = sansAccent(rech.q.trim()); if (s.length < 4 || rech.act || !cat.cles || resultats().length) return; const a = activites().find(c => sansAccent(nomSecteur(c)).includes(s)); if (a) { rech.act = a; rech.q = ''; document.querySelector('[data-r=act]').value = a; $('r-q').value = ''; } };
   $('b-retour').onclick = () => { history.length > 1 ? history.back() : location.hash = ''; };
-  $('r-q').oninput = e => { rech.q = e.target.value; rech.n = 20; parActivite(); dessiner(); };
+  $('r-q').oninput = e => { rech.q = e.target.value; rech.n = 20; sansFiltre(); parActivite(); dessiner(); };
   $('r-q').onkeydown = e => { if (e.key === 'Enter') e.target.blur(); };
   document.querySelectorAll('[data-r]').forEach(x => { x.onchange = () => { rech[x.dataset.r] = x.value; rech.n = 20; dessiner(); }; });
   tracerListe(); if (rech.focus) { rech.focus = false; $('r-q').focus(); }
@@ -916,7 +933,7 @@ function resultatIdee(r) {
   const s = secteurs.find(x => x.code === monIdee.s) || {}, c = r.complet, h = r.tete, titre = r.n > 1 ? t('idZ', { n: r.n }) : t('idZ1');
   const carteDe = (x, i) => `<article class="carte zone"><div class="zt"><i class="rg">${i + 1}</i><div><h4>${esc(x.nom)}</h4><small>${x.commune ? esc(x.commune) + ' · ' : ''}${esc(x.province)}</small></div></div>${pastilleNiv(x.niveau)}<p>${noteZone(r, x)}</p>
     <p><b>${t('chC')}</b>${x.nb == null ? t('chCx') : x.nb ? t('chCn', { n: x.nb, r: nb(x.rayon_m / 1000) }) : t('chC0', { r: nb(x.rayon_m / 1000) })}</p>
-    ${x.terrains.length ? `<p><b>${t('idTe')}</b>${x.terrains.map(q => `${esc(q.z === 'Toute la province' ? t('toutProv') : q.z)} : ${fourchette(q)} FCFA/m²<small>${nomType(q)}. ${q.d ? esc(q.d) + '. ' : ''}${t('source')} : ${esc(q.s)}, ${esc(q.q)}</small>`).join('')}</p>` : ''}
+    ${x.terrains.length ? `<p><b>${t('idTe')}</b>${x.terrains.map(q => `${esc(q.z === 'Toute la province' ? t('toutProv') : q.z)} : ${fourchette(q)} FCFA/m²<small>${nomType(q)}. ${q.d ? esc(q.d) + '. ' : ''}${t('source')} : ${esc(srcPrix(q))}, ${esc(q.q)}</small>`).join('')}</p>` : ''}
     ${x.peu ? `<div class="avis">${t('idPeu')}</div>` : ''}<button type="button" class="btn btn-secondary" data-lieu="${esc(x.id)}">${t('idO', { l: esc(x.nom) })}</button></article>`;
   const partage = h ? `<button type="button" class="btn btn-secondary large b-part" id="b-part">${t('paB0')}</button>` : '';
   const marche = s.explication ? `<div class="carte chx"><p><b>${t('idPq')}</b>${esc(s.explication)}<small>${t('source')} : ${esc(s.source)}${s.date_source && !String(s.source).includes(s.date_source) ? ', ' + esc(s.date_source) : ''}</small></p><p><b>${t('chL')}</b>${lignesRegle(r).map(esc).join('<br>')}${r.regle_source ? `<small>${t('source')} : ${esc(r.regle_source)}</small>` : ''}</p></div>` : '';
@@ -994,7 +1011,7 @@ async function pdfIdee(r) {
       if (y > 250) { p.addPage(); y = 18; }
       texte(`${i + 1}. ${x.nom}${x.commune ? ', ' + x.commune : ''} (${x.province})`, { gras: 1, t: 12, apres: .8 }); texte(`${t('niv' + (x.niveau || 0))}. ${noteZone(r, x)}`, { apres: .5 });
       texte(`${t('chC')} : ${x.nb == null ? t('chCx') : t(x.nb ? 'chCn' : 'chC0', { n: x.nb, r: nb(x.rayon_m / 1000) })}`, { apres: .5 });
-      x.terrains.forEach(q => { texte(`${t('idTe')}, ${q.z === 'Toute la province' ? t('toutProv') : q.z} : ${fourchette(q)} FCFA/m² (${nomType(q)}${q.d ? '. ' + q.d : ''})`, { apres: .3 }); src(`${q.s}, ${q.q}`); }); if (x.peu) texte(t('idPeu'), { gris: 1, t: 9.5 }); y += 2; }); } else texte(t('idZ0'));
+      x.terrains.forEach(q => { texte(`${t('idTe')}, ${q.z === 'Toute la province' ? t('toutProv') : q.z} : ${fourchette(q)} FCFA/m² (${nomType(q)}${q.d ? '. ' + q.d : ''})`, { apres: .3 }); src(`${srcPrix(q)}, ${q.q}`); }); if (x.peu) texte(t('idPeu'), { gris: 1, t: 9.5 }); y += 2; }); } else texte(t('idZ0'));
     titre(t('chL')); lignesRegle(r).forEach(x => texte(x)); if (r.regle_source) src(r.regle_source);
     titre(t('chD')); texte(c.depart[langue]); titre(t('chR')); texte(c.risque[langue]);
     titre(t('idK')); texte(c.budget ? c.budget[langue] : t('chBn')); if (c.budget && c.budget_source) src(c.budget_source);
@@ -1116,17 +1133,18 @@ function sommaire() {
 }
 function vueFiche(f, tete, local) {
   const r = f.rayon_m / 1000, abs = f.potentiels.filter(x => !x.nb), v = f.type === 'quartier';
-  const ligne = x => `<div class="ligne"><span>${esc(nomSecteur(x.s))}</span><strong>${x.i}/100</strong><div class="jauge"><i style="width:${x.i}%"></i></div><small>${t('deja', { n: x.nb, r: nb(r) })}</small></div>`;
+  const peu = f.nb_total < 40, ville = f.commune || f.nom, chez = x => recherche(nomSecteur(x.s) + ' ' + (f.type === 'quartier' ? f.nom + ' ' : '') + ville + ' Gabon');
+  const ligne = x => { const flou = peu && !x.nb; return `<div class="ligne${flou ? ' flou' : ''}"><span>${esc(nomSecteur(x.s))}</span><strong>${x.i}/100${flou ? ` <em>${t('prov1')}</em>` : ''}</strong><div class="jauge"><i style="width:${x.i}%"></i></div><small>${flou ? `${t('deja0')} <a class="lien" target="_blank" rel="noopener" href="${esc(chez(x))}">${t('voirG')}</a>` : t('deja', { n: x.nb, r: nb(r) })}</small></div>`; };
   poser(`${tete}${local ? `<div class="avis">${t('horsLigne')}</div>` : ''}${f.exemple ? `<div class="avis">${t('fExN')} <a class="lien" href="#forfaits">${t('fVoir')}</a></div>` : ''}<h2 class="titre">${esc(f.nom)}</h2><p class="sous">${f.chef_lieu ? t('chefLieu') : t(f.type)}${f.commune ? ' · ' + esc(f.commune) : ''} · ${esc(f.province)}</p>
   <div id="plan"></div><p class="trajet"><i></i><span id="trajet">${t('trajetC')}</span></p>${blocPoints(f)}<p class="aide">${t('relief')}</p>
   <p><a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&destination=${f.lat},${f.lon}">${t('naviguer')}</a></p>
   <div class="duo"><div class="kpi"><b>${f.population ? nb(f.population) : t('nonPub')}</b><span>${f.population_de ? t('popDe', { v: esc(f.population_de) }) : t('popInc')}</span><small>${esc(f.population_source || '')}${v ? (f.population_source ? '. ' : '') + t('pasQuartier') : ''}</small></div>
   <div class="kpi"><b>${nb(f.province_population)}</b><span>${t('popProv')}</span><small>RGPL 2026</small></div></div>
   ${blocChoix(f)}
-  ${f.terrains && f.terrains.length ? `<h3 class="sec">${t('prixT')}</h3>${f.terrains.map(lignePrix).join('')}<p class="aide">${t('prixAvis')}</p>` : ''}
+  ${f.terrains && f.terrains.length ? `<h3 class="sec">${t('prixT')}</h3>${f.terrains.map(lignePrix).join('')}${f.terrains.every(x => x.t === 'regularisation') ? `<div class="avis">${t('prixNon', { l: esc(f.nom) })}</div>` : ''}<p class="aide">${t('prixAvis')}</p>` : ''}
   <h3 class="sec">${t('indT')}</h3><p class="aide">${t('indP')}</p><div class="avis">${t(f.nb_total < 40 ? 'fiab' : 'fiabOk', { n: nb(f.nb_total) })}</div>
   <div>${f.potentiels.slice(0, 5).map(ligne).join('')}</div><details><summary class="lien" style="padding:14px 0;min-height:44px">${t('tout')}</summary>${f.potentiels.slice(5).map(ligne).join('')}</details>
-  <h3 class="sec">${t('manqT')}</h3>${abs.length ? `<p class="aide" style="margin-bottom:12px">${t('manqP', { r: nb(r) })}</p><div class="quartiers">${abs.map(x => `<span class="puce fixe">${esc(nomSecteur(x.s))}</span>`).join('')}</div>` : `<p class="aide">${t('manqNon')}</p>`}
+  <h3 class="sec">${t(peu ? 'manqTp' : 'manqT')}</h3>${abs.length ? `<p class="aide" style="margin-bottom:12px">${peu ? t('manqPp') : t('manqP', { r: nb(r) })}</p><div class="quartiers">${abs.map(x => peu ? `<a class="puce" target="_blank" rel="noopener" href="${esc(chez(x))}">${esc(nomSecteur(x.s))}</a>` : `<span class="puce fixe">${esc(nomSecteur(x.s))}</span>`).join('')}</div>` : `<p class="aide">${t('manqNon')}</p>`}
   <h3 class="sec">${t('filT')}</h3><p class="filieres" style="margin-left:0">${esc(f.filieres)}</p>
   ${(cat.projets || []).some(p => p.p === f.province) ? `<h3 class="sec">${t('projT')}</h3>${cat.projets.filter(p => p.p === f.province).map(p => `<div class="choix">${blocProjet(p)}</div>`).join('')}` : ''}
   ${f.signaux.length ? `<h3 class="sec">${t('sigT')}</h3>${f.signaux.map(s => `<div class="secteur"><div class="tete"><b>${esc(s.zone)}</b><span class="niveau">${esc(nomSecteur(s.secteur))}</span></div><p>${esc(s.signal)}</p><small>${t('source')} : ${esc(s.source || '—')}</small>${s.prix ? `<div class="zone-price">${nb(s.prix)} FCFA/m²</div><small>${t('source')} : ${esc(s.prix_source || '—')}${s.prix_date ? ' · ' + dateFr(s.prix_date) : ''}</small>` : ''}</div>`).join('')}` : ''}
@@ -1187,17 +1205,21 @@ async function tracer(f) {
   carte = c; poserPoints(f, c);
   if (!position) { $('trajet').textContent = t('sansPos'); return; }
   const d = distance(position, f);
-  let pts = [[position.lon, position.lat], [f.lon, f.lat]], route = null;
-  if (d < 1500) try {
-    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${position.lon.toFixed(5)},${position.lat.toFixed(5)};${f.lon},${f.lat}?overview=${d > 60 ? 'simplified' : 'full'}&geometries=geojson`, { signal: AbortSignal.timeout ? AbortSignal.timeout(15000) : undefined });
-    const j = await r.json(); if (j.code === 'Ok') route = j.routes[0];
-    // le réseau routier s'arrête parfois loin du but (îles, forêts) : dans ce cas, pas d'itinéraire trompeur
-    if (route) { const fin = route.geometry.coordinates.at(-1), deb = route.geometry.coordinates[0]; if (distance({ lat: fin[1], lon: fin[0] }, f) > 5 || distance({ lat: deb[1], lon: deb[0] }, position) > 5) route = null; }
-  } catch { /* itinéraire indisponible */ }
+  let pts = [[position.lon, position.lat], [f.lon, f.lat]], route = null, ecart = 0;
+  /* Deux services d'itinéraire : le second prend le relais si le premier ne répond pas. */
+  if (d < 1500) for (const base of ['https://router.project-osrm.org/route/v1/driving/', 'https://routing.openstreetmap.de/routed-car/route/v1/driving/']) try {
+    const r = await fetch(`${base}${position.lon.toFixed(5)},${position.lat.toFixed(5)};${f.lon},${f.lat}?overview=${d > 60 ? 'simplified' : 'full'}&geometries=geojson`, { signal: AbortSignal.timeout ? AbortSignal.timeout(12000) : undefined });
+    const j = await r.json(); if (j.code !== 'Ok') continue; route = j.routes[0];
+    // la route doit arriver au lieu ; au départ (chantier, forêt), on accepte de rejoindre la route la plus proche
+    const fin = route.geometry.coordinates.at(-1), deb = route.geometry.coordinates[0]; ecart = distance({ lat: deb[1], lon: deb[0] }, position);
+    if (distance({ lat: fin[1], lon: fin[0] }, f) > 5 || ecart > 80 || ecart > d) route = null; break;
+  } catch { /* service suivant */ }
   if (!boite.isConnected) return;
   if (route) pts = route.geometry.coordinates;
-  $('trajet').textContent = route ? t('trajet', { d: nb((route.distance / 1000).toFixed(route.distance < 10000 ? 1 : 0)), h: duree(route.duration) }) : t('volOiseau', { d: nb(Math.round(d)) });
+  const v = route ? null : parRoute(f.id) || (f.commune && parRoute((lieu(f.id) || {}).c)), km = route && nb((route.distance / 1000).toFixed(route.distance < 10000 ? 1 : 0));
+  $('trajet').textContent = route ? t(ecart > 5 ? 'trajetLoin' : 'trajet', { d: km, h: duree(route.duration), k: nb(Math.round(ecart)) }) : v ? t('trajetVille', { d: nb(v.km), v: v.ville }) : d < 5 ? t('trajetIci', { d: nb(d.toFixed(1)) }) : t('volOiseau', { d: nb(Math.round(d)) });
   f.trajet = $('trajet').textContent;
+  if (route && route.duration > 3600) $('trajet').insertAdjacentHTML('beforeend', `<small>${t('trajetT')}</small>`);
   if (c) c.ligne(pts, !!route, d < 60);
 }
 
@@ -1241,10 +1263,10 @@ async function creerPdf(f) {
     const img = await imageSat(f); if (img) { p.addImage(img, 'JPEG', M, y, W, W * 560 / 1024); y += W * 560 / 1024 + 4.500; texte('Images © Esri, Maxar', { gris: 1, t: 8.500 }); }
     texte(`GPS : ${f.lat.toFixed(5)}, ${f.lon.toFixed(5)}`); if (f.trajet) texte(f.trajet);
     texte(`${f.population_de ? t('popDe', { v: f.population_de }) : t('popInc')} : ${f.population ? nb(f.population) + ' (' + f.population_source + ')' : t('nonPub')}`); texte(`${t('popProv')} : ${nb(f.province_population)} (RGPL 2026)`);
-    if (f.terrains && f.terrains.length) { titre(t('prixT')); f.terrains.forEach(x => { texte(`${x.z} : ${fourchette(x)} FCFA/m²`, { gras: 1, apres: .3 }); texte(`${nomType(x)}. ${t('source')} : ${x.s}, ${x.q}`, { gris: 1, t: 9.500, apres: 2 }); }); texte(t('prixAvis'), { gris: 1, t: 9.500 }); }
+    if (f.terrains && f.terrains.length) { titre(t('prixT')); f.terrains.forEach(x => { texte(`${x.z} : ${fourchette(x)} FCFA/m²`, { gras: 1, apres: .3 }); texte(`${nomType(x)}. ${t('source')} : ${srcPrix(x)}, ${x.q}`, { gris: 1, t: 9.500, apres: 2 }); }); texte(t('prixAvis'), { gris: 1, t: 9.500 }); }
     titre(t('indT')); texte(t('indP'), { gris: 1, t: 9.500 }); texte(t(f.nb_total < 40 ? 'fiab' : 'fiabOk', { n: nb(f.nb_total) }), { gris: 1, t: 9.500, apres: 3 });
     f.potentiels.forEach(x => { place(7); p.setFont('helvetica', 'normal'); p.setFontSize(10.500); p.setTextColor(25); p.text(net(nomSecteur(x.s)), M, y); p.setFillColor(228, 233, 229); p.rect(92, y - 2.800, 60, 3, 'F'); p.setFillColor(200, 150, 25); p.rect(92, y - 2.800, 60 * x.i / 100, 3, 'F'); p.text(`${x.i}/100`, 156, y); p.setTextColor(90); p.text(`(${x.nb})`, 174, y); y += 6.200; });
-    const abs = f.potentiels.filter(x => !x.nb); if (abs.length) { titre(t('manqT')); texte(t('manqP', { r: nb(f.rayon_m / 1000) }), { gris: 1, t: 9.500 }); texte(abs.map(x => nomSecteur(x.s)).join(', ')); }
+    const abs = f.potentiels.filter(x => !x.nb); if (abs.length) { titre(t(f.nb_total < 40 ? 'manqTp' : 'manqT')); texte(f.nb_total < 40 ? t('deja0') + ' ' + t('provP') : t('manqP', { r: nb(f.rayon_m / 1000) }), { gris: 1, t: 9.500 }); texte(abs.map(x => nomSecteur(x.s)).join(', ')); }
     titre(t('filT')); texte(f.filieres);
     if (f.signaux.length) { titre(t('sigT')); f.signaux.forEach(q => { texte(`${q.zone} - ${nomSecteur(q.secteur)}`, { gras: 1, apres: .5 }); texte(q.signal, { apres: .5 }); texte(`${t('source')} : ${q.source || '-'}${q.prix ? ` - ${nb(q.prix)} FCFA/m² (${q.prix_source || '-'}${q.prix_date ? ', ' + dateFr(q.prix_date) : ''})` : ''}`, { gris: 1, t: 9.500, apres: 3 }); }); }
     if (f.choix && monChoix.lieu === f.id) { const { top } = proposer(f, monChoix); if (top.length) { titre(t('chT')); top.forEach((x, i) => { place(24); texte(`${i + 1}. ${nomSecteur(x.s)} (${noteChoix(x)})`, { gras: 1, t: 12, apres: 1 }); detailsChoix(f, x).forEach(q => { texte(`${t(q[0])} : ${q[1]}`, { apres: .5 }); if (q[2]) texte(`${t('source')} : ${q[2]}`, { gris: 1, t: 9.500, apres: 1 }); }); y += 3; }); texte(t('chS'), { gras: 1 }); ['chS1', 'chS2', 'chS3'].forEach(k => texte(t(k))); texte(t('chAv'), { gris: 1, t: 9.500 }); } }
@@ -1277,10 +1299,10 @@ function blocApercu(a, l, o) {
   ${libre(`<i></i>${t('niv' + niv)}`, t('apNiv'), ' niv n' + niv)}
   ${libre(nb(a.nb_total), t('apCom', { r }))}
   ${libre(nb(a.province_population), t('popProv'))}</div>
-  ${a.nb_total < 5 ? `<div class="avis">${t('apPeu')}</div>` : ''}
+  ${a.nb_total < 40 ? `<div class="avis">${t('apPeu')}</div>` : ''}
   <h3 class="sec">${t('apV', { l: esc(l.n) })}</h3><div class="tuiles">
   ${a.prix ? clos(a.prix, t('apPrix')) : a.prix_etat ? clos(a.prix_etat, t('apEtat')) : clos(0, t('apPrixN'), true)}
-  ${!a.nb_total ? clos('?', t('apAbsI'), true) : a.absents ? clos(`${a.absents}/${a.notes}`, t('apAbs')) : clos('0', t('apAbsN'), true)}
+  ${!a.nb_total ? clos('?', t('apAbsI'), true) : a.absents ? clos(`${a.absents}/${a.notes}`, t(a.nb_total < 40 ? 'apAbsV' : 'apAbs')) : clos('0', t('apAbsN'), true)}
   ${clos(a.notes, t('apNotes'))}
   ${clos(3, t('apChoix', { n: a.choix }))}
   ${a.adresses ? clos(a.adresses, t('apAdr')) : clos(0, t('apAdrN'), true)}
