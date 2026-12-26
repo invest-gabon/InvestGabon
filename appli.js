@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.5.1';
+const APP_VERSION = '4.6.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -147,6 +147,7 @@ const T = {
   pr5: ['Les bons contacts', 'The right contacts'], pr5p: ['ANUTTC, Cadastre, ministère de l\'Habitat et mairie.', 'ANUTTC, land registry, housing ministry and town hall.'],
   mlT: ['Mentions légales', 'Legal notice'], mlE: ['Éditeur', 'Publisher'], mlH: ['Hébergement', 'Hosting'], mlHp: ['Application : GitHub Pages (GitHub, Inc., États-Unis). Comptes et données : Supabase.', 'App: GitHub Pages (GitHub, Inc., United States). Accounts and data: Supabase.'], mlP: ['Propriété intellectuelle', 'Intellectual property'],
   mlPp: ['Le nom, le logo, les textes, les analyses et le code d\'Invest Gabon ne peuvent pas être copiés, revendus ou publiés sans accord écrit de l\'éditeur. Les cartes, images satellite et données de tiers restent la propriété de leurs auteurs : OpenStreetMap, Esri, et les sources citées dans chaque fiche.', 'The name, logo, texts, analyses and code of Invest Gabon may not be copied, resold or published without the publisher\'s written consent. Maps, satellite images and third-party data belong to their authors: OpenStreetMap, Esri and the sources named on each page.'],
+  mlC: ['Crédits photos', 'Photo credits'], mlCp: ['Photos recadrées, couleurs légèrement ajustées. Les versions modifiées gardent la licence de l\'original.', 'Photos cropped, colours slightly adjusted. Modified versions keep the original licence.'],
   mlR: ['Informations fournies', 'Information provided'], mlRp: ['Les notes, prix et conseils sont indicatifs et ne garantissent aucun revenu. Faites vérifier tout terrain par l\'ANUTTC et la mairie avant de vous engager.', 'Scores, prices and advice are for guidance and guarantee no income. Have any land checked by ANUTTC and the town hall before committing.'], editePar: ['Édité par', 'Published by'], fEncaisse: ['Encaissé sur', 'Paid to'],
   deconnexion: ['Se déconnecter', 'Sign out'], supprimer: ['Supprimer mon compte', 'Delete my account'], supprimerQ: ['Votre compte, vos forfaits, vos lieux débloqués et vos paiements seront effacés. C\'est définitif.', 'Your account, passes, unlocked places and payments will be erased. This cannot be undone.'], annuler: ['Annuler', 'Cancel'], supprime: ['Compte supprimé.', 'Account deleted.'], oubli: ['Mot de passe oublié ? Contactez l\'administrateur de l\'application.', 'Forgot your password? Contact the app administrator.']
 };
@@ -165,7 +166,9 @@ const code = e => { const m = String((e && (e.message || e)) || ''); return Obje
 /* ===================== ÉDITEUR ===================== */
 const EDITEUR = { nom: 'ASAPH ÉNERGY & SERVICES', adresse: 'Ondogo, Carrefour Désert, BP 111, Libreville, Gabon', tel: ['+241 066 66 63 23', '+241 077 17 58 24'], mail: 'asaphservices1@gmail.com', rccm: 'GA-LBV-01-2025-A10-00880', nif: '202502004766E' };
 const lienTel = x => `<a class="lien" href="tel:+241${x.replace(/\D/g, '').slice(4)}">${x}</a>`;
-const mentionsLegales = () => dialogue(t('mlT'), `<div class="mentions"><h3>${t('mlE')}</h3><p><b>${esc(EDITEUR.nom)}</b><br>${esc(EDITEUR.adresse)}<br>RCCM : ${EDITEUR.rccm}<br>NIF : ${EDITEUR.nif}<br>${EDITEUR.tel.map(lienTel).join('<br>')}<br><a class="lien" href="mailto:${EDITEUR.mail}">${EDITEUR.mail}</a></p><h3>${t('mlH')}</h3><p>${t('mlHp')}</p><h3>${t('mlP')}</h3><p>${t('mlPp')}</p><h3>${t('mlR')}</h3><p>${t('mlRp')}</p></div>`, [[t('fermer')]]);
+const CREDITS = [['Baie des Rois, Libreville', 'Shirmy25', 'https://commons.wikimedia.org/wiki/File:Libreville,_Baie_des_Rois.jpg', 'CC BY-SA 4.0', 'by-sa/4.0'], ['Parc national de la Lopé', 'FX (fxfx_d)', 'https://commons.wikimedia.org/wiki/File:Lop%C3%A9_National_Park_village_panorama.jpg', 'CC BY 2.0', 'by/2.0'], ['Bord de mer, Libreville', 'Delrick Trevor', 'https://commons.wikimedia.org/wiki/File:Boulevard_de_l%27ind%C3%A9pendance_Libreville_.jpg', 'CC BY-SA 4.0', 'by-sa/4.0']];
+const creditsPhotos = () => `<h3>${t('mlC')}</h3><p>${CREDITS.map(([n, a, u, l, c]) => `<a class="lien" href="${u}" target="_blank" rel="noopener">${n}</a>, ${a}, <a class="lien" href="https://creativecommons.org/licenses/${c}/deed.fr" target="_blank" rel="noopener license">${l}</a>`).join('<br>')}<br>${t('mlCp')}</p>`;
+const mentionsLegales = () => dialogue(t('mlT'), `<div class="mentions"><h3>${t('mlE')}</h3><p><b>${esc(EDITEUR.nom)}</b><br>${esc(EDITEUR.adresse)}<br>RCCM : ${EDITEUR.rccm}<br>NIF : ${EDITEUR.nif}<br>${EDITEUR.tel.map(lienTel).join('<br>')}<br><a class="lien" href="mailto:${EDITEUR.mail}">${EDITEUR.mail}</a></p><h3>${t('mlH')}</h3><p>${t('mlHp')}</p><h3>${t('mlP')}</h3><p>${t('mlPp')}</p>${creditsPhotos()}<h3>${t('mlR')}</h3><p>${t('mlRp')}</p></div>`, [[t('fermer')]]);
 
 /* ===================== ÉTAT ===================== */
 let session = null, cat = null, secteurs = lire('secteurs') || [], position = null, onglet = 'explorer', mode = 'creer', horsLigne = false, carte = null, ficheOuverte = null, jeton = 0;
@@ -496,8 +499,9 @@ function lancerProvinces() {
   aller(Math.max(0, l.findIndex(p => p.nom === ici))); suivre();
 }
 /* ---- Accueil : une seule question. Le reste est rangé dans des pages courtes. ---- */
-/* ---- La pile : trois paysages au départ, puis chaque réponse se pose par-dessus la précédente ---- */
-const paysage = s => `<span class="dec" aria-hidden="true">${[0, 1, 2, 3].map(i => `<img src="paysages/${s}${i}.webp" alt="" width="780" height="1118" draggable="false">`).join('')}</span>`;
+/* ---- La pile : trois photos du Gabon au départ, puis chaque réponse se pose par-dessus la précédente ---- */
+const PHOTOS = { m: 'baie-des-rois', f: 'lope', v: 'libreville' };
+const paysage = s => `<span class="dec" aria-hidden="true"><img src="paysages/${PHOTOS[s]}.webp" alt="" width="1000" height="710" decoding="async" draggable="false"></span>`;
 const carteP = (s, h, a, b, id = '') => `<a class="carte-p p-${s}" data-s="${s}" href="${h}"${id && ` id="${id}"`}>${paysage(s)}<span class="txt"><b>${a}</b><span>${b}</span></span></a>`;
 const LENT = 'cubic-bezier(.62,0,.16,1)', POSE = 'cubic-bezier(.16,.75,.24,1)';
 /** Ce qui est à l'écran juste avant de changer de page : sert à enchaîner le mouvement. */
@@ -512,7 +516,7 @@ function fantomes(l, images, duree, retard = () => 0) {
   l.forEach((x, k) => { x.e.removeAttribute('id'); x.e.querySelectorAll('[id]').forEach(i => i.removeAttribute('id')); x.e.style.cssText += `;position:absolute;margin:0;top:${x.r.top - haut}px;left:${x.r.left}px;width:${x.r.width}px;height:${x.r.height}px`; z.append(x.e); x.e.animate(images(x), { duration: duree, delay: retard(k), easing: LENT, fill: 'both' }); });
   document.body.append(z); setTimeout(() => z.remove(), duree + retard(l.length) + 60);
 }
-const lointain = (e, de, a) => e.querySelectorAll('.dec img').forEach((m, i) => animer(m, [{ transform: `translateY(${de * (3 - i) * 9}px) scale(1.08)` }, { transform: `translateY(${a * (3 - i) * 9}px) scale(1.08)` }], 2000, 0, POSE));
+const lointain = (e, de, a) => animer(e.querySelector('.dec img'), [{ transform: `scale(${1.06 - de * .05})` }, { transform: `scale(${1.06 - a * .05})` }], 2400, 0, POSE);
 const poserLignes = (z, d) => [...z.querySelectorAll('h2,.option,.res,.guide-t,.sous,.avis,summary,.aide')].filter(e => e.getClientRects().length).slice(0, 9).forEach((e, k) => animer(e, [{ opacity: 0, transform: 'translateY(30px)' }, { opacity: 1, transform: 'none' }], 1100, d + k * 90, POSE));
 /** Enchaîne l'ancienne page (avant) et la nouvelle, déjà en place. */
 function jouerPile(avant) {

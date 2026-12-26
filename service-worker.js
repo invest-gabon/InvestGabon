@@ -2,10 +2,10 @@
    Réseau d'abord (4 s max), sinon la copie enregistrée. Supabase n'est jamais mis en cache ici.
    Nouvelle version : changer VERSION ici, dans version.json et dans appli.js (APP_VERSION). */
 'use strict';
-const VERSION = '4.5.1';
+const VERSION = '4.6.0';
 const PREFIXE = 'invest-gabon-';
 const CACHE = PREFIXE + VERSION;
-const FICHIERS = ['./', './manifest.json', './appli.js', './ouverture.js', './carte.js', './relief.js', './paysages/f0.webp', './paysages/f1.webp', './paysages/f2.webp', './paysages/f3.webp', './paysages/m0.webp', './paysages/m1.webp', './paysages/m2.webp', './paysages/m3.webp', './paysages/v0.webp', './paysages/v1.webp', './paysages/v2.webp', './paysages/v3.webp', './provinces.geojson', './routes.json', './vendor/maplibre-gl.js', './vendor/maplibre-gl.css', './appli.css', './vendor/supabase.js', './vendor/leaflet.js', './vendor/leaflet.css', './icones/icone-192.png', './icones/icone-512.png'];
+const FICHIERS = ['./', './manifest.json', './appli.js', './ouverture.js', './carte.js', './relief.js', './paysages/baie-des-rois.webp', './paysages/lope.webp', './paysages/libreville.webp', './provinces.geojson', './routes.json', './vendor/maplibre-gl.js', './vendor/maplibre-gl.css', './appli.css', './vendor/supabase.js', './vendor/leaflet.js', './vendor/leaflet.css', './icones/icone-192.png', './icones/icone-512.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE)
