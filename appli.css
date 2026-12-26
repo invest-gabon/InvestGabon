@@ -612,3 +612,10 @@ button.offre[aria-pressed=true]{border-color:var(--vif);}
 .point-lieu{background:#F2B51D;}.point-lieu::after{border-color:#F2B51D;}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0;}
 .essai .aide .lien,.case .lien,.form .aide .lien{display:inline-block;padding:12px 0;margin:-12px 0;}
+/* La nouveauté s'affiche en bas, pour ne jamais couvrir la recherche ni le chrono */
+#annonce{top:auto;bottom:calc(80px + env(safe-area-inset-bottom));border-color:var(--line);background:var(--surface);}
+#annonce small{color:var(--lien);}
+#annonce button{min-height:48px;}
+body:has(.barre-achat:not(.loin)) #annonce{bottom:calc(148px + env(safe-area-inset-bottom));}
+.anime #annonce{animation-name:monte-a;}
+@keyframes monte-a{from{transform:translateY(20px);opacity:0;}}
