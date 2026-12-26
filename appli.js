@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.1.0';
+const APP_VERSION = '4.2.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -1580,8 +1580,7 @@ $('lang-en').onclick = () => { langue = 1; garder('langue', 'en'); afficher(fals
 $('onglets').onclick = e => { const b = e.target.closest('[data-onglet]'); if (!b) return; onglet = b.dataset.onglet; scrollTo(0, 0); if (location.hash) location.hash = ''; else afficher(); };
 $('vue').addEventListener('click', e => { const b = e.target.closest('[data-lieu]'); if (b) location.hash = 'lieu=' + encodeURIComponent(b.dataset.lieu); });
 // La page s'anime quand l'ouverture s'efface, pas cachée derrière
-$('ouverture').addEventListener('animationstart', e => { if (e.animationName !== 'rideau') return; const v = $('vue'); if (!v.classList.contains('entre')) return; v.classList.remove('entre'); void v.offsetWidth; v.classList.add('entre'); relief(); });
-$('ouverture').addEventListener('animationend', e => { if (e.animationName === 'rideau') document.documentElement.classList.remove('intro'); });
+$('ouverture').addEventListener('decouvre', () => { const v = $('vue'); if (!v.classList.contains('entre')) return; v.classList.remove('entre'); void v.offsetWidth; v.classList.add('entre'); relief(); });
 (async () => {
   afficher(false);
   if (!sb) { $('vue').insertAdjacentHTML('afterbegin', `<div class="avis">${t('RESEAU')}</div>`); return; }

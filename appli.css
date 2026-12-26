@@ -608,7 +608,6 @@ button.offre[aria-pressed=true]{border-color:var(--vif);}
 @media (min-width:700px){.brand h1{font-size:20px;}.barre-achat{left:50%;right:auto;width:760px;transform:translateX(-50%);border-radius:16px 16px 0 0;}.barre-achat.loin{transform:translate(-50%,calc(100% + 80px));}}
 
 .pastille{color:var(--bg);}
-#ouverture{--bg:#0A2419;--ink:#F3F1E8;--vif:#F2C33D;}
 .point-lieu{background:#F2B51D;}.point-lieu::after{border-color:#F2B51D;}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline-offset:0;}
 .essai .aide .lien,.case .lien,.form .aide .lien{display:inline-block;padding:12px 0;margin:-12px 0;}
