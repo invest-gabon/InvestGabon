@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.8.0';
+const APP_VERSION = '4.8.1';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -1773,6 +1773,8 @@ async function demarrer() {
   await pointForfait(); if (!session) return;
   if (cat && cat.admin && new URLSearchParams(location.search).has('alarme')) { onglet = 'clients'; history.replaceState(null, '', location.pathname); }
   afficher(); releverInfos(false); signalerVisite();
+  // Les photos des onglets arrivent d'avance, sans bruit, sauf en économie de données
+  if (!(navigator.connection || {}).saveData) setTimeout(() => ['a', 'r', 'c', 'n'].forEach(k => { new Image().src = `paysages/${PHOTOS[k]}.webp`; }), 2500);
 }
 $('lang-fr').onclick = () => { langue = 0; garder('langue', 'fr'); afficher(false); };
 $('lang-en').onclick = () => { langue = 1; garder('langue', 'en'); afficher(false); };
