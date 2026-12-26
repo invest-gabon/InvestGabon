@@ -109,8 +109,8 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .legende i{width:14px;height:14px;border-radius:50%;background:var(--n);border:2px solid #fff;flex:none;}
 .graphe .suite summary{padding:12px 0;min-height:44px;}
 .graphe .suite ol{margin-top:4px;}
-.opp select{width:100%;min-height:50px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);padding:0 14px;font-size:16px;}
-.opp .field label{font-size:14px;color:var(--ink);}
+.opp select,.rel select{width:100%;min-height:50px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);padding:0 14px;font-size:16px;}
+.opp .field label,.rel .field label{font-size:14px;color:var(--ink);}
 #plan{position:relative;height:min(70vh,580px);}
 #plan .vide{padding:24px 18px;}
 #plan.maplibregl-map{font-family:'IBM Plex Sans',sans-serif;font-size:13px;}
@@ -131,7 +131,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center;justify-conten
 .projet span{display:none;background:#17211B;color:#fff;font-size:13px;font-weight:600;border-radius:5px;padding:4px 8px;white-space:nowrap;}
 .pres .projet span{display:block;}
 .choix{border-top:1px solid var(--line);padding:14px 0;}
-#choix .choix{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:14px 16px;margin-top:12px;}
+#choix .choix,#rel-choix .choix{border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:14px 16px;margin-top:12px;}
 .choix b{display:block;font-size:17px;}
 .choix .statut{display:block;color:var(--gold);font-size:14px;font-weight:600;margin-top:2px;}
 .choix p{font-size:14.5px;line-height:1.5;margin:8px 0;}
@@ -296,7 +296,7 @@ dialog{max-height:calc(100dvh - 40px);overflow-y:auto;}
 .vue-sat{margin:0 0 4px;aspect-ratio:1024/560;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--surface);}
 .vue-sat img{display:block;width:100%;height:100%;object-fit:cover;}
 .tuiles{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px;margin:0 0 16px;}
-.tuiles .kpi{position:relative;margin:0;min-height:112px;}
+.tuiles .kpi{position:relative;margin:0;min-height:124px;}
 .tuiles .kpi b{font-size:21px;line-height:1.25;overflow-wrap:anywhere;}
 .tuiles .kpi span{display:block;font-size:13.5px;line-height:1.4;margin-top:4px;}
 .tuiles .niv b{font-family:'Space Grotesk',sans-serif;font-size:18px;}
@@ -404,3 +404,26 @@ textarea{font:inherit;}
 .b-part{margin-top:12px;}
 .pa-img{display:block;width:auto;height:auto;max-width:100%;max-height:46vh;margin:0 auto 14px;border-radius:10px;}
 .etroit:not(.pres) .nom-prov[data-p="Haut-Ogooué"]{translate:5px 9px;}
+
+/* Le Gabon en relief */
+.rel{margin-bottom:32px;}
+.rel-cadre{border:1px solid var(--line);border-radius:var(--radius);background:#0A2419;overflow:hidden;margin-top:12px;}
+.rel-dit{padding:16px 16px 0;min-height:124px;}
+.rel-dit b{display:block;font-family:'Space Grotesk',sans-serif;font-size:23px;line-height:1.12;letter-spacing:-.02em;}
+.rel-dit span{display:block;font-size:14.5px;line-height:1.4;color:#DCEBE3;margin-top:6px;}
+.anime .rel-dit.neuf{animation:rel-dit .45s ease-out;}
+@keyframes rel-dit{from{opacity:0;transform:translateY(8px);}}
+.rel-scene{position:relative;width:100%;height:clamp(320px,90vw,560px);overflow:hidden;}
+.rel-scene canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;}
+.rel-noms{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.rel-noms button{position:absolute;left:0;top:0;pointer-events:auto;border:1px solid transparent;border-radius:6px;background:rgba(10,36,25,.92);color:#A9C9FF;padding:2px 5px 3px;text-align:center;cursor:pointer;font-family:'Space Grotesk',sans-serif;white-space:nowrap;}
+.rel-noms small{display:block;font-size:11px;line-height:1.1;font-weight:600;color:#fff;}
+.rel-noms b{display:block;font-size:15px;line-height:1.1;}
+.rel-noms [data-e=ok]{color:#5FE0AA;}.rel-noms [data-e=non]{color:#F2B51D;}
+.rel-noms .choisie{border-color:#F2B51D;}
+.rel-noms button:focus-visible{outline:2px solid #F2B51D;}
+.rel-moi{position:absolute;left:0;top:0;z-index:2000;background:#F2B51D;color:#0A2419;border-radius:6px;padding:3px 8px;font-size:12.5px;font-weight:700;white-space:nowrap;opacity:0;}
+.rel-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:10px 16px 14px;font-size:13px;}
+.rel-leg span{display:inline-flex;align-items:center;gap:7px;}.rel-leg i{width:13px;height:13px;border-radius:3px;}
+.rel #rel-re{margin-top:10px;min-height:46px;}
+@media (min-width:700px){.rel-noms small{font-size:13px;}.rel-noms b{font-size:19px;}.rel-dit{min-height:84px;}}

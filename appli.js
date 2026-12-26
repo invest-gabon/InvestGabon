@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '3.26.0';
+const APP_VERSION = '3.27.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -48,6 +48,12 @@ const T = {
   prixAvis: ['Un prix demandé n\'est pas un prix de vente. Il varie selon le titre foncier, l\'accès et la surface.', 'An asking price is not a sale price. It depends on the land title, access and size.'], toutProv: ['Toute la province', 'Whole province'],
   potT: ['Activités en vogue dans la province', 'Trending activities in the province'], potP: ['Note sur 100, avec les mêmes couleurs que la carte.', 'Score out of 100, with the same colours as the map.'], potN: ['{n} répertorié(s)', '{n} listed'], potE: ['Estimation, sans relevé de commerces', 'Estimate, no business listing'], potPlus: ['Voir toutes les activités en vogue', 'Show all trending activities'], potFaible: ['À prendre avec prudence : seulement {n} établissements répertoriés dans la province.', 'Use with caution: only {n} businesses listed in the province.'], potSrc: ['Calcul Invest Gabon, 2026. Activités relevées : rareté dans la province et dynamique du secteur, sur {n} établissements OpenStreetMap. Estimations : filières connues ou population de la province, et dynamique du secteur.', 'Invest Gabon calculation, 2026. Listed activities: scarcity in the province and sector momentum, from {n} OpenStreetMap businesses. Estimates: known industries or population of the province, and sector momentum.'],
   carteT: ['Carte des opportunités', 'Opportunity map'], activite: ['Activité en vogue', 'Trending activity'], toutes: ['Toutes les activités en vogue', 'All trending activities'],
+  relT: ['Le Gabon en relief', 'Gabon in 3D'], relAct: ['Choisissez une activité', 'Choose an activity'], relQ: ['Où votre activité peut-elle réussir ?', 'Where can your business succeed?'], relQP: ['Regardez le Gabon, province par province.', 'See Gabon, province by province.'],
+  relN: ['Chaque province a une note sur 100.', 'Each province has a score out of 100.'], relS: ['Le seuil : {s} sur 100', 'The threshold: {s} out of 100'], relSP: ['Au-dessus, la province est attrayante.', 'Above it, the province is attractive.'], relC: ['Changez d\'activité, la carte change', 'Change the activity, the map changes'],
+  relB: ['{n} provinces sur {m} atteignent le seuil', '{n} of {m} provinces reach the threshold'], relB1: ['1 province sur {m} atteint le seuil', '1 of {m} provinces reaches the threshold'], relB0: ['Aucune province n\'atteint le seuil', 'No province reaches the threshold'], relBT: ['Les {m} provinces atteignent le seuil', 'All {m} provinces reach the threshold'],
+  relBP: ['{a}. En jaune, ce qui manque aux autres.', '{a}. Yellow shows what the others are missing.'], relOk: ['Seuil atteint', 'Threshold reached'], relNon: ['Ce qui manque', 'What is missing'], relNote: ['Note actuelle', 'Current score'],
+  relAide: ['Glissez le doigt pour tourner la carte. Touchez une province pour voir sa note.', 'Swipe to turn the map. Tap a province to see its score.'], relRe: ['Revoir l\'animation', 'Replay'], relMoi: ['Vous êtes ici', 'You are here'],
+  relP: ['Il manque {n} points pour atteindre le seuil.', '{n} points short of the threshold.'], relP1: ['Il manque 1 point pour atteindre le seuil.', '1 point short of the threshold.'], relPOk: ['Le seuil est atteint.', 'The threshold is reached.'],
   holoA: ['Province en tête : {p}. En vogue : {a}', 'Leading province: {p}. Trending: {a}'], holoP: ['Province la plus active : {n} commerces et services répertoriés. En vogue : {a}.', 'Most active province: {n} businesses and services listed. Trending: {a}.'],
   niv3: ['Attrayante', 'Attractive'], niv2: ['Peu attrayante', 'Less attractive'], niv1: ['Pas attrayante', 'Not attractive'], niv0: ['Non notée', 'Not rated'],
   recT: ['Recyclage : où est le plus grand besoin ?', 'Recycling: where is the need greatest?'], recS: ['{p} d\'abord, puis {q}. Part estimée des déchets du pays.', '{p} first, then {q}. Estimated share of national waste.'],
@@ -199,6 +205,7 @@ const colonnes = n => `<span class="cols" aria-hidden="true">${[1, 2, 3, 4, 5].m
 const CADENAS = '<svg class="cadenas" viewBox="0 0 268 190" aria-hidden="true"><circle class="onde" cx="134" cy="128" r="38"/><path class="anse" d="M112 100V72a22 22 0 0 1 44 0v28"/><rect x="90" y="94" width="88" height="72" rx="14" fill="#F2C33D"/><circle cx="134" cy="124" r="8" fill="#0A2419"/><rect x="130.500" y="126" width="7" height="19" rx="3.500" fill="#0A2419"/><g class="piece"><circle cx="134" cy="110" r="32"/><text x="134" y="117">{p} F</text></g></svg>';
 function poser(html, entre = true) {
   if (carte) { carte.remove(); carte = null; }
+  if (relief3d) { relief3d.arreter(); relief3d = null; }
   const v = $('vue'); v.innerHTML = html; v.classList.remove('entre');
   if (entre) { void v.offsetWidth; v.classList.add('entre'); relief(); }
   observer(v);
@@ -312,9 +319,9 @@ const sansAccent = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLow
 function vueExplorer(entre) {
   const r = cat.reglages; if (monIdee.retour) { monIdee.retour = false; garderIdee(); }
   poser(`${note()}${r.paiement_actif ? cat.admin || forfaitIci() ? '' : `<p class="sous" style="margin-bottom:10px">${r.offre ? t('fP1', { p: nb(r.offre.prix), m: minutesTexte(r.offre.minutes) }) : t('fP')}</p><p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#forfaits">${t('fVoir')}</a></p>` : `<p class="sous">${t('lancement')}</p>`}
-  ${cat.admin ? `<p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#ajouter">Ajouter un commerce sur place</a></p>` : ''}${blocIdee()}${cat.cles ? blocCarte() : ''}${blocRecyclage(true)}
+  ${cat.admin ? `<p style="margin:0 0 20px"><a class="btn btn-primary bouton-lien" href="#ajouter">Ajouter un commerce sur place</a></p>` : ''}${blocIdee()}${cat.cles ? blocRelief() + blocCarte() : ''}${blocRecyclage(true)}
   <input class="recherche" id="q" type="search" placeholder="${t('chercher')}" aria-label="${t('chercher')}"><div id="liste"></div>`, entre);
-  if (cat.cles) lancerCarte();
+  if (cat.cles) { lancerCarte(); lancerRelief(); }
   if ($('b-recyc')) $('b-recyc').onclick = () => { $('activite').value = 'recyclage'; $('activite').dispatchEvent(new Event('change')); $('activite').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); };
   const provinces = () => cat.provinces.map(p => {
     const v = cat.lieux.filter(l => l.p === p.nom && l.t === 'ville'), q = cat.lieux.filter(l => l.p === p.nom && l.t === 'quartier');
@@ -378,6 +385,49 @@ function enVogue() {
   const m = Math.max(...p.pot.map(x => x.i)), noms = (filtre ? [filtre] : p.pot.filter(x => x.i === m).slice(0, 3).map(x => x.s)).map(nomSecteur);
   return { nom: p.nom, noms, dit: t('holoA', { p: p.nom, a: noms.join(', ') }) };
 }
+/* Le Gabon en relief : la carte animée de la vidéo, avec les notes de l'application. Le moteur 3D n'est téléchargé
+   que si la personne arrive jusqu'à elle ; sans 3D sur le téléphone, le bloc disparaît et la carte du dessous suffit. */
+const SEUIL = 65; let relief3d = null, suivreRelief = () => {};
+let troisD = null;
+const a3D = () => { if (troisD === null) try { const g = document.createElement('canvas').getContext('webgl2'); troisD = !!g; if (g) g.getExtension('WEBGL_lose_context')?.loseContext(); } catch { troisD = false; } return troisD; };
+const blocRelief = () => !a3D() ? '' : `<section class="rel" id="rel"><h2 class="titre">${t('relT')}</h2>
+  <div class="field"><label for="rel-act">${t('relAct')}</label><select id="rel-act"><option value="" hidden>${t('relAct')}</option>${activites().map(c => `<option value="${esc(c)}">${esc(nomSecteur(c))}</option>`).join('')}</select></div>
+  <div class="rel-cadre"><div class="rel-dit" aria-live="polite"><b id="rel-b">${t('relQ')}</b><span id="rel-s">${t('relQP')}</span></div><div class="rel-scene" id="rel-scene"></div>
+  <p class="rel-leg"><span><i style="background:#2FB37C"></i>${t('relOk')}</span><span><i style="background:#F2B51D"></i>${t('relNon')}</span><span><i style="background:#4A7FE6"></i>${t('relNote')}</span></p></div>
+  <div id="rel-choix" aria-live="polite"></div><p class="aide">${t('relAide')}</p><button type="button" class="btn btn-secondary" id="rel-re">${t('relRe')}</button></section>`;
+function lancerRelief() {
+  suivreRelief = () => {}; const bloc = $('rel'); if (!bloc) return; const scene = $('rel-scene'), choix = $('rel-act');
+  const noteDe = (p, s) => ((p.pot || []).find(x => x.s === s) || { i: 0 }).i, notes = s => Object.fromEntries(cat.provinces.map(p => [p.nom, noteDe(p, s)]));
+  let r = null, act = '', suite = [], change = false, touchee = '';
+  const dire = (b, s) => { const x = $('rel-b'); if (!x) return; if (x.textContent !== b) { x.textContent = b; const d = x.parentNode; d.classList.remove('neuf'); void d.offsetWidth; d.classList.add('neuf'); } $('rel-s').textContent = s; };
+  const fiche = () => {
+    const z = $('rel-choix'); if (!z) return; const p = cat.provinces.find(x => x.nom === touchee); if (!p || !act) { z.innerHTML = ''; return; }
+    const i = noteDe(p, act), m = SEUIL - i, n = niveauNote(i);
+    z.innerHTML = `<div class="choix"><b>${esc(p.nom)}</b><span class="legende"><span class="n${n}"><i></i>${t('niv' + n)}</span></span><p>${t('noteP', { s: esc(nomSecteur(act)), i })}. ${m > 1 ? t('relP', { n: m }) : m === 1 ? t('relP1') : t('relPOk')}</p><button type="button" class="btn btn-secondary" id="rel-graphe">${t('voirGraphe')}</button></div>`;
+    $('rel-graphe').onclick = () => { $('q').value = ''; $('q').oninput(); const d = [...document.querySelectorAll('details.province')].find(x => x.dataset.p === p.nom); d.open = true; d.querySelector('.graphe').scrollIntoView({ block: 'start', behavior: ANIME ? 'smooth' : 'auto' }); };
+  };
+  const jouer = s => { act = s; choix.value = s; r.montrer(notes(s)); fiche(); };
+  const etape = e => {
+    if (e === 'debut') return dire(t('relQ'), t('relQP')); if (e === 'notes') return change ? dire(t('relC'), nomSecteur(act)) : dire(nomSecteur(act), t('relN')); if (e === 'seuil') return dire(t('relS', { s: SEUIL }), t('relSP'));
+    const l = Object.values(notes(act)), n = l.filter(x => x >= SEUIL).length, m = l.length; dire(t(n === m ? 'relBT' : n > 1 ? 'relB' : n ? 'relB1' : 'relB0', { n, m }), n === m || !n ? nomSecteur(act) : t('relBP', { a: nomSecteur(act) }));
+    if (e === 'fin' && suite.length) { change = true; const s = suite.shift(); setTimeout(() => { if (r && relief3d === r && act !== s) jouer(s); }, 0); }
+  };
+  const histoire = () => { change = false; suite = filtre ? [filtre] : ['btp', 'agriculture'].filter(c => activites().includes(c)); if (!suite.length) suite = activites().slice(0, 1); if (!ANIME) suite = suite.slice(0, 1); jouer(suite.shift()); };
+  const choisirAct = s => { suite = []; change = false; jouer(s); };
+  const ouvrir = async () => {
+    try {
+      const m = await import('./relief.js'); if (!scene.isConnected) return;
+      const x = await m.creer(scene, { seuil: SEUIL, anime: ANIME, moi: position, texteMoi: t('relMoi'), etape: e => etape(e), toucher: p => { touchee = touchee === p ? '' : p; r.choisir(touchee); fiche(); }, perdu: () => bloc.remove() });
+      if (!scene.isConnected) { x.arreter(); return; }
+      r = relief3d = x; histoire();
+      choix.onchange = () => { filtre = choix.value; choisirAct(filtre); const a = $('activite'); if (a && a.value !== filtre) { a.value = filtre; a.dispatchEvent(new Event('change')); } };
+      suivreRelief = () => { if (filtre && filtre !== act) choisirAct(filtre); };
+      $('rel-re').onclick = () => { r.rejouer(); histoire(); };
+    } catch { bloc.remove(); }
+  };
+  if (!window.IntersectionObserver) return ouvrir();
+  const o = new IntersectionObserver(l => { if (l.some(x => x.isIntersecting)) { o.disconnect(); ouvrir(); } }, { rootMargin: '120px' }); o.observe(scene);
+}
 async function lancerCarte() {
   const boite = $('plan'); let choisi = null;
   const donner = () => ({ provinces: cat.provinces.map(p => ({ nom: p.nom, v: niveauProvince(p) })), lieux: cat.lieux.filter(l => l.lo != null).map(l => ({ id: l.id, t: l.t, lo: +l.lo, la: +l.la, v: niveauLieu(l) })), projets: cat.projets || [], textes: { 0: t('niv0'), 1: t('niv1'), 2: t('niv2'), 3: t('niv3') }, vogue: enVogue() });
@@ -392,7 +442,7 @@ async function lancerCarte() {
   };
   const choisir = (type, id) => { choisi = [type, id]; montrer(); };
   let c = null;
-  $('activite').onchange = e => { filtre = e.target.value; if (c) c.actualiser(); montrer(); };
+  $('activite').onchange = e => { filtre = e.target.value; if (c) c.actualiser(); montrer(); suivreRelief(); };
   document.querySelector('.opp').onclick = e => {
     const b = e.target.closest('[data-projet],[data-graphe],[data-pays]'); if (!b) return;
     if (b.dataset.projet) { const p = cat.projets[b.dataset.projet]; choisir('projet', p.n); if (c) c.aller(p.lo, p.la, 7.6); boite.scrollIntoView({ block: 'center', behavior: ANIME ? 'smooth' : 'auto' }); }
