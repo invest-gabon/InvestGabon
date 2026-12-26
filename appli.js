@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.5.0';
+const APP_VERSION = '4.5.1';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -569,7 +569,7 @@ function vueChoix(entre) {
     titre = t('guL'); rech = { ...rechVide(), act, prov }; const l = resultats();
     corps = `<p class="sous">${t('guLp')}</p>${l.slice(0, 6).map(carteLieu).join('')}${l.length > 6 ? `<a class="btn btn-secondary large bouton-lien" href="#recherche">${t('guTous')} (${l.length})</a>` : ''}`;
   }
-  poser(`<div class="pile-v p-${sc} fond${n}"><div class="tete-p" data-s="${sc}">${paysage(sc)}<button type="button" class="rond" id="b-retour" aria-label="${t('retour')}">${ic('gauche')}</button><div class="txt"><b>${t(parAct ? 'ac1' : 'ac2')}</b><span role="status">${t('guE', { n })}</span></div></div>${faites}<section class="feuille cours f${n}" data-n="${n}"><h2 class="titre grand">${titre}</h2>${corps}</section></div>`, entre); retourEn();
+  poser(`<div class="pile-v p-${sc} fond${n}"><div class="tete-p" data-s="${sc}">${paysage(sc)}<button type="button" class="p-retour" id="b-retour" aria-label="${t('retour')}">${ic('gauche')}</button><div class="txt"><b>${t(parAct ? 'ac1' : 'ac2')}</b><span role="status">${t('guE', { n })}</span></div></div>${faites}<section class="feuille cours f${n}" data-n="${n}"><h2 class="titre grand">${titre}</h2>${corps}</section></div>`, entre); retourEn();
 }
 function vueAide(entre) {
   poser(`${boutonRetour()}<h2 class="titre grand">${t('aiT')}</h2><ol class="aide-l">${[1, 2, 3, 4].map(k => `<li><b>${t('ai' + k)}</b><p>${t('ai' + k + 'p')}</p></li>`).join('')}</ol><h3 class="sec">${t('aiN')}</h3><p class="sous">${t('aiNp')}</p><a class="btn btn-primary large bouton-lien" href="#">${t('aiB')}</a>`, entre); retourEn();
