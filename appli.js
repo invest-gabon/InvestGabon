@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.4.2';
+const APP_VERSION = '4.4.3';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -110,6 +110,7 @@ const T = {
   v_greengrocer: ['Fruits et légumes', 'Greengrocer'], v_butcher: ['Boucherie', 'Butcher'],
   ESSAI_COMPTE: ['Votre essai gratuit est en cours sur votre compte. Touchez « Se connecter » et entrez votre numéro.', 'Your free trial is running on your account. Tap “Sign in” and enter your number.'], esFiniC: ['Votre essai gratuit est terminé. Choisissez un forfait pour continuer.', 'Your free trial has ended. Choose a pass to continue.'],
   esDeja: ['Compte créé. L\'essai gratuit a déjà été utilisé sur ce téléphone.', 'Account created. The free trial has already been used on this phone.'],
+  esOffert: ['Cadeau : toutes les zones sont ouvertes gratuitement pendant {m}.', 'A gift: all places are open for free for {m}.'],
   esRep: ['Votre essai gratuit continue sur votre compte.', 'Your free trial continues on your account.'], ouCompte7: ['Ou avec un compte, {m} gratuits aussi', 'Or with an account, also {m} free'], condE: ['Avec un compte : essai gratuit de {e} aussi, avec 1 fiche PDF. Ensuite, un forfait payant ouvre toutes les zones pendant {m}.', 'With an account: free trial for {e} too, with 1 PDF page. Then a paid pass opens all places for {m}.'], condU: ['Un seul essai par téléphone, en invité ou avec un compte.', 'One trial per phone, as a guest or with an account.'],
   esDur: ['7 jours', '7 days'], jourA: ['j', 'd'],
   invT: ['Essai gratuit de 7 jours', 'Free 7-day trial'], invP: ['Entrez en tant qu\'invité, sans numéro ni mot de passe. Toutes les zones sont ouvertes pendant {m}.', 'Enter as a guest, with no number or password. All places are open for {m}.'], invB: ['Continuer en tant qu\'invité', 'Continue as a guest'], invR: ['Reprendre mon essai gratuit', 'Resume my free trial'],
@@ -380,10 +381,10 @@ async function versCompte() { const fini = !forfaitIci(); await sortir(); if (fi
 const presentation = () => `<section class="presentation"><h2 class="titre">${t('prT')}</h2><dl>${[1, 2, 3, 4, 6, 5].map(i => `<div><dt>${t('pr' + i)}</dt><dd>${t('pr' + i + 'p')}</dd></div>`).join('')}</dl><p class="aide">${t('prG')}</p></section>`;
 const pied = () => `<p class="pied">${t('editePar')} <b>${esc(EDITEUR.nom)}</b><br><button type="button" class="lien" id="b-ml">${t('mlT')}</button></p>`;
 const confidentialite = () => dialogue(t('confidT'), t('confidP'), [[t('compris')]]);
-/** Nouveau compte : 7 jours gratuits, une fois par téléphone. Sans réseau, l'application redemande à l'ouverture suivante. */
+/** Nouveau compte : 7 jours gratuits, une fois par téléphone. Ancien compte : 7 jours offerts une fois, à l'ouverture. Sans réseau, l'application redemande à l'ouverture suivante. */
 async function essaiCompte() {
-  if (!lire('essaiCompte') || !session) return '';
-  try { const { data, error } = await sb.rpc('essai_compte', { p_appareil: APPAREIL }); if (error) return ''; garder('essaiCompte', null); garder('essai', null); garder('essaiFini', 1); return data; } catch { return ''; }
+  if (!session || (!lire('essaiCompte') && lire('essaiDemande'))) return '';
+  try { const { data, error } = await sb.rpc('essai_compte', { p_appareil: APPAREIL }); if (error || data === 'PLUS_TARD') return ''; garder('essaiCompte', null); garder('essaiDemande', 1); if (data === 'NON') return ''; garder('essai', null); garder('essaiFini', 1); return data; } catch { return ''; }
 }
 async function connexion(e) {
   e.preventDefault();
@@ -401,7 +402,7 @@ async function connexion(e) {
     }
     const { data, error } = await sb.auth.signInWithPassword({ email: admin ? brut : `tel${tel}@invest-gabon.invalid`, password: mdp });
     if (error) throw new Error(error.code === 'invalid_credentials' ? 'IDENTIFIANTS' : error.message);
-    session = data.session; const essai = await essaiCompte(); scrollTo(0, 0); await demarrer(); if (!session) return; if (essai === 'DEJA') toast(t('esDeja'), 8000); else if (essai && forfaitIci()) toast(t(essai === 'REPRIS' ? 'esRep' : 'esBienv', { m: t('esDur') }), 7000);
+    session = data.session; garder('essaiDemande', null); const essai = await essaiCompte(); scrollTo(0, 0); await demarrer(); if (!session) return; if (essai === 'DEJA') toast(t('esDeja'), 8000); else if (essai && forfaitIci()) toast(t(essai === 'REPRIS' ? 'esRep' : 'esBienv', { m: t('esDur') }), 7000);
   } catch (x) { if ($('err')) { err(code(x)); b.disabled = false; b.textContent = t(mode); } }
 }
 
@@ -1704,6 +1705,6 @@ $('ouverture').addEventListener('decouvre', () => { const v = $('vue'); if (!v.c
   afficher(false);
   if (!sb) { $('vue').insertAdjacentHTML('afterbegin', `<div class="avis">${t('RESEAU')}</div>`); return; }
   const { data } = await sb.auth.getSession(); session = data.session;
-  if (session) { afficher(false); await essaiCompte(); await demarrer(); }
+  if (session) { afficher(false); const essai = await essaiCompte(); await demarrer(); if (session && essai === 'OUVERT' && forfaitIci()) toast(t('esOffert', { m: t('esDur') }), 9000); }
   chercherVersion();
 })();
