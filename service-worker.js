@@ -2,7 +2,7 @@
    Réseau d'abord (4 s max), sinon la copie enregistrée. Supabase n'est jamais mis en cache ici.
    Nouvelle version : changer VERSION ici, dans version.json et dans appli.js (APP_VERSION). */
 'use strict';
-const VERSION = '4.3.1';
+const VERSION = '4.4.0';
 const PREFIXE = 'invest-gabon-';
 const CACHE = PREFIXE + VERSION;
 const FICHIERS = ['./', './manifest.json', './appli.js', './ouverture.js', './carte.js', './relief.js', './provinces.geojson', './routes.json', './vendor/maplibre-gl.js', './vendor/maplibre-gl.css', './appli.css', './vendor/supabase.js', './vendor/leaflet.js', './vendor/leaflet.css', './icones/icone-192.png', './icones/icone-512.png'];
@@ -43,3 +43,17 @@ async function repondre(e, req) {
   } catch { /* hors ligne */ }
   return (await cache.match(cle, { ignoreSearch: true })) || reseau.catch(() => Response.error());
 }
+
+/* Alarmes de connexion, pour le gestionnaire */
+self.addEventListener('push', (e) => {
+  let x = {}; try { x = e.data.json(); } catch { /* message illisible */ }
+  e.waitUntil(self.registration.showNotification(x.titre || 'Invest Gabon', { body: x.corps || 'Nouvelle connexion', icon: 'icones/icone-192.png', badge: 'icones/icone-192.png', tag: 'connexion-' + (x.id || Date.now()), vibrate: [200, 100, 200, 100, 400], lang: 'fr' }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((l) => {
+    const c = l.find((f) => f.url.startsWith(self.registration.scope));
+    if (c) { c.postMessage('alarme'); return c.focus(); }
+    return self.clients.openWindow('./?alarme=1');
+  }));
+});
