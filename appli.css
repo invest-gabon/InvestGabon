@@ -786,3 +786,5 @@ a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .f-page .barre-r{margin:-8px -16px 0;border-radius:28px 28px 0 0;}
 @media(min-width:760px){.page-v{margin-left:0;margin-right:0;border-radius:30px 30px 0 0;}}
 .carte-ouverte .f-page{z-index:60;}
+/* Une photo du Gabon par page */
+.p-a{--k0:#3B0F0C;--py:20%;}.p-r{--k0:#1F2A12;--py:30%;}.p-c{--k0:#06303A;--py:0%;}.p-n{--k0:#040B1E;--py:45%;}.p-k{--k0:#1C2A12;--py:20%;}.p-d{--k0:#062338;--py:25%;}.p-l{--k0:#0A1F22;--py:25%;}

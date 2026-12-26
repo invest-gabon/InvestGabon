@@ -166,7 +166,9 @@ const code = e => { const m = String((e && (e.message || e)) || ''); return Obje
 /* ===================== ÉDITEUR ===================== */
 const EDITEUR = { nom: 'ASAPH ÉNERGY & SERVICES', adresse: 'Ondogo, Carrefour Désert, BP 111, Libreville, Gabon', tel: ['+241 066 66 63 23', '+241 077 17 58 24'], mail: 'asaphservices1@gmail.com', rccm: 'GA-LBV-01-2025-A10-00880', nif: '202502004766E' };
 const lienTel = x => `<a class="lien" href="tel:+241${x.replace(/\D/g, '').slice(4)}">${x}</a>`;
-const CREDITS = [['Baie des Rois, Libreville', 'Shirmy25', 'https://commons.wikimedia.org/wiki/File:Libreville,_Baie_des_Rois.jpg', 'CC BY-SA 4.0', 'by-sa/4.0'], ['Parc national de la Lopé', 'FX (fxfx_d)', 'https://commons.wikimedia.org/wiki/File:Lop%C3%A9_National_Park_village_panorama.jpg', 'CC BY 2.0', 'by/2.0'], ['Bord de mer, Libreville', 'Delrick Trevor', 'https://commons.wikimedia.org/wiki/File:Boulevard_de_l%27ind%C3%A9pendance_Libreville_.jpg', 'CC BY-SA 4.0', 'by-sa/4.0']];
+const CREDITS = [['Baie des Rois, Libreville', 'Shirmy25', 'https://commons.wikimedia.org/wiki/File:Libreville,_Baie_des_Rois.jpg', 'CC BY-SA 4.0', 'by-sa/4.0'], ['Parc national de la Lopé', 'FX (fxfx_d)', 'https://commons.wikimedia.org/wiki/File:Lop%C3%A9_National_Park_village_panorama.jpg', 'CC BY 2.0', 'by/2.0'], ['Bord de mer, Libreville', 'Delrick Trevor', 'https://commons.wikimedia.org/wiki/File:Boulevard_de_l%27ind%C3%A9pendance_Libreville_.jpg', 'CC BY-SA 4.0', 'by-sa/4.0'],
+  ['Bananes au marché', 'Kani Beat', 'https://commons.wikimedia.org/wiki/File:Produit_agricole_du_Gabon_26.jpg', 'CC BY-SA 4.0', 'by-sa/4.0'], ['Voie express Acaé, Libreville', 'Shirmy25', 'https://commons.wikimedia.org/wiki/File:Voie_express_Aca%C3%A9,_Libreville.jpg', 'CC BY-SA 4.0', 'by-sa/4.0'], ['Baie du Cap, estuaire de Libreville', 'VIGNA christian', 'https://commons.wikimedia.org/wiki/File:Baie_du_cap,_l%E2%80%99estuaire_de_Libreville_au_Gabon.jpg', 'CC BY-SA 4.0', 'by-sa/4.0'], ['Baie des Rois la nuit', 'Shirmy25', 'https://commons.wikimedia.org/wiki/File:Baie_des_rois_Libreville.jpg', 'CC BY-SA 4.0', 'by-sa/4.0'],
+  ['Chutes de Kongou', 'Lengai101', 'https://commons.wikimedia.org/wiki/File:DIGITAL_CROSSING_-_KONGOU_03.jpg', 'CC BY-SA 3.0', 'by-sa/3.0'], ['Front de mer, Libreville', 'Shirmy25', 'https://commons.wikimedia.org/wiki/File:Libreville_frond_de_mer.jpg', 'CC BY-SA 4.0', 'by-sa/4.0'], ['Parc national de Loango', 'Kurt Dundy', 'https://commons.wikimedia.org/wiki/File:Gabon_Loango_National_Park_View_of_Lodge_from_water.jpeg', 'CC BY 3.0', 'by/3.0']];
 const creditsPhotos = () => `<h3>${t('mlC')}</h3><p>${CREDITS.map(([n, a, u, l, c]) => `<a class="lien" href="${u}" target="_blank" rel="noopener">${n}</a>, ${a}, <a class="lien" href="https://creativecommons.org/licenses/${c}/deed.fr" target="_blank" rel="noopener license">${l}</a>`).join('<br>')}<br>${t('mlCp')}</p>`;
 const mentionsLegales = () => dialogue(t('mlT'), `<div class="mentions"><h3>${t('mlE')}</h3><p><b>${esc(EDITEUR.nom)}</b><br>${esc(EDITEUR.adresse)}<br>RCCM : ${EDITEUR.rccm}<br>NIF : ${EDITEUR.nif}<br>${EDITEUR.tel.map(lienTel).join('<br>')}<br><a class="lien" href="mailto:${EDITEUR.mail}">${EDITEUR.mail}</a></p><h3>${t('mlH')}</h3><p>${t('mlHp')}</p><h3>${t('mlP')}</h3><p>${t('mlPp')}</p>${creditsPhotos()}<h3>${t('mlR')}</h3><p>${t('mlRp')}</p></div>`, [[t('fermer')]]);
 
@@ -290,11 +292,10 @@ function poser(html, entre = true) {
 }
 /* ---- Photo et feuille : chaque page s'ouvre sur une photo du Gabon, puis son contenu monte sur une grande feuille ---- */
 let pageVue = null, pageLe = 0, venu = null, dessous = null;
-const COTE = ['Estuaire', 'Ogooué-Maritime', 'Nyanga'];
 function photoPage() {
-  const h = location.hash, l = idLieu() && lieu(idLieu()); if (l) return COTE.includes(l.p) ? 'v' : 'f';
-  if (h) return { '#tout/provinces': 'f', '#tout/tableau': 'm', '#aide': 'f', '#idee': 'f', '#ajouter': 'm' }[h] || 'v';
-  return { secteurs: 'm', infos: 'v', compte: 'm' }[onglet] || 'f';
+  const h = location.hash, l = idLieu() && lieu(idLieu()); if (l) return { Estuaire: 'v', Nyanga: 'v', 'Ogooué-Maritime': 'l', 'Ogooué-Ivindo': 'k' }[l.p] || 'f';
+  if (h) return { '#tout/provinces': 'k', '#tout/tableau': 'd', '#tout/carte': 'c', '#aide': 'f', '#idee': 'l', '#ajouter': 'a', '#forfaits': 'n', '#recherche': 'v' }[h] || 'v';
+  return { secteurs: 'a', infos: 'r', compte: 'n' }[onglet] || 'c';
 }
 /** Range la page déjà dessinée : le titre passe sur la photo, tout le reste sur la feuille. Les identifiants ne changent pas. */
 function habiller(v) {
@@ -534,7 +535,7 @@ function lancerProvinces() {
 }
 /* ---- Accueil : une seule question. Le reste est rangé dans des pages courtes. ---- */
 /* ---- La pile : trois photos du Gabon au départ, puis chaque réponse se pose par-dessus la précédente ---- */
-const PHOTOS = { m: 'baie-des-rois', f: 'lope', v: 'libreville' };
+const PHOTOS = { m: 'baie-des-rois', f: 'lope', v: 'libreville', a: 'marche', r: 'voie-express', c: 'cap-esterias', n: 'baie-nuit', k: 'kongou', d: 'front-de-mer', l: 'loango' };
 const paysage = s => `<span class="dec" aria-hidden="true"><img src="paysages/${PHOTOS[s]}.webp" alt="" width="1000" height="710" decoding="async" draggable="false"></span>`;
 const carteP = (s, h, a, b, id = '') => `<a class="carte-p p-${s}" data-s="${s}" href="${h}"${id && ` id="${id}"`}>${paysage(s)}<span class="txt"><b>${a}</b><span>${b}</span></span></a>`;
 const LENT = 'cubic-bezier(.62,0,.16,1)', POSE = 'cubic-bezier(.16,.75,.24,1)';
