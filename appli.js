@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.9.0';
+const APP_VERSION = '4.10.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -293,7 +293,7 @@ function poser(html, entre = true) {
 /* ---- Photo et feuille : chaque page s'ouvre sur une photo du Gabon, puis son contenu monte sur une grande feuille ---- */
 let pageVue = null, pageLe = 0, venu = null, dessous = null;
 function photoPage() {
-  const h = location.hash, l = idLieu() && lieu(idLieu()); if (l) return { Estuaire: 'v', Nyanga: 'v', 'Ogooué-Maritime': 'l', 'Ogooué-Ivindo': 'k' }[l.p] || 'f';
+  const h = location.hash, l = lieu(idLieu() || (idDossier() || [])[0]); if (l) return { Estuaire: 'v', Nyanga: 'v', 'Ogooué-Maritime': 'l', 'Ogooué-Ivindo': 'k' }[l.p] || 'f';
   if (h) return { '#tout/provinces': 'k', '#tout/tableau': 'd', '#tout/carte': 'c', '#aide': 'f', '#idee': 'l', '#ajouter': 'a', '#forfaits': 'n', '#recherche': 'v' }[h] || 'v';
   return { secteurs: 'a', infos: 'r', compte: 'n' }[onglet] || 'c';
 }
@@ -342,7 +342,7 @@ function afficher(entre = true) {
   const pret = session && cat && position;
   if (!ongletsDe().includes(onglet)) onglet = 'explorer';
   $('onglets').hidden = !pret;
-  $('actions').hidden = !!(pret && (idLieu() || location.hash === '#recherche' || location.hash === '#forfaits' || location.hash === '#ajouter' || location.hash === '#idee' || /^#(choix|tout|aide)/.test(location.hash) || onglet !== 'explorer'));
+  $('actions').hidden = !!(pret && (idLieu() || idDossier() || location.hash === '#recherche' || location.hash === '#forfaits' || location.hash === '#ajouter' || location.hash === '#idee' || /^#(choix|tout|aide)/.test(location.hash) || onglet !== 'explorer'));
   if (!session) return vueConnexion(entre);
   if (!cat) return poser(squelette(5), false);
   if (!position) return vueGps(entre);
@@ -353,6 +353,7 @@ function afficher(entre = true) {
   if (idLieu()) return ouvrirLieu(idLieu());
   if (location.hash === '#forfaits' && !cat.admin && cat.reglages.paiement_actif) { ficheOuverte = null; return ouvrirForfaits(); }
   if (location.hash === '#ajouter' && cat.admin) { ficheOuverte = null; return vueAjouter(); }
+  if (idDossier()) { ficheOuverte = null; return vueDossier(entre); }
   if (location.hash === '#idee') return vueIdee(entre);
   if (location.hash.startsWith('#choix/')) { ficheOuverte = null; return vueChoix(entre); }
   if (location.hash.startsWith('#tout/')) { ficheOuverte = null; return vueTout(location.hash.slice(6), entre); }
@@ -947,7 +948,7 @@ async function signalerVisite() {
 }
 function vueMesLieux(entre) {
   const l = [...cat.attente, ...cat.ouverts].map(lieu).filter(Boolean);
-  poser(`${note()}<h2 class="titre">${t('mesLieux')}</h2>${l.length ? `<div class="mes">${l.map((x, i) => `<div style="--i:${Math.min(i, 8)}">${boutonLieu(x)}</div>`).join('')}</div>` : etatVide('mesLieux', t('mvT'), t('mesVide'), `<a class="btn btn-primary" href="#recherche">${t('reT')}</a>`)}`, entre);
+  poser(`${note()}<h2 class="titre">${t('mesLieux')}</h2><div id="l-dossiers"></div>${l.length ? `<div class="mes">${l.map((x, i) => `<div style="--i:${Math.min(i, 8)}">${boutonLieu(x)}</div>`).join('')}</div>` : etatVide('mesLieux', t('mvT'), t('mesVide'), `<a class="btn btn-primary" href="#recherche">${t('reT')}</a>`)}`, entre); listerDossiers();
 }
 
 /* ===================== J'AI UNE IDÉE ===================== */
@@ -1341,7 +1342,7 @@ function poserVerdict(l, f, a) {
   const z = document.createElement('div'), fiche = x => notees.find(c => c.s === x), clos = `<span class="vd-clos">${LOQUET}</span>`;
   z.className = 'vd'; z.innerHTML = `<section class="vd-f vd-0 on"><h3><button type="button" aria-expanded="true" aria-controls="vd-c0"><span id="vd-mi"></span><b id="vd-mn"></b></button></h3><div class="vd-c" id="vd-c0"><div><div class="vd-ver" aria-live="polite"><div class="vd-an"><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="58"/>${f ? '<circle class="v" cx="66" cy="66" r="58" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>' : ''}</svg><b>${f ? `<span id="vd-n" data-v="0">0</span><small>${t('vdSur')}</small>` : clos}</b></div><div id="vd-di"></div></div><div id="vd-ra" class="vd-ra"></div></div></div></section>
   <section class="vd-f vd-1"><h3><button type="button" aria-expanded="false" aria-controls="vd-c1"><span>${t(l.t === 'quartier' ? 'vdCmpQ' : 'vdCmp')}</span>${f ? vdSvg('M5 15l7-7 7 7', 'vd-ch') : `<em>${LOQUET}${t('vdFor')}</em>`}</button></h3><div class="vd-c" id="vd-c1"><div>${f ? `<div class="vd-duo"><b>${esc(l.n)}</b><span>${t('vdOu')}</span><select id="vd-b" aria-label="${t('vdAut')}"></select></div><div id="vd-r" aria-live="polite"></div>` : ''}</div></div></section>
-  <section class="vd-f vd-2"><h3><button type="button" aria-expanded="false" aria-controls="vd-c2"><span>${t('vdPj')}</span><em id="vd-av"></em></button></h3><div class="vd-c" id="vd-c2"><div><ol class="vd-et" id="vd-et"></ol></div></div></section>`;
+  <section class="vd-f vd-2"><h3><button type="button" aria-expanded="false" aria-controls="vd-c2"><span>${t('vdPj')}</span><em id="vd-av"></em></button></h3><div class="vd-c" id="vd-c2"><div><ol class="vd-et" id="vd-et"></ol><a class="btn btn-secondary large bouton-lien" id="vd-dos" style="margin-top:8px">${t('dsPrep')}</a></div></div></section>`;
   const c = document.createElement('select'); c.className = 'vd-act'; c.setAttribute('aria-label', t('vdAct')); c.innerHTML = codes.map(x => `<option value="${esc(x)}">${esc(nomSecteur(x))}</option>`).join(''); c.value = s;
   page.querySelector('.f-tete:not(.f-avant)').append(c); feuille.before(z);
   const fe = [...z.children], tetes = fe.map(x => x.querySelector('button')), corps = fe.map(x => x.querySelector('.vd-c'));
@@ -1359,9 +1360,9 @@ function poserVerdict(l, f, a) {
       const h = f.population, r = nb(f.rayon_m / 1000), relev = t('deja', { n: nb(x.nb), r });
       const raisons = [h ? [t('vdHab', { n: nb(h) }), f.population_de && f.population_de !== f.nom ? t('vdHabV', { v: esc(f.population_de) }) : t(h >= 1e5 ? 'vdH3' : h >= 2e4 ? 'vdH2' : 'vdH1')] : [t('vdHab0'), t('vdHabP', { n: nb(f.province_population) })],
         x.nb == null ? [t('vdCx'), t('vdCxp')] : x.nb ? [t(x.nb < 5 ? 'vdC1' : x.nb < 20 ? 'vdC2' : 'vdC3'), relev] : [t('vdC0'), t('vdC0p')], [t('chR'), esc(x.q[langue])]];
-      $('vd-ra').innerHTML = raisons.map((q, i) => `<div>${vdSvg(VD_IC[i])}<p><b>${q[0]}</b><span>${q[1]}</span></p></div>`).join('') + sur;
+      $('vd-ra').innerHTML = raisons.map((q, i) => `<div>${vdSvg(VD_IC[i])}<p><b>${q[0]}</b><span>${q[1]}</span></p></div>`).join('') + `<a class="vd-bt" href="${lienDossier(l.id, s)}">${t('dsGo')}</a>` + sur;
     } else {
-      $('vd-ra').innerHTML = ['vdF1', 'vdF2', 'vdF3'].map(k => `<div>${LOQUET}<p><b>${t(k)}</b></p></div>`).join('') + `<button type="button" class="vd-bt" id="vd-tout">${t('vdFb')}</button>` + sur; $('vd-tout').onclick = payer;
+      $('vd-ra').innerHTML = ['vdF1', 'vdF2', 'vdF3'].map(k => `<div>${LOQUET}<p><b>${t(k)}</b></p></div>`).join('') + `<button type="button" class="vd-bt" id="vd-tout">${t('vdFb')}</button><a class="vd-bt vd-bt2" href="${lienDossier(l.id, s)}">${t('dsGo')}</a>` + sur; $('vd-tout').onclick = payer;
     }
     animer($('vd-di'), [{ opacity: 0, transform: 'translateY(24px) scale(.96)' }, { opacity: 1, transform: 'none' }], 1200, retard + 150, POSE);
     [...$('vd-ra').children].forEach((e, i) => animer(e, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], 1100, retard + 400 + i * 140, POSE));
@@ -1398,7 +1399,7 @@ function poserVerdict(l, f, a) {
   const cle = () => l.id + '|' + s, fait = () => Math.min(5, Math.max(2, (lire('projet') || {})[cle()] || 2));
   const projet = () => {
     const n = fait(), x = fiche(s), et = [[nomSecteur(s)], [l.n], [t('vdE3'), t('vdE3p'), [recherche(`${nomSecteur(s)} ${l.n} ${l.c && lieu(l.c) ? lieu(l.c).n + ' ' : ''}Gabon`), 'vdE3l'], 'vdE3b'], [t('vdE4'), (x && x.l ? x.l[langue] + ' ' : '') + t('vdE4p'), ['https://investingabon.ga', 'vdE4l'], 'vdE4b'], [t('vdE5'), t('vdE5p'), f ? ['', 'vdE5l'] : null, 'vdE5b']], o = $('vd-et');
-    $('vd-av').textContent = n > 4 ? t('vdFin') : t('vdEt', { n: n + 1 }); o.style.setProperty('--f', Math.min(1, n / 4));
+    $('vd-dos').href = lienDossier(l.id, s); $('vd-av').textContent = n > 4 ? t('vdFin') : t('vdEt', { n: n + 1 }); o.style.setProperty('--f', Math.min(1, n / 4));
     if (!o.children.length) o.innerHTML = et.map(() => '<li><div class="vd-n"></div><div><h4></h4><div class="vd-dt"><div></div></div></div></li>').join('');
     [...o.children].forEach((li, i) => {
       const e = et[i], d = li.querySelector('.vd-dt>div'); li.className = i < n ? 'ok' : i === n ? 'la' : ''; li.querySelector('h4').textContent = e[0]; d.inert = i !== n;
@@ -1565,6 +1566,170 @@ async function creerPdf(f) {
   b.disabled = false; s.textContent = t('pdf');
 }
 
+/* ===================== MON DOSSIER ===================== */
+/* #dossier=<lieu>|<activité> : le budget et le gain sont gratuits et restent sur le téléphone ; le PDF se paie à part. */
+Object.assign(T, {
+  dsT: ['Mon dossier', 'My project file'], dsS: ['{s}, {l}', '{s}, {l}'], dsGo: ['Combien je peux gagner ?', 'How much can I earn?'], dsPrep: ['Préparer mon dossier', 'Prepare my file'], dsMes: ['Mes dossiers', 'My project files'], dsLieux: ['Lieux consultés', 'Places viewed'], dsPaye: ['PDF débloqué', 'PDF unlocked'], dsCours: ['En préparation', 'In progress'],
+  dsPriv: ['Vos chiffres restent sur ce téléphone jusqu\'à votre déconnexion.', 'Your figures stay on this phone until you log out.'], dsFiche: ['Revoir le lieu', 'See the place again'],
+  ds1: ['1. Mon budget', '1. My budget'], ds2: ['2. Combien je peux gagner', '2. How much I can earn'], ds3: ['3. Mon dossier', '3. My file'], ds1p: ['Combien vous faut-il pour ouvrir ? Écrivez les montants de vos devis.', 'How much do you need to open? Enter the amounts from your quotes.'], ds2p: ['Répondez avec vos vrais prix. Laissez vide ce que vous ne payez pas.', 'Use your real prices. Leave empty anything you do not pay.'],
+  dsB1: ['Local', 'Premises'], dsB1p: ['Terrain, ou caution et loyers', 'Land, or deposit and rent'], dsB2: ['Matériel', 'Equipment'], dsB2p: ['Et travaux', 'And works'], dsB3: ['Premier stock', 'First stock'], dsB4: ['Papiers', 'Paperwork'], dsB4p: ['Création et autorisations', 'Registration and permits'], dsB5: ['Réserve', 'Reserve'], dsB5p: ['Pour les 3 premiers mois', 'For the first 3 months'],
+  dsTot: ['Il me faut', 'I need'], dsAp: ['L\'argent que j\'ai déjà', 'Money I already have'], dsAi: ['J\'ai déjà', 'I have'], dsMan: ['À trouver', 'To find'],
+  dsPr: ['Prix moyen d\'{u}', 'Average price of {u}'], dsCo: ['Ce qu\'{u} me coûte', 'What {u} costs me'], dsCop: ['Achats et matières', 'Purchases and materials'], dsJo: ['Jours ouverts par mois', 'Days open per month'], dsC1: ['Loyer par mois', 'Rent per month'], dsC2: ['Salaires par mois', 'Wages per month'], dsC3: ['Eau, courant, transport', 'Water, power, transport'], dsMois: ['Par mois', 'Per month'], dsC4: ['Prêt à rendre', 'Loan to repay'], dsC4p: ['Par mois, à demander à la banque', 'Per month, ask the bank'],
+  dsCalc: ['Calculer', 'Calculate'], dsOub: ['Écrivez au moins le prix et le nombre de jours ouverts.', 'Enter at least the price and the number of days open.'], dsSeuil: ['{u} par jour pour ne pas perdre d\'argent', '{u} per day to avoid losing money'], dsImp: ['Chaque vente vous coûte plus qu\'elle ne rapporte. Changez le prix.', 'Each sale costs you more than it brings in. Change the price.'],
+  dsL1: ['Chaque rond est {u}. Les {a} blancs paient vos dépenses. Les {b} jaunes sont pour vous.', 'Each dot is {u}. The {a} white ones pay your expenses. The {b} yellow ones are yours.'], dsLk: ['Un rond vaut {k} {u}. Les blancs paient vos dépenses, les jaunes sont pour vous.', 'One dot is {k} {u}. White dots pay your expenses, yellow ones are yours.'], dsLe: ['Vos ventes paient juste vos dépenses. Glissez le bouton pour voir plus.', 'Your sales just cover your expenses. Slide the button to see more.'], dsLm: ['Il manque {n} {u} par jour pour payer vos dépenses.', 'You are {n} {u} per day short of covering your expenses.'],
+  dsVe: ['Je pense vendre par jour', 'I expect to sell per day'], dsGa: ['à vous chaque mois.', 'yours every month.'], dsRet: ['Votre argent de départ revient en {n} mois environ.', 'Your starting money comes back in about {n} months.'], dsPe: ['perdus chaque mois. Vendez plus, ou baissez vos dépenses.', 'lost every month. Sell more, or cut your expenses.'], dsCh: ['Changer mes prix et mes dépenses', 'Change my prices and expenses'], dsAv: ['C\'est un calcul, pas une promesse. Il est fait avant les impôts, et votre propre salaire n\'est pas compté.', 'This is a calculation, not a promise. It is before taxes, and your own salary is not included.'], dsRev: ['À revoir', 'To review'], dsVoir: ['Voir mon dossier', 'See my file'], dsPg: ['PDF', 'PDF'],
+  dsAuto: ['Il se remplit tout seul avec vos réponses.', 'It fills itself in with your answers.'], dsM1: ['Mon projet en quelques mots (facultatif)', 'My project in a few words (optional)'], dsM2: ['Comment j\'évite les risques (facultatif)', 'How I avoid the risks (optional)'], dsPrix: ['Obtenir mon PDF, {p} FCFA', 'Get my PDF, {p} FCFA'], dsPrixP: ['Un paiement pour ce projet. Ensuite, vous pouvez corriger vos chiffres et le télécharger encore.', 'One payment for this project. After that you can correct your figures and download it again.'],
+  dsTel: ['Télécharger mon PDF', 'Download my PDF'], dsTelP: ['Votre PDF est débloqué. Corrigez vos chiffres quand vous voulez, puis téléchargez-le encore.', 'Your PDF is unlocked. Correct your figures whenever you like, then download it again.'], dsAtt: ['Vérification de votre paiement… Le PDF se débloque dès sa confirmation. Vous pouvez quitter cette page et revenir plus tard.', 'Checking your payment… The PDF unlocks once it is confirmed. You can leave this page and come back later.'], dsAnnP: ['Si vous avez déjà envoyé l\'argent, recommencez avec le numéro qui a payé.', 'If you have already sent the money, start again with the number that paid.'], dsCpt: ['Pour acheter le PDF, créez votre compte avec votre numéro. Vos chiffres restent enregistrés.', 'To buy the PDF, create your account with your number. Your figures stay saved.'], dsVide: ['Remplissez d\'abord votre budget et vos prix. Un dossier vide ne vous servirait pas.', 'Fill in your budget and prices first. An empty file would not help you.'],
+  dsMerci: ['Vos {p} FCFA ont bien été reçus. Votre dossier est débloqué, et la facture {f} se télécharge.', 'Your {p} FCFA have been received. Your file is unlocked, and invoice {f} is downloading.'], dsFact: ['Dossier de projet en PDF : {s}, {l}', 'Project file in PDF: {s}, {l}'],
+  dsReste: ['Il reste à faire', 'Still to do'], dsR1: ['Écrire votre nom et votre téléphone à la main', 'Write your name and phone number by hand'], dsR2: ['Joindre vos devis', 'Attach your quotes'], dsR3: ['Demander à la banque sa liste de papiers', 'Ask the bank for its list of documents'],
+  dpH: ['Dossier de projet, {d}', 'Project file, {d}'], dpT: ['{s} à {l}', '{s} in {l}'], dpMots: ['Mon projet en quelques mots', 'My project in a few words'], dpC1: ['Nom', 'Name'], dpC2: ['Téléphone', 'Phone'], dpC3: ['Nationalité', 'Nationality'], dpC4: ['Adresse', 'Address'], dpM: ['Le lieu et le marché', 'The place and the market'], dpNote: ['La note tient compte des habitants, des concurrents et du secteur.', 'The score reflects population, competitors and sector.'], dpClos: ['La note, les habitants et les concurrents se remplissent avec le PDF.', 'The score, population and competitors are filled in with the PDF.'],
+  dpHab: ['habitants à {v}', 'inhabitants in {v}'], dpHabP: ['habitants dans la province', 'inhabitants in the province'], dpCon: ['concurrents relevés à moins de {r}\u00a0km', 'competitors listed within {r}\u00a0km'], dpCon1: ['concurrent relevé à moins de {r}\u00a0km', 'competitor listed within {r}\u00a0km'], dpNr: ['Non relevé', 'Not listed'], dpNp: ['Non publié', 'Not published'], dpF: ['Point faible connu : seulement {n} commerces sont relevés ici. Le nombre de concurrents reste à vérifier sur place.', 'Known weak point: only {n} businesses are listed here. The number of competitors must still be checked on site.'],
+  dp3: ['Le projet en trois chiffres', 'The project in three figures'], dp31: ['pour ouvrir', 'to open'], dp32: ['à financer', 'to finance'], dp33: ['pour ne pas perdre d\'argent', 'to avoid losing money'], dpJ: ['{n} {u} par jour', '{n} {u} per day'], dpR: ['Les risques à surveiller', 'Risks to watch'], dpRm: ['Mes réponses', 'My answers'], dpS: ['Sources : note et commerces relevés, Invest Gabon et OpenStreetMap. Habitants, {p}. Province, RGPL 2026.', 'Sources: score and listed businesses, Invest Gabon and OpenStreetMap. Population, {p}. Province, RGPL 2026.'],
+  dpA: ['L\'argent du projet', 'The project money'], dpA1: ['Ce qu\'il faut pour ouvrir', 'What is needed to open'], dpA2: ['D\'où vient l\'argent', 'Where the money comes from'], dpA3: ['Mon argent', 'My money'], dpA4: ['Prêt ou aide demandé', 'Loan or aid requested'], dpA5: ['J\'apporte {n}\u00a0% du budget.', 'I bring {n}% of the budget.'], dpMo: ['Un mois de travail, dans trois cas', 'One month of work, in three cases'], dpJo: ['{n} jours ouverts', '{n} days open'], dpM1: ['Mois difficile', 'Hard month'], dpM2: ['Mois prévu', 'Expected month'], dpM3: ['Bon mois', 'Good month'], dpV: ['Ventes par jour', 'Sales per day'], dpV1: ['Argent des ventes', 'Money from sales'], dpV2: ['Coût des ventes', 'Cost of sales'], dpV3: ['Dépenses du mois', 'Monthly expenses'], dpIl: ['Il reste', 'What is left'],
+  dpDe: ['Les dépenses du mois', 'Monthly expenses'], dpUn0: ['Une vente', 'One sale'], dpUn: ['Une vente : {u}', 'One sale: {u}'], dpU1: ['Prix de vente', 'Selling price'], dpU2: ['Ce que cela coûte', 'What it costs'], dpJn: ['À joindre, selon la banque', 'To attach, depending on the bank'], dpJ1: ['Copie de la pièce d\'identité', 'Copy of your ID'], dpJ2: ['Devis du matériel', 'Equipment quotes'], dpJ3: ['Accord du propriétaire du local', 'Agreement from the premises owner'], dpJ4: ['Papiers de l\'entreprise', 'Company papers'], dpPied: ['Montants écrits par le porteur du projet, à justifier par des devis. Calcul avant impôts, sans le salaire du porteur du projet. Ce dossier ne garantit ni un revenu ni un prêt.', 'Amounts entered by the project owner, to be backed by quotes. Calculated before taxes, without the owner\'s salary. This file guarantees neither income nor a loan.'], dpPage: ['Page\u00a0{a}\u00a0sur\u00a0{b}', 'Page\u00a0{a}\u00a0of\u00a0{b}'], dpAp: ['Aperçu', 'Preview'],
+  SECTEUR_INCONNU: ['Cette activité n\'est pas disponible.', 'This business is not available.']
+});
+/* Ce qui se vend, selon l'activité : singulier, pluriel, avec son article. */
+const DS_U = { restauration: ['un plat', 'plats', 'a meal', 'meals'], boulangerie: ['un pain', 'pains', 'a loaf', 'loaves'], coiffure: ['un client', 'clients', 'a customer', 'customers'], hotellerie: ['une nuit', 'nuits', 'a night', 'nights'], 'clinique-medicale': ['une consultation', 'consultations', 'a consultation', 'consultations'], garage: ['une réparation', 'réparations', 'a repair', 'repairs'], 'lavage-auto': ['un lavage', 'lavages', 'a wash', 'washes'], transport: ['un trajet', 'trajets', 'a trip', 'trips'], pressing: ['un article', 'articles', 'an item', 'items'] };
+const dsUn = s => (DS_U[s] || ['une vente', 'ventes', 'a sale', 'sales'])[langue * 2], dsPl = s => (DS_U[s] || ['une vente', 'ventes', 'a sale', 'sales'])[langue * 2 + 1];
+const dsQ = (n, s) => n === 1 ? dsUn(s).split(' ').slice(1).join(' ') : dsPl(s);
+const DS_B = [['lieu', 'dsB1', 'dsB1p'], ['mat', 'dsB2', 'dsB2p'], ['stock', 'dsB3', ''], ['dem', 'dsB4', 'dsB4p'], ['res', 'dsB5', 'dsB5p']], DS_C = [['c1', 'dsC1', ''], ['c2', 'dsC2', ''], ['c3', 'dsC3', 'dsMois'], ['c4', 'dsC4', 'dsC4p']];
+const idDossier = () => { const m = location.hash.match(/^#dossier=(.+)$/); return m ? decodeURIComponent(m[1]).split('|') : null; };
+const lienDossier = (id, s) => '#dossier=' + encodeURIComponent(id + '|' + s);
+const fcfa = n => (n < 0 ? '\u2212\u00a0' : '') + nb(Math.abs(Math.round(n))).replace(/\u202f/g, '\u00a0') + '\u00a0FCFA';
+function calcDossier(v) {
+  const n = k => +v[k] || 0, c = { tot: DS_B.reduce((x, [k]) => x + n(k), 0), jo: Math.min(31, n('jo')), pr: n('pr'), co: n('co'), fix: DS_C.reduce((x, [k]) => x + n(k), 0), n: n('n') };
+  c.ap = Math.min(n('ap'), c.tot); c.man = c.tot - c.ap; c.mar = c.pr - c.co; c.pret = c.pr > 0 && c.jo > 0;
+  c.g = q => q * c.jo * c.mar - c.fix; c.seuil = c.pret && c.mar > 0 ? Math.max(0, Math.ceil(c.fix / c.mar / c.jo - 1e-9)) || 0 : null; c.gain = c.g(c.n); return c;
+}
+/* Le dossier est dessiné une seule fois, en millimètres : les mêmes traits servent à l'aperçu et au PDF. */
+const DS_F = { g: ['700', '"Space Grotesk"'], b: ['600', '"IBM Plex Sans"'], p: ['400', '"IBM Plex Sans"'] };
+const mesureur = () => { const c = document.createElement('canvas').getContext('2d'); return (x, f, s) => { c.font = `${DS_F[f][0]} 100px ${DS_F[f][1]},sans-serif`; return c.measureText(x).width / 100 * s * .35278; }; };
+function pagesDossier(l, s, v, d) {
+  const M = 16, W = 178, D = 194, E = '#10291F', G = '#45594F', F = '#C9D6E0', large = mesureur(), pages = [], c = calcDossier(v), x = d && d.x, net = q => String(q ?? '').replace(/\u202f/g, '\u00a0').replace(/'/g, '\u2019').replace(/[^\n\u0020-\u024f\u2010-\u2026\u20ac\u2212]/g, ''); let p, y;
+  const page = () => { p = []; pages.push(p); y = 20; }, trait = (x1, y1, x2, y2, coul = F, e = .25) => p.push(['l', x1, y1, x2, y2, coul, e]);
+  const mots = (q, f, t0, w) => { const r = []; net(q).split('\n').forEach(li => { let a = ''; li.split(' ').forEach(m => { const b = a ? a + ' ' + m : m; if (a && large(b, f, t0) > w) { r.push(a); a = m; } else a = b; }); if (a) r.push(a); }); return r; };
+  const ecrire = (q, X, Y, f = 'p', t0 = 10.5, coul = E, a = 'left') => p.push(['t', X, Y, net(q), f, t0, coul, a]);
+  const place = h => { if (y + h > 270) { page(); y = 24; } };
+  const para = (q, o = {}) => { const f = o.f || 'p', t0 = o.t || 11.5, i = t0 * .35278 * 1.42; mots(q, f, t0, o.w || W).forEach(li => { place(i); ecrire(li, o.x || M, y, f, t0, o.c || E); y += i; }); };
+  const titre = q => { place(24); y += 6.5; ecrire(q, M, y, 'g', 15); y += 7.5; };
+  const entete = (a, b) => { ecrire(a, M, y, 'g', 12.5); ecrire(b, D, y, 'p', 10, G, 'right'); y += 4.5; trait(M, y, D, y, '#0F5C3E', 1); y += 6; };
+  const table = (li, X, w, tot) => { const y0 = y; li.forEach(([a, b], i) => { const fin = tot && i === li.length - 1; if (fin) trait(X, y - 5.5, X + w, y - 5.5, E, .5); ecrire(a, X, y, fin ? 'b' : 'p', 11); ecrire(b, X + w, y, fin ? 'b' : 'p', 11, E, 'right'); if (!fin && !(tot && i === li.length - 2)) trait(X, y + 2.6, X + w, y + 2.6); y += 8.1; }); const h = y; y = y0; return h; };
+  const trois = li => { const y0 = y; let h = 0; li.forEach(([a, b], i) => { const X = M + i * (W / 3) + (i ? 4 : 0), w = W / 3 - (i ? 6 : 2); if (i) trait(M + i * W / 3, y0 - 5, M + i * W / 3, y0 + 11); let t0 = 17; while (large(net(a), 'g', t0) > w && t0 > 9) t0 -= .5; ecrire(a, X, y0 + 1, 'g', t0); const q = mots(b, 'p', 10.5, w); q.forEach((z, k) => ecrire(z, X, y0 + 7 + k * 5, 'p', 10.5, G)); h = Math.max(h, 7 + q.length * 5); }); y = y0 + h; };
+  /* Page 1 : le projet et le lieu */
+  page(); entete('Invest Gabon', t('dpH', { d: new Date().toLocaleDateString(langue ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }) }));
+  y += 8; mots(t('dpT', { s: nomSecteur(s), l: l.n }), 'g', 27, W).slice(0, 3).forEach(q => { ecrire(q, M, y, 'g', 27); y += 11; }); y -= 3;
+  ecrire((l.c && lieu(l.c) ? lieu(l.c).n + ', ' : '') + l.p, M, y, 'p', 13, G); y += 11;
+  [['dpC1', 'dpC2'], ['dpC3', 'dpC4']].forEach(q => { q.forEach((k, i) => { const X = M + i * 92; ecrire(t(k), X, y, 'p', 10.5, G); trait(X, y + 2.4, X + 86, y + 2.4, '#8FA39A', .3); }); y += 10.5; });
+  titre(t('dpMots')); if (v.m1) para(v.m1); else for (let i = 0; i < 2; i++) { trait(M, y + 1, D, y + 1, '#8FA39A', .3); y += 8; }
+  titre(t('dpM')); y -= 1;
+  if (!x) { p.push(['r', M, y - 3, W, 22, '#45594F']); mots(t('dpClos'), 'p', 12, W - 20).forEach((q, i) => ecrire(q, M + 10, y + 7 + i * 6, 'p', 12, '#FFFFFF')); y += 24; }
+  else {
+    const vn = x.i == null ? 0 : niveauNote(x.i), coul = ['#45594F', '#8B1F1A', '#7A4A00', '#0F5C3E'][vn]; p.push(['r', M, y - 3, W, 26, coul]);
+    ecrire(x.i == null ? '?' : x.i, M + 7, y + 14.5, 'g', 48, '#FFFFFF'); ecrire(t('vdSur'), M + 10 + large(String(x.i ?? '?'), 'g', 48), y + 14.5, 'p', 12, '#FFFFFF');
+    ecrire(vn ? t('vd' + vn) : t('chSans'), M + 62, y + 5.5, 'g', 18, '#FFFFFF'); mots((vn ? t(vn === 3 && d.nb_total < 40 ? 'vd3v' : `vd${vn}p`) + ' ' : '') + (x.loc ? t('dpNote') : t('vdProv', { l: l.n })), 'p', 10.5, W - 68).slice(0, 3).forEach((q, i) => ecrire(q, M + 62, y + 11.5 + i * 4.8, 'p', 10.5, '#FFFFFF')); y += 32;
+    trois([[d.population ? nb(d.population) : t('dpNp'), t('dpHab', { v: d.population_de || l.n })], [x.nb == null ? t('dpNr') : nb(x.nb), t(x.nb === 1 ? 'dpCon1' : 'dpCon', { r: nb(d.rayon_m / 1000) })], [nb(d.province_population), t('dpHabP')]]); y += 4;
+    if (d.nb_total < 40) para(t('dpF', { n: nb(d.nb_total) }), { t: 11 });
+  }
+  titre(t('dp3')); y += 1; trois([[fcfa(c.tot), t('dp31')], [fcfa(c.man), t('dp32')], [c.seuil == null ? '?' : t('dpJ', { n: nb(c.seuil), u: dsQ(c.seuil, s) }), t('dp33')]]);
+  titre(t('dpR')); if (x) { para(x.q[langue]); if (x.l) para(`${t('chL')} : ${x.l[langue]}`, { t: 11, c: G }); y += 2; }
+  place(16); ecrire(t('dpRm'), M, y, 'b', 11.5); y += 6.5; if (v.m2) para(v.m2); else for (let i = 0; i < 2; i++) { place(8); trait(M, y + 1, D, y + 1, '#8FA39A', .3); y += 8; }
+  const n1 = pages.length;
+  /* L'argent */
+  page(); entete(mots(t('dpT', { s: nomSecteur(s), l: l.n }), 'g', 12.5, 128)[0], t('dpA'));
+  const Y = y + 5, X2 = M + 96, w2 = 82; y = Y; ecrire(t('dpA1'), M, y, 'g', 15); ecrire(t('dpA2'), X2, y, 'g', 15); y += 9;
+  const b1 = table([...DS_B.map(([k, a]) => [t(a), fcfa(+v[k] || 0)]), [t('idTot'), fcfa(c.tot)]], M, w2, 1), b2 = table([[t('dpA3'), fcfa(c.ap)], [t('dpA4'), fcfa(c.man)], [t('idTot'), fcfa(c.tot)]], X2, w2, 1);
+  ecrire(t('dpA5', { n: c.tot ? Math.round(c.ap / c.tot * 100) : 0 }), X2, b2 + 2, 'p', 11, G); y = b1 + 8;
+  const q = [Math.round(c.n * .7), c.n, Math.round(c.n * 1.2)], col = [104, 149, D], lig = (a, f, o = {}) => { if (o.tot) trait(M, y - 5.5, D, y - 5.5, E, .5); ecrire(a, M, y, o.gras || o.tot ? 'b' : 'p', 11); q.forEach((z, i) => ecrire(f(z, i), col[i], y, o.gras || o.tot ? 'b' : 'p', 11, E, 'right')); if (!o.tot && !o.der) trait(M, y + 2.6, D, y + 2.6); y += 8.1; };
+  ecrire(t('dpMo'), M, y, 'g', 15); y += 9; lig(t('dpJo', { n: c.jo }), (z, i) => t('dpM' + (i + 1)), { gras: 1 }); lig(t('dpV'), z => nb(z)); lig(t('dpV1'), z => fcfa(z * c.jo * c.pr)); lig(t('dpV2'), z => fcfa(-z * c.jo * c.co)); lig(t('dpV3'), () => fcfa(-c.fix), { der: 1 }); lig(t('dpIl'), z => fcfa(c.g(z)), { tot: 1 });
+  y += 8; ecrire(t('dpDe'), M, y, 'g', 15); ecrire(DS_U[s] ? t('dpUn', { u: dsUn(s) }) : t('dpUn0'), X2, y, 'g', 15); y += 9;
+  const d1 = table([...DS_C.map(([k, a]) => [t(a), fcfa(+v[k] || 0)]), [t('idTot'), fcfa(c.fix)]], M, w2, 1), d2 = table([[t('dpU1'), fcfa(c.pr)], [t('dpU2'), fcfa(c.co)], [t('dpIl'), fcfa(c.mar)]], X2, w2, 1);
+  y = Math.max(d1, d2) + 8; ecrire(t('dpJn'), M, y, 'g', 15); y += 8.5; ['dpJ1', 'dpJ2', 'dpJ3', 'dpJ4'].forEach((k, i) => { const X = M + (i % 2) * 96, Z = y + (i >> 1) * 8; p.push(['c', X, Z - 3.3, 3.8]); ecrire(t(k), X + 6.5, Z, 'p', 11); });
+  pages.forEach((z, i) => { p = z; y = 277; trait(M, y, D, y); y += 4.2; const f = i < n1 ? (x ? t('dpS', { p: d.population_source || t('dpNp') }) : '') : t('dpPied'); mots(`${f} ${t('dpPage', { a: i + 1, b: pages.length })}`.trim(), 'p', 8.2, W).forEach(m => { ecrire(m, M, y, 'p', 8.2, G); y += 3.8; }); });
+  return pages;
+}
+const svgDossier = pages => pages.map(p => `<svg viewBox="0 0 210 297" aria-hidden="true"><rect width="210" height="297" fill="#fff"/>${p.map(o => o[0] === 't' ? `<text x="${o[1]}" y="${o[2]}" font-family='${DS_F[o[4]][1]},sans-serif' font-weight="${DS_F[o[4]][0]}" font-size="${(o[5] * .35278).toFixed(3)}" fill="${o[6]}"${o[7] === 'right' ? ' text-anchor="end"' : ''}>${esc(o[3])}</text>` : o[0] === 'r' ? `<rect x="${o[1]}" y="${o[2]}" width="${o[3]}" height="${o[4]}" fill="${o[5]}"/>` : o[0] === 'c' ? `<rect x="${o[1]}" y="${o[2]}" width="${o[3]}" height="${o[3]}" fill="none" stroke="#10291F" stroke-width=".3"/>` : `<line x1="${o[1]}" y1="${o[2]}" x2="${o[3]}" y2="${o[4]}" stroke="${o[5]}" stroke-width="${o[6]}"/>`).join('')}</svg>`).join('');
+async function pdfDossier(l, s, v, d) {
+  if (!window.jspdf) await charger('vendor/jspdf.umd.min.js');
+  const p = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  await Promise.all([['grotesk', 'g'], ['plex', 'p'], ['plex-gras', 'b']].map(async ([u, n]) => { const r = await fetch(`vendor/${u}.ttf`); if (!r.ok) throw new Error('RESEAU'); const o = new Uint8Array(await r.arrayBuffer()); let b = ''; for (let i = 0; i < o.length; i += 8192) b += String.fromCharCode(...o.subarray(i, i + 8192)); p.addFileToVFS(u + '.ttf', btoa(b)); p.addFont(u + '.ttf', n, 'normal'); }));
+  try { await document.fonts.ready; } catch { /* mesure avec la police disponible */ }
+  pagesDossier(l, s, v, d).forEach((z, i) => { if (i) p.addPage(); z.forEach(o => { if (o[0] === 't') { p.setFont(o[4], 'normal'); p.setFontSize(o[5]); p.setTextColor(...rgb(o[6])); p.text(o[3], o[1], o[2], { align: o[7] }); } else if (o[0] === 'r') { p.setFillColor(...rgb(o[5])); p.rect(o[1], o[2], o[3], o[4], 'F'); } else if (o[0] === 'c') { p.setDrawColor(16, 41, 31); p.setLineWidth(.3); p.rect(o[1], o[2], o[3], o[3]); } else { p.setDrawColor(...rgb(o[5])); p.setLineWidth(o[6]); p.line(o[1], o[2], o[3], o[4]); } }); });
+  p.setProperties({ title: t('dpT', { s: nomSecteur(s), l: l.n }), creator: 'Invest Gabon' });
+  p.save(`Dossier ${sansAccent(nomSecteur(s) + ' ' + l.n).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}.pdf`);
+}
+function vueDossier(entre) {
+  const moi = ++jeton, [id, s] = idDossier(), l = lieu(id); if (!l || !secteurs.some(x => x.code === s)) { location.hash = ''; return; }
+  const cle = id + '|' + s, tous = () => lire('dossiers') || {}, v = tous()[cle] || {}, sauver = () => { const g = tous(); v.le = Date.now(); g[cle] = v; garder('dossiers', g); };
+  if (!tous()[cle] && monIdee.s === s) { COUTS.forEach(k => { if (monIdee.couts[k]) v[k] = monIdee.couts[k]; }); if (monIdee.budget) v.ap = monIdee.budget; }
+  const locale = fiches[id] || (lire('fiches') || {})[id], u = dsUn(s), us = dsPl(s); let etat = null, donnees = v.d || (locale && (forfaitIci() || cat.admin || cat.ouverts.includes(id)) ? { ...locale, x: (locale.choix || []).find(x => x.s === s) } : null), ouverte = 1, occupe = 0, animes = 0;
+  const champ = ([k, n, a], o = {}) => `<div class="ds-li"><label for="ds-${k}"><b>${t(n, o)}</b>${a ? `<small>${t(a)}</small>` : ''}</label><span class="ds-ch"><input id="ds-${k}" data-ch="${k}" inputmode="numeric" autocomplete="off" maxlength="14" placeholder="0" value="${v[k] ? nb(v[k]) : ''}"></span></div>`;
+  poser(`${boutonRetour()}<h2 class="titre">${t('dsT')}</h2><p class="sous">${esc(nomSecteur(s))}, ${esc(l.n)}</p><p class="aide">${t('dsPriv')}</p><p><a class="btn btn-secondary" href="#lieu=${encodeURIComponent(id)}">${t('dsFiche')}</a></p>`, entre);
+  $('b-retour').onclick = () => { history.length > 1 ? history.back() : location.hash = ''; };
+  const page = document.querySelector('#vue .page-v'), feuille = page && page.querySelector('.f-page'); if (!page) return;
+  const z = document.createElement('div'), tete = (k, plus = '') => `<h3><button type="button" aria-expanded="false" aria-controls="ds-z${k}"><span>${t('ds' + k)}</span><em id="ds-r${k}">${plus}</em></button></h3>`; page.classList.add('ds-page');
+  z.className = 'vd ds'; z.innerHTML = `<section class="vd-f vd-1">${tete(1)}<div class="vd-c" id="ds-z1"><div><p class="ds-p">${t('ds1p')}</p>${DS_B.map(x => champ(x)).join('')}<div class="ds-tot"><span>${t('dsTot')}</span><b id="ds-tot"></b></div><div class="ds-nu">${champ(['ap', 'dsAp', ''])}</div><div class="ds-bar" aria-hidden="true"><i></i></div><div class="ds-lg"><div>${t('dsAi')}<b id="ds-ai"></b></div><div>${t('dsMan')}<b id="ds-man"></b></div></div><button type="button" class="vd-bt ds-suite" data-va="2">${t('dsGo')}</button></div></div></section>
+  <section class="vd-f ds-g">${tete(2)}<div class="vd-c" id="ds-z2"><div><div id="ds-resu" hidden><div class="ds-gr"><b id="ds-se" data-v="0">0</b><p id="ds-se2"></p></div><div class="ds-pl" id="ds-pl" aria-hidden="true"></div><p id="ds-leg" aria-live="polite"></p><div class="ds-cu"><label for="ds-n">${t('dsVe')}</label><span class="ds-ch"><input id="ds-n" data-ch="n" inputmode="numeric" autocomplete="off" maxlength="8"></span><input id="ds-cur" type="range" min="0" max="40" aria-label="${t('dsVe')}"></div><div class="ds-ga"><b id="ds-ga"></b><p id="ds-ga2"></p></div></div>
+    <details id="ds-det"><summary>${t('dsCh')}</summary><p class="ds-p">${t('ds2p')}</p>${champ(['pr', 'dsPr', ''], { u })}${champ(['co', 'dsCo', 'dsCop'], { u })}${champ(['jo', 'dsJo', ''])}${DS_C.map(x => champ(x)).join('')}<p class="ds-err" id="ds-err" role="alert"></p></details><button type="button" class="vd-bt ds-suite" id="ds-ok"></button><p class="vd-sur">${t('dsAv')}</p></div></div></section>
+  <section class="vd-f vd-2">${tete(3, t('dsPg'))}<div class="vd-c" id="ds-z3"><div><p class="ds-p">${t('dsAuto')}</p><div class="form">${[['m1', 'dsM1'], ['m2', 'dsM2']].map(([k, n]) => `<div class="field"><label for="ds-${k}">${t(n)}</label><textarea id="ds-${k}" data-mot="${k}" maxlength="260">${esc(v[k] || '')}</textarea></div>`).join('')}</div><div class="ds-pap" id="ds-pap"></div><div id="ds-pay"></div><h4 class="ds-h">${t('dsReste')}</h4><ul class="ds-ul">${['dsR1', 'dsR2', 'dsR3'].map(k => `<li>${t(k)}</li>`).join('')}</ul></div></div></section>`;
+  feuille.before(z);
+  const fe = [...z.children], tetes = fe.map(x => x.querySelector('h3 button')), corps = fe.map(x => x.querySelector('.vd-c')), pap = $('ds-pap');
+  const papier = () => { if (!pap.isConnected) return; pap.innerHTML = svgDossier(pagesDossier(l, s, v, donnees)) + (etat && etat.paye ? '' : `<span class="ds-voile">${LOQUET}<b>${t('dpAp')}</b></span>`); pap.classList.toggle('clos', !(etat && etat.paye)); };
+  const ronds = (c, joue) => {
+    const p = $('ds-pl'), k = Math.max(1, Math.ceil(c.n / 50)), nn = Math.min(50, Math.ceil(c.n / k)), b = c.seuil == null ? nn : Math.min(nn, Math.ceil(c.seuil / k)); while (p.children.length < nn) { const i = document.createElement('i'); p.append(i); } while (p.children.length > nn) p.lastChild.remove();
+    const l0 = [...p.children]; if (joue && ANIME) { l0.forEach((e, i) => { e.className = ''; e.style.transitionDelay = i * 38 + 'ms'; }); void p.offsetWidth; const a = ++animes; setTimeout(() => { if (a === animes) l0.forEach(e => { e.style.transitionDelay = ''; }); }, nn * 38 + 900); } l0.forEach((e, i) => { e.className = i < b ? 'd' : 'm'; });
+    $('ds-leg').textContent = c.seuil == null ? '' : c.n < c.seuil ? t('dsLm', { n: nb(c.seuil - c.n), u: dsQ(c.seuil - c.n, s) }) : c.n === c.seuil ? t('dsLe') : k > 1 ? t('dsLk', { k, u: us }) : t('dsL1', { u, a: c.seuil, b: c.n - c.seuil });
+  };
+  const maj = (o = {}) => {
+    const c = calcDossier(v); $('ds-tot').textContent = fcfa(c.tot); $('ds-ai').textContent = fcfa(c.ap); $('ds-man').textContent = fcfa(c.man); z.querySelector('.ds-bar i').style.width = (c.tot ? c.ap / c.tot * 100 : 0) + '%';
+    $('ds-r1').textContent = ouverte === 1 || !c.tot ? '' : fcfa(c.tot); $('ds-r2').textContent = ouverte === 2 || !v.ok ? '' : c.gain < 0 || c.seuil == null ? t('dsRev') : fcfa(c.gain);
+    const pret = v.ok && c.pret; $('ds-resu').hidden = !pret; z.classList.toggle('pret', !!pret); $('ds-ok').textContent = t(pret && !o.saisie ? 'dsVoir' : pret ? 'dsVoir' : 'dsCalc'); if (!pret) $('ds-det').open = true;
+    fe[1].classList.toggle('perte', !!pret && (c.gain < 0 || c.seuil == null)); if (!pret) return;
+    if (!o.glisse) { const h = Math.max(40, (c.seuil || 0) * 2.2, c.n * 1.3), pas = 10 ** Math.floor(Math.log10(h)); $('ds-cur').max = Math.ceil(h / pas) * pas; } if (!o.glisse) $('ds-cur').value = c.n; if (document.activeElement !== $('ds-n')) $('ds-n').value = nb(c.n);
+    if (c.seuil == null) { const e = $('ds-se'); e._id = (e._id || 0) + 1; e.dataset.v = 0; e.textContent = '?'; $('ds-se2').textContent = t('dsImp'); } else { $('ds-se2').textContent = t('dsSeuil', { u: dsQ(c.seuil, s) }); if (ouverte === 2 && +$('ds-se').dataset.v !== c.seuil || o.joue) { if (o.joue) $('ds-se').dataset.v = 0; compter($('ds-se'), c.seuil, 1500); } }
+    ronds(c, o.joue); $('ds-ga').textContent = fcfa(Math.abs(c.gain)); $('ds-ga2').textContent = c.gain < 0 ? t('dsPe') : t('dsGa') + (c.gain > 0 && c.ap ? ' ' + t('dsRet', { n: nb(Math.ceil(c.ap / c.gain)) }) : '');
+  };
+  const ouvrir = (k, voir) => {
+    ouverte = k; fe.forEach((x, i) => { const o = i + 1 === k; x.classList.toggle('on', o); corps[i].inert = !o; tetes[i].setAttribute('aria-expanded', o); }); maj({ joue: k === 2 && v.ok }); if (k === 3) { papier(); if (!etat) charger3(); else dessinerPaie(); }
+    if (voir) scrollTo({ top: Math.max(0, z.getBoundingClientRect().top + scrollY - 120), behavior: ANIME ? 'smooth' : 'auto' });
+  };
+  /* --- Le PDF : acheter, attendre, télécharger --- */
+  const charger3 = async () => {
+    const b = $('ds-pay'); if (!etat) b.innerHTML = `<p class="aide">${t('chargement')}</p>`;
+    try { const { data, error } = await sb.rpc('mon_dossier', { p_lieu: id, p_secteur: s }); if (error) throw error; if (moi !== jeton || !b.isConnected) return; const avant = etat; etat = data; if (data.donnees) { donnees = data.donnees; v.d = donnees; v.paye = true; sauver(); } papier(); dessinerPaie(); if (avant && avant.attente && data.paye) remettreFacture(true); }
+    catch (e) { if (moi !== jeton || !b.isConnected) return; if (v.paye) { etat = { paye: true }; papier(); return dessinerPaie(); } b.innerHTML = erreurReprise(e, 'ds-rep'); $('ds-rep').onclick = charger3; }
+  };
+  const attendre = async () => { for (let n = 0; n < 200; n++) { await new Promise(ok => setTimeout(ok, n < 24 ? 5000 : 15000)); if (moi !== jeton || !z.isConnected || !etat || !etat.attente) return; if (!document.hidden) await charger3(); } };
+  let guet = false, formulaire = false;
+  const dessinerPaie = () => {
+    const b = $('ds-pay'), c = calcDossier(v), pret = c.tot > 0 && v.ok && c.pret; if (!etat) return;
+    if (etat.paye) { b.innerHTML = `<button type="button" class="btn btn-primary large" id="ds-tel">${ic('bas')}<span>${t('dsTel')}</span></button><p class="aide">${t('dsTelP')}</p>`; $('ds-tel').onclick = async () => { if (!pret) return toast(t('dsVide')); const q = $('ds-tel'); q.disabled = true; try { await pdfDossier(l, s, v, donnees); toast(t('pdfOk')); } catch (e) { console.error(e); toast(t('pdfKo')); } q.disabled = false; }; return; }
+    if (etat.attente) { b.innerHTML = `<div class="avis">${t('dsAtt')}</div><p><button type="button" class="lien" id="ds-ann" style="min-height:48px">${t('fAnn')}</button></p>`; $('ds-ann').onclick = () => dialogue(t('fAnn'), `<p>${t('dsAnnP')}</p>`, [[t('fAnn'), async () => { const { error } = await sb.rpc('annuler_dossier_attente'); if (error) return toast(t(code(error))); formulaire = true; charger3(); }], [t('annuler')]]); if (!guet) { guet = true; attendre().finally(() => { guet = false; }); } return; }
+    if (!pret) { b.innerHTML = `<div class="avis">${t('dsVide')}</div>`; return; }
+    if (cat.invite) { b.innerHTML = `<p class="ds-p">${t('dsCpt')}</p><button type="button" class="btn btn-primary large" id="ds-cpt">${t('esCree')}</button>`; $('ds-cpt').onclick = versCompte; return; }
+    if (!formulaire) { b.innerHTML = `${etat.refuse ? `<div class="avis">${t('payRefus')}</div>` : ''}<button type="button" class="btn btn-achat large" id="ds-ach">${t('dsPrix', { p: nb(etat.prix) })}</button><p class="aide">${t('dsPrixP')}</p>`; $('ds-ach').onclick = () => { formulaire = true; dessinerPaie(); $('ds-pay').scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' }); }; return; }
+    const ops = [['airtel', 'Airtel Money', etat.compte.airtel], ['moov', 'Moov Money (Mobicash)', etat.compte.moov]].filter(o => o[2]);
+    b.innerHTML = `<form class="form ds-form" novalidate><h4 class="ds-h">${t('pay1', { p: nb(etat.prix) })}</h4>${ops.map((o, i) => `<label class="op"><input type="radio" name="op" value="${o[0]}" ${i ? '' : 'checked'}><span>${o[1]}<span class="numero">${esc(o[2])}</span></span><button type="button" class="btn btn-secondary" data-copie="${esc(o[2])}">${t('paCop')}</button></label>`).join('')}${etat.compte.titulaire ? `<p class="aide">${t('titulaire')} : <b>${esc(etat.compte.titulaire)}</b></p>` : ''}<h4 class="ds-h">${t('pay2')}</h4><div class="field"><label for="ds-num">${t('payTel')}</label><input id="ds-num" type="tel" autocomplete="tel" value="${cat.telephone ? esc(telLisible(cat.telephone)) : ''}"></div><div class="field"><label for="ds-ref">${t('payRef')}</label><input id="ds-ref" autocapitalize="characters" autocomplete="off"><p class="aide">${t('payRefA')}</p></div><button class="btn btn-achat large">${t('paySend')}</button><p class="erreur" role="alert"></p></form>`;
+    const f = b.firstChild, err = f.querySelector('.erreur'); f.querySelectorAll('[data-copie]').forEach(q => { q.onclick = async e => { e.preventDefault(); q.closest('.op').querySelector('input').checked = true; try { await navigator.clipboard.writeText(q.dataset.copie.replace(/\s/g, '')); toast(t('paCopie')); } catch { toast(q.dataset.copie); } }; });
+    f.onsubmit = async e => { e.preventDefault(); err.textContent = ''; const tel = normaliser($('ds-num').value), q = f.querySelector('button.btn-achat'); if (!tel) { err.textContent = t('TELEPHONE_INVALIDE'); return; } q.disabled = true; try { const { error } = await sb.rpc('declarer_dossier', { p_lieu: id, p_secteur: s, p_operateur: f.elements.op.value, p_telephone: tel, p_reference: $('ds-ref').value }); if (error) throw error; formulaire = false; etat.attente = true; await charger3(); } catch (x) { err.textContent = t(code(x)); q.disabled = false; } };
+  };
+  const nombre = e => { const n = +e.value.replace(/\D/g, '').slice(0, 10) || 0, k = e.dataset.ch; if (n) v[k] = k === 'jo' ? Math.min(31, n) : n; else delete v[k]; };
+  z.oninput = e => { const i = e.target; if (i.dataset.ch) { nombre(i); sauver(); $('ds-err').textContent = ''; maj({ saisie: 1 }); } else if (i.id === 'ds-cur') { v.n = +i.value; sauver(); maj({ glisse: 1 }); } else if (i.dataset.mot) { v[i.dataset.mot] = i.value.trim(); sauver(); clearTimeout(i._t); i._t = setTimeout(papier, 500); } };
+  z.addEventListener('focusout', e => { const i = e.target; if (i.dataset.ch) { const n = v[i.dataset.ch]; i.value = n ? nb(n) : i.dataset.ch === 'n' ? '0' : ''; } });
+  $('ds-ok').onclick = () => { const c = calcDossier(v); if (v.ok && c.pret) return ouvrir(3, true); if (!c.pret) { $('ds-err').textContent = t('dsOub'); $(c.pr ? 'ds-jo' : 'ds-pr').focus(); return; } v.ok = true; if (!v.n) v.n = c.seuil || 10; sauver(); $('ds-det').open = false; ouvrir(2, true); };
+  z.querySelector('[data-va]').onclick = () => ouvrir(2, true);
+  tetes.forEach((b, i) => { b.onclick = () => { if (ouverte === i + 1 || performance.now() < occupe) return; occupe = performance.now() + (ANIME ? 700 : 0); ouvrir(i + 1, true); }; });
+  $('ds-det').open = !v.ok; ouvrir(1);
+  if (performance.now() - pageLe < 2600) fe.forEach((x, i) => animer(x, [{ transform: `translateY(${innerHeight}px)` }, { transform: 'none' }], 1450, 100 + i * 160, POSE));
+  if (document.fonts && document.fonts.load) Promise.all(['700 20px "Space Grotesk"', '400 20px "IBM Plex Sans"', '600 20px "IBM Plex Sans"'].map(f => document.fonts.load(f))).then(() => { if (ouverte === 3) papier(); }).catch(() => {});
+}
+/** Les dossiers commencés sur ce téléphone et ceux déjà payés, dans « Mes lieux ». */
+async function listerDossiers() {
+  const z = $('l-dossiers'); if (!z) return; let payes = [];
+  const dessiner = () => { if (!z.isConnected) return; const g = lire('dossiers') || {}, cles = [...new Set([...payes.map(x => x.l + '|' + x.s), ...Object.keys(g).sort((a, b) => (g[b].le || 0) - (g[a].le || 0))])].filter(k => lieu(k.split('|')[0])); z.innerHTML = cles.length ? `<h3 class="sec">${t('dsMes')}</h3><div class="options">${cles.map(k => { const [i, s] = k.split('|'); return `<a class="option" href="${lienDossier(i, s)}"><span><b>${esc(nomSecteur(s))}</b><small>${esc(lieu(i).n)}, ${t(payes.some(x => x.l === i && x.s === s) || g[k] && g[k].paye ? 'dsPaye' : 'dsCours')}</small></span>${ic('droite')}</a>`; }).join('')}</div><h3 class="sec">${t('dsLieux')}</h3>` : ''; };
+  dessiner(); try { const { data, error } = await sb.rpc('mes_dossiers'); if (!error && data) { payes = data; dessiner(); } } catch { /* la liste du téléphone suffit */ }
+}
+
 /* ===================== PAIEMENT ===================== */
 async function ouvrirForfaits() {
   const moi = ++jeton, tete = `<button type="button" class="retour" id="b-retour">${ic('gauche')}${t('retour')}</button>`;
@@ -1669,12 +1834,12 @@ async function guetter() {
   }
 }
 const nomOp = o => o === 'airtel' ? 'Airtel Money' : 'Moov Money';
-async function remettreFacture() {
+async function remettreFacture(dossier = false) {
   try {
     const { data, error } = await sb.rpc('mes_factures'); if (error) return;
-    const f = data.find(x => x.offre && !x.remise); if (!f) return;
+    const f = data.find(x => x.offre && !x.remise && !!x.dossier === dossier); if (!f) return;
     await sb.rpc('facture_remise', { p_no: f.no });
-    dialogue(t('merciT'), `${CADENAS.replace('{p}', nb(f.montant))}<p>${t('fMerciP', { p: nb(f.montant), n: esc(langue ? f.offre_en : f.offre), f: esc(f.no) })}</p>`, [[t('compris')], [t('retelecharger'), () => creerFacture(f)]]);
+    dialogue(t('merciT'), `${CADENAS.replace('{p}', nb(f.montant))}<p>${t(dossier ? 'dsMerci' : 'fMerciP', { p: nb(f.montant), n: esc(langue ? f.offre_en : f.offre), f: esc(f.no) })}</p>`, [[t('compris')], [t('retelecharger'), () => creerFacture(f)]]);
     creerFacture(f);
   } catch { /* la facture reste disponible dans Compte */ }
 }
@@ -1693,7 +1858,7 @@ async function creerFacture(f) {
     else { a = e(v.nom || 'Invest Gabon', M, y, { gras: 1, w: 60 }); a = e(v.telephone || '', M, a + .5, { w: 60 }); if (v.mentions) a = e(v.mentions, M, a + .5, { w: 60, t: 9 }); }
     const b = e(f.client ? '+' + f.client : '-', 80, y, { gras: 1, w: 54 });
     y = Math.max(a, b) + 7; p.setFillColor(235, 240, 236); p.rect(M, y - 5.500, W - 2 * M, 8.500, 'F'); e(t('fDesc'), M + 3, y, { gras: 1 }); e(t('fMontant'), W - M - 3, y, { gras: 1, a: 'right' });
-    y += 10; e(`${nb(f.montant)} FCFA`, W - M - 3, y, { a: 'right' }); y = e(f.offre ? t('fFact', { n: langue ? f.offre_en : f.offre, m: minutesTexte(f.minutes), k: f.pdf }) : t('fAcces', { l: [f.lieu, f.commune, f.province].filter(Boolean).join(', ') }), M + 3, y, { w: 82 });
+    y += 10; e(`${nb(f.montant)} FCFA`, W - M - 3, y, { a: 'right' }); y = e(f.dossier ? t('dsFact', { s: nomSecteur(f.dossier.s), l: f.dossier.l }) : f.offre ? t('fFact', { n: langue ? f.offre_en : f.offre, m: minutesTexte(f.minutes), k: f.pdf }) : t('fAcces', { l: [f.lieu, f.commune, f.province].filter(Boolean).join(', ') }), M + 3, y, { w: 82 });
     y += 3; p.setDrawColor(200); p.line(M, y, W - M, y); y += 8; e(t('fTotal'), M + 3, y, { gras: 1, t: 13 }); e(`${nb(f.montant)} FCFA`, W - M - 3, y, { gras: 1, t: 13, a: 'right' });
     y += 13; [[t('fMoyen'), nomOp(f.operateur)], [t('fRef'), f.reference || '-'], [t('fPayeur'), '+' + f.telephone], ...(v.nom && f.le >= '2026-12-23T17:00' ? [[t('fEncaisse'), `${v.telephone || ''} (${v.nom})`]] : [])].forEach(([k, x]) => { e(k, M, y, { c: gris }); e(x, 58, y); y += 6.500; });
     p.setDrawColor(46, 125, 80); p.setLineWidth(.8); p.roundedRect(W - M - 32, y - 3, 32, 12, 2, 2); e(t('fPaye'), W - M - 16, y + 4.700, { gras: 1, t: 13, c: [46, 125, 80], a: 'center' });
@@ -1710,10 +1875,10 @@ function vueCompte(entre) {
   <p><button type="button" class="btn btn-secondary large" id="b-sortir">${t(cat.invite ? 'esQuitte' : 'deconnexion')}</button></p><p><button type="button" class="lien" id="b-confid" style="min-height:48px">${t('confid')}</button></p>${cat.admin ? '' : `<p><button type="button" class="lien" id="b-suppr" style="min-height:48px">${t('supprimer')}</button></p>`}${pied()}<p class="aide">Version ${APP_VERSION}</p>`, entre);
   $('b-ml').onclick = mentionsLegales;
   document.querySelectorAll('[data-th]').forEach(b => { b.onclick = () => changerTheme(b.dataset.th); });
-  $('b-sortir').onclick = sortir; $('b-confid').onclick = confidentialite;
+  $('b-sortir').onclick = () => { ['dossiers', 'projet'].forEach(k => garder(k, null)); sortir(); }; $('b-confid').onclick = confidentialite;
   if ($('b-cree')) $('b-cree').onclick = versCompte;
   if (!cat.admin && !cat.invite) vueFactures();
-  if (cat.admin) vueAdmin(); else $('b-suppr').onclick = () => dialogue(t('supprimer'), `<p>${t('supprimerQ')}</p>`, [[t('supprimer'), async () => { const { error } = await sb.rpc('supprimer_mon_compte'); if (error) return toast(t(code(error))); await sortir(); toast(t('supprime')); }], [t('annuler')]]);
+  if (cat.admin) vueAdmin(); else $('b-suppr').onclick = () => dialogue(t('supprimer'), `<p>${t('supprimerQ')}</p>`, [[t('supprimer'), async () => { const { error } = await sb.rpc('supprimer_mon_compte'); if (error) return toast(t(code(error))); ['dossiers', 'projet'].forEach(k => garder(k, null)); await sortir(); toast(t('supprime')); }], [t('annuler')]]);
 }
 async function vueFactures() {
   let l = []; try { const { data, error } = await sb.rpc('mes_factures'); if (error) throw error; l = data; } catch (e) { if ($('factures')) $('factures').innerHTML = `<p class="aide">${t(code(e))}</p>`; return; }
@@ -1731,6 +1896,7 @@ async function vueAdmin() {
   <h3 class="sec">Réglages du paiement</h3><form class="carte form" id="f-reg"><label class="case" style="margin-top:0"><input type="checkbox" id="r-actif" ${r.paiement_actif ? 'checked' : ''}><span>Faire payer l'accès (forfaits)</span></label>
   <div class="field"><label for="r-airtel">Numéro Airtel Money</label><input id="r-airtel" type="tel" value="${esc(r.airtel_numero)}"></div><div class="field"><label for="r-moov">Numéro Moov Money (Mobicash)</label><input id="r-moov" type="tel" value="${esc(r.moov_numero)}"></div><div class="field"><label for="r-tit">Nom affiché du titulaire</label><input id="r-tit" value="${esc(r.titulaire)}"></div><button class="btn btn-primary">Enregistrer</button></form>
   <h3 class="sec">Forfait</h3><p class="aide" style="margin-bottom:12px">Un changement vaut pour les prochains achats. Les forfaits déjà payés ne changent pas.</p>${d.offres.map(o => `<form class="carte form" data-of="${esc(o.code)}" style="margin-bottom:12px"><b>${esc(o.nom)}</b><div class="trois"><div class="field"><label for="o-p-${o.code}">Prix (FCFA)</label><input id="o-p-${o.code}" name="prix" type="number" min="1" max="500000" required value="${o.prix}"></div><div class="field"><label for="o-m-${o.code}">Minutes</label><input id="o-m-${o.code}" name="minutes" type="number" min="5" max="1440" required value="${o.minutes}"></div><div class="field"><label for="o-f-${o.code}">Fiches PDF</label><input id="o-f-${o.code}" name="pdf" type="number" min="0" max="100" required value="${o.pdf_max}"></div></div><button class="btn btn-primary">Enregistrer</button></form>`).join('')}
+  ${d.dossier ? `<h3 class="sec">Dossier PDF</h3><p class="aide" style="margin-bottom:12px">${nb(d.dossiers)} dossier${d.dossiers > 1 ? 's' : ''} vendu${d.dossiers > 1 ? 's' : ''}. Un client paie une fois par projet.</p><form class="carte form" id="f-dos" style="margin-bottom:12px"><div class="field"><label for="d-prix">Prix (FCFA)</label><input id="d-prix" type="number" min="1" max="500000" required value="${d.dossier.prix}"></div><button class="btn btn-primary">Enregistrer</button></form>` : ''}
   <h3 class="sec">Déblocage automatique</h3><p class="aide">Votre téléphone Android transfère les SMS Airtel Money à l'application, qui prépare le forfait sans vous. Installez l'application MacroDroid, puis copiez ces trois éléments dans la macro.</p>
   <div class="contact"><b>1. Adresse</b><small style="word-break:break-all">${URL_SB}/functions/v1/sms-paiement</small><button type="button" class="btn btn-secondary" data-copie="${URL_SB}/functions/v1/sms-paiement">Copier</button></div>
   <div class="contact"><b>2. Clé secrète (en-tête x-cle)</b><small>Ne la montrez à personne : elle permet de débloquer des lieux.</small><div class="btns"><button type="button" class="btn btn-secondary" data-copie="${esc(r.cle_sms)}">Copier la clé</button><button type="button" class="btn btn-secondary" id="b-cle">Changer la clé</button></div></div>
@@ -1747,6 +1913,7 @@ async function vueAdmin() {
   $('b-cle').onclick = () => dialogue('Changer la clé ?', '<p>Il faudra copier la nouvelle clé dans MacroDroid, sinon les paiements ne se débloqueront plus tout seuls.</p>', [['Changer la clé', () => agir(sb.rpc('admin_auto', { p_expediteurs: $('a-exp').value, p_mentions: $('a-men').value, p_nouvelle_cle: true }), 'Clé changée.')], [t('annuler')]]);
   $('f-auto').onsubmit = e => { e.preventDefault(); agir(sb.rpc('admin_auto', { p_expediteurs: $('a-exp').value, p_mentions: $('a-men').value, p_nouvelle_cle: false }), 'Réglages enregistrés.'); };
   h.querySelectorAll('[data-of]').forEach(f => { f.onsubmit = e => { e.preventDefault(); const q = f.elements; agir(sb.rpc('admin_offre', { p_code: f.dataset.of, p_prix: +q.prix.value, p_minutes: +q.minutes.value, p_pdf: +q.pdf.value }), 'Forfait enregistré.'); }; });
+  if ($('f-dos')) $('f-dos').onsubmit = e => { e.preventDefault(); agir(sb.rpc('admin_offre', { p_code: 'dossier', p_prix: +$('d-prix').value, p_minutes: d.dossier.minutes, p_pdf: d.dossier.pdf_max }), 'Prix enregistré.'); };
   $('f-reg').onsubmit = e => { e.preventDefault(); agir(sb.rpc('admin_reglages', { p_actif: $('r-actif').checked, p_prix: r.prix, p_airtel: $('r-airtel').value, p_moov: $('r-moov').value, p_titulaire: $('r-tit').value }), 'Réglages enregistrés.'); };
   $('f-zone').onsubmit = e => { e.preventDefault(); agir(sb.from('zones').insert({ city: $('z-v').value, neighborhood: $('z-q').value.trim(), sector: $('z-s').value, signal: $('z-i').value.trim(), signal_source: $('z-o').value.trim(), price_m2: $('z-p').value ? +$('z-p').value : null, price_source: $('z-po').value.trim() || null, price_date: $('z-p').value ? new Date().toISOString().slice(0, 10) : null }), 'Projet ajouté.'); };
 }
