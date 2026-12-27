@@ -484,7 +484,7 @@ const Cartes = (() => {
       const q = noms.map(l => { const p = c.project([l.x, l.y]), y = p.y + l.m.getOffset().y; if (!l.w) { l.e.classList.remove('court'); l.w = l.e.offsetWidth || 110; } return { l, x: p.x, y }; });
       const boite = (o, w) => [o.x - w / 2, o.y - 28, o.x + w / 2, o.y];
       // d'abord la place des notes seules, puis les noms là où il reste de l'air
-      for (const o of q) pris.push(boite(o, 40));
+      for (const o of q) pris.push(boite(o, 54));
       q.forEach((o, i) => { const seul = pris[i]; pris[i] = [-9e3, -9e3, -9e3, -9e3]; const r = boite(o, o.l.w + 8), bon = libre(r); pris[i] = bon ? r : seul; o.l.e.classList.toggle('court', !bon); });
     }; c.on('move', ranger);
     const annoncer = s => { const p = s < 0 ? 'debut' : s >= attendre() + 4 ? 'fin' : s >= attendre() ? 'bilan' : premier && s >= 4.2 ? 'seuil' : 'notes'; if (p !== phase) { phase = p; o.etape(p); } };

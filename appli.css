@@ -871,3 +871,6 @@ a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .seul .genre:not(.ap){display:none;}
 #genres{gap:6px;}#genres .puce{padding-left:12px;padding-right:12px;}.info .suite>summary,.info [data-masquer],#l-infos>.suite>summary{min-height:44px;padding:10px 0;}
 @media(max-width:380px){#genres{gap:5px;}#genres .puce{padding-left:9px;padding-right:9px;font-size:15px;}}
+.vd-pc{display:flex;align-items:baseline;}.vd-pc i{margin-left:.06em;font-style:normal;font-size:.45em;letter-spacing:0;}.vd-li b.pc::after{content:'\00a0%';}
+.v-etiq b::after,.rel-noms b::after,#pv-top b::after{content:'\00a0%';}
+.vd-pc.cent{font-size:.76em;}
