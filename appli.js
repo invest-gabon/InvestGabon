@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '4.8.1';
+const APP_VERSION = '4.9.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -253,9 +253,9 @@ function parRoute(id) {
   if (!m || m.id === id) return null; const km = routes.d[m.id][i]; return km == null ? null : { km, ville: m.n };
 }
 /** Fait défiler un nombre jusqu'à sa valeur. */
-function compter(e, a) {
+function compter(e, a, duree = 700) {
   const de = +e.dataset.v || 0, id = e._id = (e._id || 0) + 1, t0 = performance.now(); e.dataset.v = a; if (!ANIME) { e.textContent = nb(a); return; }
-  const f = h => { if (id !== e._id || !e.isConnected) return; const k = Math.min(1, Math.max(0, (h - t0) / 700)); e.textContent = nb(Math.round(de + (a - de) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(f); }; e.textContent = nb(de); requestAnimationFrame(f);
+  const f = h => { if (id !== e._id || !e.isConnected) return; const k = Math.min(1, Math.max(0, (h - t0) / duree)); e.textContent = nb(Math.round(de + (a - de) * (1 - (1 - k) ** 3))); if (k < 1) requestAnimationFrame(f); }; e.textContent = nb(de); requestAnimationFrame(f);
 }
 /** Redessine une liste : ce qui reste glisse à sa nouvelle place, ce qui arrive apparaît. */
 function ranger(z, cle, dessiner) {
@@ -312,7 +312,7 @@ function habiller(v) {
 function quitterPage(v) {
   if (!ANIME || document.hidden || !v.firstElementChild) return null;
   const copie = e => { const r = e.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) return null; const c = e.cloneNode(true), a = [...e.children]; [...c.children].forEach((x, i) => { if (a[i].getBoundingClientRect().top > innerHeight + 40) x.remove(); }); const de = e.querySelector('#plan,.rel-scene'), vers = c.querySelector('#plan,.rel-scene'); if (de && vers) { vers.innerHTML = ''; vers.style.cssText = `height:${de.offsetHeight}px;background:#0F2A1E;border-radius:14px`; } return { e: c, r }; };
-  const g = v.querySelector('.f-tete'); return { page: !!g, tete: g && copie(g), l: [...v.querySelectorAll('.f-page,.carte-p,.pile-v>.tete-p,.pile-v>.feuille')].map(copie).filter(Boolean) };
+  const g = v.querySelector('.f-tete'); return { page: !!g, tete: g && copie(g), l: [...v.querySelectorAll('.vd,.f-page,.carte-p,.pile-v>.tete-p,.pile-v>.feuille')].map(copie).filter(Boolean) };
 }
 function changerPage(v, a, p) {
   if (!p && !a.page) return; const H = innerHeight; // d'une pile à l'autre : jouerPile s'en charge
@@ -1307,6 +1307,118 @@ function parties(f) {
   n.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const k = (partie + d + 3) % 4 + 1; aller(k, true); $('ong-' + k).focus(); } };
   if (partieDe !== f.id) { partieDe = f.id; partie = 1; } aller(partie);
 }
+/* ===================== LE VERDICT ===================== */
+/* Trois feuilles sous la photo du lieu : le verdict, la comparaison, le projet. La couleur est gratuite ; la note, les raisons et la comparaison viennent de la fiche complète. */
+Object.assign(T, {
+  vdAct: ['Votre activité', 'Your business'], vdSur: ['sur 100', 'out of 100'],
+  vd3: ['Bon endroit', 'Good place'], vd2: ['À étudier', 'Look closer'], vd1: ['Risqué ici', 'Risky here'],
+  vd3p: ['Vous pouvez avancer sur ce projet.', 'You can move forward with this project.'], vd3v: ['Vous pouvez avancer, après une visite sur place.', 'You can move forward, after a visit on site.'], vd2p: ['C\'est possible, avec prudence.', 'It is possible, with care.'], vd1p: ['Regardez plutôt une autre ville.', 'Consider another town instead.'],
+  vdPeu: ['Verdict moins sûr : {n} commerces seulement sont relevés ici. Vérifiez sur place.', 'Less certain verdict: only {n} businesses are listed here. Check on site.'], vdProv: ['Cette note est celle de toute la province, pas seulement de {l}.', 'This score covers the whole province, not only {l}.'],
+  vdNote: ['La note aide à réfléchir. Elle ne garantit pas un revenu.', 'The score helps you think. It does not guarantee income.'],
+  vdHab: ['{n} habitants', '{n} inhabitants'], vdHab0: ['Habitants non publiés', 'Population not published'], vdHabP: ['La province en compte {n}.', 'The province has {n}.'], vdHabV: ['Dans toute la ville de {v}', 'In the whole town of {v}'], vdH3: ['Beaucoup de clients possibles', 'Many potential customers'], vdH2: ['Un marché de taille moyenne', 'A medium-sized market'], vdH1: ['Un petit marché, donc peu de clients', 'A small market, so fewer customers'],
+  vdC0: ['Aucun concurrent relevé', 'No competitor listed'], vdC0p: ['Il peut en exister : regardez sur place.', 'Some may exist: look on site.'], vdC1: ['Peu de concurrents', 'Few competitors'], vdC2: ['Des concurrents déjà là', 'Competitors already here'], vdC3: ['Beaucoup de concurrents', 'Many competitors'], vdCx: ['Concurrents non relevés', 'Competitors not listed'], vdCxp: ['Comptez-les vous-même sur place.', 'Count them yourself on site.'],
+  vdRev: ['Revenir au verdict', 'Back to the verdict'],
+  vdF1: ['La note sur 100', 'The score out of 100'], vdF2: ['Les raisons du verdict', 'The reasons behind it'], vdF3: ['La comparaison avec une autre ville', 'The comparison with another town'], vdFb: ['Voir la note et les raisons', 'See the score and reasons'],
+  vdCmp: ['Comparer avec une autre ville', 'Compare with another town'], vdCmpQ: ['Comparer avec un autre lieu', 'Compare with another place'], vdFor: ['Avec le forfait', 'With the pass'], vdOu: ['ou', 'or'], vdAut: ['Autre lieu', 'Other place'], vdCh: ['Je compare…', 'Comparing…'],
+  vdG: ['Meilleur choix : {l}', 'Better choice: {l}'], vdGr: ['Le moins risqué : {l}', 'Less risky: {l}'], vdE: ['Les deux lieux ont la même note', 'Both places have the same score'], vdVoir: ['Voir le verdict : {l}', 'See the verdict: {l}'], vdNon: ['Cette activité n\'est pas notée à {l}.', 'This business is not scored in {l}.'], vdCle: ['Pour comparer, il faut le forfait ou l\'essai en cours.', 'Comparing needs the pass or an active trial.'],
+  vdL1: ['Note sur 100', 'Score out of 100'], vdL2: ['Habitants de la ville', 'Town population'], vdL3: ['Concurrents relevés', 'Competitors listed'], vdL4: ['Kilomètres par la route', 'Kilometres by road'], vdL0: ['Le signe ? veut dire : aucun chiffre relevé.', 'The ? sign means no figure was found.'], vdCP: ['Peu de commerces sont relevés dans au moins un des deux lieux : vérifiez sur place.', 'Few businesses are listed in at least one of these places: check on site.'],
+  vdPj: ['Mon projet', 'My project'], vdEt: ['Étape {n} sur 5', 'Step {n} of 5'], vdFin: ['Terminé', 'Done'], vdFait: ['Fait', 'Done'],
+  vdE3: ['Vérifier sur place', 'Check on site'], vdE3p: ['Comptez les concurrents, demandez les loyers et parlez à dix clients possibles.', 'Count competitors, ask about rents and talk to ten potential customers.'], vdE3l: ['Voir les commerces sur Google Maps', 'See businesses on Google Maps'], vdE3b: ['J\'ai vérifié', 'I have checked'],
+  vdE4: ['Créer l\'entreprise', 'Register the business'], vdE4p: ['Passez par le guichet numérique de l\'ANPI-Gabon et demandez le tarif en vigueur.', 'Use ANPI-Gabon\'s online desk and ask for the current fee.'], vdE4l: ['Ouvrir le site de l\'ANPI-Gabon', 'Open the ANPI-Gabon website'], vdE4b: ['C\'est fait', 'It is done'],
+  vdE5: ['Démarrer', 'Start'], vdE5p: ['Commencez petit, puis agrandissez quand les clients reviennent.', 'Start small, then grow when customers come back.'], vdE5l: ['Télécharger ma fiche en PDF', 'Download my page as PDF'], vdE5b: ['Je démarre', 'I am starting'], vdRec: ['Revenir à l\'étape d\'avant', 'Back one step']
+});
+let vdChoix = { s: '', de: '' }, vdAvec = '';
+const VD_IC = ['M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c.5-7 11.500-7 12 0M16 5.500a3 3 0 0 1 0 5.500M18 14c2 .700 3 2.500 3 6', 'M4 10v10h16V10M3 10l2-6h14l2 6M10 20v-6h4v6', 'M12 3l9 17H3zM12 10v4M12 17v.010'];
+const vdSvg = (d, c = '') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const vdNotees = f => (f.choix || []).filter(x => x.i != null && !(x.r && f.type === 'quartier'));
+/** l : le lieu du catalogue ; f : sa fiche complète, ou null ; a : son aperçu gratuit. */
+function poserVerdict(l, f, a) {
+  const page = document.querySelector('#vue .page-v'), feuille = page && page.querySelector('.f-page'), notees = f ? vdNotees(f) : [], libres = !f && a && a.verdicts || {};
+  const codes = (f ? notees.map(x => x.s) : Object.keys(libres)).sort((x, y) => nomSecteur(x).localeCompare(nomSecteur(y), langue ? 'en' : 'fr')); if (!page || !codes.length) return;
+  const de = rech.act || filtre; if (de && de !== vdChoix.de) vdChoix = { s: de, de };
+  const base = f ? [...notees].sort((x, y) => y.loc - x.loc || y.i - x.i)[0].s : [...codes].sort((x, y) => libres[y] - libres[x])[0];
+  let s = codes.includes(vdChoix.s) ? vdChoix.s : base, ouverte = 0, occupe = 0, avec = '';
+  const z = document.createElement('div'), fiche = x => notees.find(c => c.s === x), clos = `<span class="vd-clos">${LOQUET}</span>`;
+  z.className = 'vd'; z.innerHTML = `<section class="vd-f vd-0 on"><h3><button type="button" aria-expanded="true" aria-controls="vd-c0"><span id="vd-mi"></span><b id="vd-mn"></b></button></h3><div class="vd-c" id="vd-c0"><div><div class="vd-ver" aria-live="polite"><div class="vd-an"><svg viewBox="0 0 132 132" aria-hidden="true"><circle cx="66" cy="66" r="58"/>${f ? '<circle class="v" cx="66" cy="66" r="58" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/>' : ''}</svg><b>${f ? `<span id="vd-n" data-v="0">0</span><small>${t('vdSur')}</small>` : clos}</b></div><div id="vd-di"></div></div><div id="vd-ra" class="vd-ra"></div></div></div></section>
+  <section class="vd-f vd-1"><h3><button type="button" aria-expanded="false" aria-controls="vd-c1"><span>${t(l.t === 'quartier' ? 'vdCmpQ' : 'vdCmp')}</span>${f ? vdSvg('M5 15l7-7 7 7', 'vd-ch') : `<em>${LOQUET}${t('vdFor')}</em>`}</button></h3><div class="vd-c" id="vd-c1"><div>${f ? `<div class="vd-duo"><b>${esc(l.n)}</b><span>${t('vdOu')}</span><select id="vd-b" aria-label="${t('vdAut')}"></select></div><div id="vd-r" aria-live="polite"></div>` : ''}</div></div></section>
+  <section class="vd-f vd-2"><h3><button type="button" aria-expanded="false" aria-controls="vd-c2"><span>${t('vdPj')}</span><em id="vd-av"></em></button></h3><div class="vd-c" id="vd-c2"><div><ol class="vd-et" id="vd-et"></ol></div></div></section>`;
+  const c = document.createElement('select'); c.className = 'vd-act'; c.setAttribute('aria-label', t('vdAct')); c.innerHTML = codes.map(x => `<option value="${esc(x)}">${esc(nomSecteur(x))}</option>`).join(''); c.value = s;
+  page.querySelector('.f-tete:not(.f-avant)').append(c); feuille.before(z);
+  const fe = [...z.children], tetes = fe.map(x => x.querySelector('button')), corps = fe.map(x => x.querySelector('.vd-c'));
+  const payer = () => { const p = $('payer'); if (p) p.scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' }); };
+  const ouvrir = k => {
+    ouverte = k; fe.forEach((x, i) => { x.classList.toggle('on', i === k); corps[i].inert = i !== k; tetes[i].setAttribute('aria-expanded', i === k); }); tetes[0].tabIndex = k ? 0 : -1;
+    const y = z.getBoundingClientRect().top; if (y < 60) scrollTo({ top: scrollY + y - 120, behavior: ANIME ? 'smooth' : 'auto' });
+  };
+  const verdict = retard => {
+    const x = fiche(s), n = x && x.i, v = f ? niveauNote(n) : libres[s], nbt = (f || a).nb_total, peu = nbt < 40;
+    fe[0].dataset.v = v; $('vd-mi').textContent = t('vd' + v); $('vd-mn').textContent = f ? n : '';
+    $('vd-di').innerHTML = `<h3>${t('vd' + v)}</h3><p>${t(v === 3 && peu ? 'vd3v' : `vd${v}p`)}</p>`;
+    const sur = `<p class="vd-sur">${x && !x.loc ? t('vdProv', { l: esc(l.n) }) + ' ' : ''}${peu ? t('vdPeu', { n: nb(nbt) }) : t('vdNote')}</p>`;
+    if (f) {
+      const h = f.population, r = nb(f.rayon_m / 1000), relev = t('deja', { n: nb(x.nb), r });
+      const raisons = [h ? [t('vdHab', { n: nb(h) }), f.population_de && f.population_de !== f.nom ? t('vdHabV', { v: esc(f.population_de) }) : t(h >= 1e5 ? 'vdH3' : h >= 2e4 ? 'vdH2' : 'vdH1')] : [t('vdHab0'), t('vdHabP', { n: nb(f.province_population) })],
+        x.nb == null ? [t('vdCx'), t('vdCxp')] : x.nb ? [t(x.nb < 5 ? 'vdC1' : x.nb < 20 ? 'vdC2' : 'vdC3'), relev] : [t('vdC0'), t('vdC0p')], [t('chR'), esc(x.q[langue])]];
+      $('vd-ra').innerHTML = raisons.map((q, i) => `<div>${vdSvg(VD_IC[i])}<p><b>${q[0]}</b><span>${q[1]}</span></p></div>`).join('') + sur;
+    } else {
+      $('vd-ra').innerHTML = ['vdF1', 'vdF2', 'vdF3'].map(k => `<div>${LOQUET}<p><b>${t(k)}</b></p></div>`).join('') + `<button type="button" class="vd-bt" id="vd-tout">${t('vdFb')}</button>` + sur; $('vd-tout').onclick = payer;
+    }
+    animer($('vd-di'), [{ opacity: 0, transform: 'translateY(24px) scale(.96)' }, { opacity: 1, transform: 'none' }], 1200, retard + 150, POSE);
+    [...$('vd-ra').children].forEach((e, i) => animer(e, [{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], 1100, retard + 400 + i * 140, POSE));
+    const tour = () => { if (!z.isConnected || !f) return; z.querySelector('.v').style.strokeDashoffset = 100 - n; compter($('vd-n'), n, 1800); }; ANIME ? setTimeout(tour, retard) : tour();
+  };
+  /* --- Comparer --- */
+  const autres = () => {
+    const q = l.t === 'quartier', liste = cat.lieux.filter(x => x.id !== l.id && (x.t === 'ville' || q && x.c === l.c)), par = {};
+    liste.forEach(x => { (par[x.t === 'quartier' ? (lieu(l.c) || l).n : x.p] ||= []).push(x); });
+    const chef = liste.find(x => x.k && x.p === l.p && x.id !== l.c) || liste.find(x => x.k && x.p === (l.p === 'Estuaire' ? 'Ogooué-Maritime' : 'Estuaire')) || liste[0];
+    avec = liste.some(x => x.id === vdAvec) ? vdAvec : q && par[(lieu(l.c) || l).n] ? par[(lieu(l.c) || l).n][0].id : chef.id;
+    $('vd-b').innerHTML = Object.keys(par).sort((x, y) => (y === (lieu(l.c) || {}).n) - (x === (lieu(l.c) || {}).n) || x.localeCompare(y, 'fr')).map(p => `<optgroup label="${esc(p)}">${par[p].sort((x, y) => x.n.localeCompare(y.n, 'fr')).map(x => `<option value="${esc(x.id)}">${esc(x.n)}</option>`).join('')}</optgroup>`).join(''); $('vd-b').value = avec;
+  };
+  const chercher = async id => {
+    const g = fiches[id] || (lire('fiches') || {})[id]; if (g) return g;
+    const { data, error } = await sb.rpc('acceder_lieu', { p_lieu: id, p_appareil: APPAREIL }); if (error) throw error;
+    if (!data.fiche) return null; fiches[id] = data.fiche; if (data.forfait) noterForfait(data.forfait); return data.fiche;
+  };
+  const comparer = async retard => {
+    const r = $('vd-r'), id = avec, l2 = lieu(id), moi = r._j = (r._j || 0) + 1; if (!r.children.length) r.innerHTML = `<p class="vd-sur">${t('vdCh')}</p>`;
+    let g = null, err = null; try { [g] = await Promise.all([chercher(id), new Promise(ok => setTimeout(ok, ANIME ? retard : 0))]); } catch (e) { err = e; }
+    if (moi !== r._j || !r.isConnected) return;
+    if (err) { r.innerHTML = erreurReprise(err, 'vd-rep'); $('vd-rep').onclick = () => comparer(0); return; }
+    if (!g) { r.innerHTML = `<p class="vd-sur">${t('vdCle')}</p><a class="vd-bt" href="#forfaits">${t('fVoir')}</a>`; return; }
+    const x = fiche(s), y = vdNotees(g).find(q => q.s === s), voir = `<button type="button" class="vd-bt" id="vd-aller">${t('vdVoir', { l: esc(l2.n) })}</button>`, aller = () => { $('vd-aller').onclick = () => { vdAvec = l.id; location.hash = 'lieu=' + id; }; };
+    if (!y) { r.innerHTML = `<h4>${t('vdNon', { l: esc(l2.n) })}</h4>${voir}`; return aller(); }
+    const km = o => { const q = parRoute(o.id) || o.c && parRoute(o.c); return q ? q.km : null; }, m = Math.max(x.i, y.i), gagne = x.i >= y.i ? l : l2;
+    const lignes = [['vdL1', x.i, y.i], ['vdL2', f.population, g.population], ['vdL3', x.nb, y.nb], ['vdL4', km(l), km(l2)]].filter(q => q[1] != null || q[2] != null), vide = lignes.some(q => q[1] == null || q[2] == null);
+    r.innerHTML = `<h4>${x.i === y.i ? t('vdE') : t(m < 45 ? 'vdGr' : 'vdG', { l: esc(gagne.n) })}</h4>${voir}${lignes.map(q => `<div class="vd-li"><p>${t(q[0])}</p><div>${[1, 2].map(k => `<b>${q[k] == null ? '?' : ANIME ? 0 : nb(Math.round(q[k]))}</b><u><i></i></u>`).join('')}</div></div>`).join('')}<p class="vd-sur">${Math.min(f.nb_total, g.nb_total) < 40 ? t('vdCP') + ' ' : ''}${vide ? t('vdL0') : ''}</p>`; aller();
+    animer(r.querySelector('h4'), [{ opacity: 0, transform: 'translateY(20px)' }, { opacity: 1, transform: 'none' }], 1100, 0, POSE); void r.offsetWidth;
+    [...r.querySelectorAll('.vd-li')].forEach((e, i) => { const q = lignes[i], h = Math.max(q[1] || 0, q[2] || 0) || 1, b = e.querySelectorAll('b'), t2 = e.querySelectorAll('i'); [1, 2].forEach(k => { if (q[k] == null) return; compter(b[k - 1], Math.round(q[k]), 1500); t2[k - 1].style.width = q[k] / h * 100 + '%'; }); });
+  };
+  /* --- Mon projet : les étapes cochées restent sur le téléphone --- */
+  const cle = () => l.id + '|' + s, fait = () => Math.min(5, Math.max(2, (lire('projet') || {})[cle()] || 2));
+  const projet = () => {
+    const n = fait(), x = fiche(s), et = [[nomSecteur(s)], [l.n], [t('vdE3'), t('vdE3p'), [recherche(`${nomSecteur(s)} ${l.n} ${l.c && lieu(l.c) ? lieu(l.c).n + ' ' : ''}Gabon`), 'vdE3l'], 'vdE3b'], [t('vdE4'), (x && x.l ? x.l[langue] + ' ' : '') + t('vdE4p'), ['https://investingabon.ga', 'vdE4l'], 'vdE4b'], [t('vdE5'), t('vdE5p'), f ? ['', 'vdE5l'] : null, 'vdE5b']], o = $('vd-et');
+    $('vd-av').textContent = n > 4 ? t('vdFin') : t('vdEt', { n: n + 1 }); o.style.setProperty('--f', Math.min(1, n / 4));
+    if (!o.children.length) o.innerHTML = et.map(() => '<li><div class="vd-n"></div><div><h4></h4><div class="vd-dt"><div></div></div></div></li>').join('');
+    [...o.children].forEach((li, i) => {
+      const e = et[i], d = li.querySelector('.vd-dt>div'); li.className = i < n ? 'ok' : i === n ? 'la' : ''; li.querySelector('h4').textContent = e[0]; d.inert = i !== n;
+      d.innerHTML = e[1] ? `<p>${esc(e[1])}</p>${e[2] ? e[2][0] ? `<a class="lien" target="_blank" rel="noopener" href="${esc(e[2][0])}">${t(e[2][1])}</a>` : `<button type="button" class="lien" data-pdf>${t(e[2][1])}</button>` : ''}<button type="button" class="btn btn-primary" data-suite>${t(e[3])}</button>` : '';
+      li.querySelector('.vd-n').innerHTML = i < n ? `<svg viewBox="0 0 24 24" role="img" aria-label="${t('vdFait')}"><path d="M5 13l5 5 9-11"/></svg>` : i + 1;
+    });
+    let b = $('vd-rec'); if (n > 2 && !b) { b = document.createElement('button'); b.type = 'button'; b.id = 'vd-rec'; b.className = 'lien'; b.textContent = t('vdRec'); b.onclick = () => noter(fait() - 1); o.after(b); } if (b && n <= 2) b.remove();
+  };
+  const noter = n => { const g = lire('projet') || {}; g[cle()] = n; garder('projet', g); projet(); if (n > 2) animer($('vd-et').children[n - 1].firstElementChild, [{ transform: 'scale(.7)' }, { transform: 'scale(1.12)' }, { transform: 'none' }], 900, 0, POSE); };
+  $('vd-et').onclick = e => { if (e.target.closest('[data-suite]')) noter(fait() + 1); else if (e.target.closest('[data-pdf]')) $('b-pdf').click(); };
+  tetes.forEach((b, i) => { b.onclick = () => {
+    if (performance.now() < occupe) return; if (i === 1 && !f) return payer(); occupe = performance.now() + (ANIME ? 700 : 0);
+    const k = ouverte === i ? 0 : i; if (k === ouverte) return; ouvrir(k); if (k === 1) { autres(); comparer(500); } if (k === 2) projet(); if (k === 0) tetes[0].blur();
+  }; });
+  c.onchange = () => { s = c.value; vdChoix = { s, de }; projet(); if (ouverte === 1) { verdict(0); comparer(0); } else { ouvrir(0); verdict(80); } };
+  if (f) $('vd-b').onchange = e => { avec = vdAvec = e.target.value; comparer(0); };
+  ouvrir(0); projet();
+  const deja = performance.now() - pageLe < 2600; if (deja) { fe.forEach((x, i) => animer(x, [{ transform: `translateY(${innerHeight}px)` }, { transform: 'none' }], 1450, 100 + i * 160, POSE)); animer(c, [{ opacity: 0 }, { opacity: 1 }], 900, 1000); }
+  verdict(ANIME && deja ? 900 : 100);
+}
 function vueFiche(f, tete, local) {
   const r = f.rayon_m / 1000, abs = f.potentiels.filter(x => !x.nb), v = f.type === 'quartier';
   const peu = f.nb_total < 40, ville = f.commune || f.nom, chez = x => recherche(nomSecteur(x.s) + ' ' + (f.type === 'quartier' ? f.nom + ' ' : '') + ville + ' Gabon');
@@ -1326,7 +1438,7 @@ function vueFiche(f, tete, local) {
   ${f.signaux.length ? `<h3 class="sec">${t('sigT')}</h3>${f.signaux.map(s => `<div class="secteur"><div class="tete"><b>${esc(s.zone)}</b><span class="niveau">${esc(nomSecteur(s.secteur))}</span></div><p>${esc(s.signal)}</p><small>${t('source')} : ${esc(s.source || '—')}</small>${s.prix ? `<div class="zone-price">${nb(s.prix)} FCFA/m²</div><small>${t('source')} : ${esc(s.prix_source || '—')}${s.prix_date ? ' · ' + dateFr(s.prix_date) : ''}</small>` : ''}</div>`).join('')}` : ''}
   <h3 class="sec">${t('contT')}</h3>${contacts(f)}
   <p style="margin-top:26px"><button type="button" class="btn btn-primary large" id="b-pdf">${ic('bas')}<span>${t('pdf')}</span></button></p><p class="aide">${t('avert')}</p>`);
-  $('b-pdf').onclick = () => creerPdf(f); brancherChoix(f); parties(f);
+  $('b-pdf').onclick = () => creerPdf(f); brancherChoix(f); parties(f); poserVerdict(lieu(f.id), f, null);
   tracer(f);
 }
 const dateFr = d => new Date(d + 'T00:00:00').toLocaleDateString(langue ? 'en-GB' : 'fr-FR');
@@ -1466,13 +1578,12 @@ async function ouvrirForfaits() {
 /* Aperçu gratuit d'un lieu : le serveur n'envoie que des quantités, jamais les réponses. */
 const LOQUET = '<svg class="ic loq" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
 function blocApercu(a, l, o) {
-  const niv = niveauLieuTous(l), r = nb(a.rayon_m / 1000);
+  const r = nb(a.rayon_m / 1000);
   const libre = (b, s, plus = '') => `<div class="kpi${plus}"><b>${b}</b><span>${s}</span></div>`;
   const clos = (n, s, vide) => `<div class="kpi clos${vide ? ' vide-k' : ''}">${vide ? '' : LOQUET}<b>${n}</b><span>${s}</span></div>`;
   return `<figure class="vue-sat" id="vue-sat"><img alt="${t('apImg', { l: esc(l.n) })}" width="1024" height="560" hidden></figure>
-  <h3 class="sec">${t('apG')}</h3><div class="tuiles">
+  <h3 class="sec">${t('apG')}</h3><div class="tuiles t3">
   ${libre(a.population ? nb(a.population) : t('nonPub'), a.population ? t('apHab', { v: esc(a.population_de) }) : t('apHabN'))}
-  ${libre(`<i></i>${t('niv' + niv)}`, t('apNiv'), ' niv n' + niv)}
   ${libre(nb(a.nb_total), t('apCom', { r }))}
   ${libre(nb(a.province_population), t('popProv'))}</div>
   ${a.nb_total < 40 ? `<div class="avis">${t('apPeu')}</div>` : ''}
@@ -1517,7 +1628,7 @@ function vueForfaits(v, tete, l, a) {
   const apercu = l && a;
   if (cat.invite) {
     poser(`${apercu ? `${tete}<h2 class="titre">${esc(l.n)}</h2><p class="sous">${l.c && lieu(l.c) ? esc(lieu(l.c).n) + ' · ' : ''}${esc(l.p)}</p>${blocApercu(a, l, choix)}<h2 class="titre" id="payer">${t('esFinT')}</h2>` : titre(t('esFinT'))}<p class="sous">${t('esFinP', { p: nb(choix.prix), m: minutesTexte(choix.minutes) })}</p><button type="button" class="btn btn-primary large" id="b-cree">${t('esCree')}</button>`);
-    $('b-cree').onclick = versCompte; if (apercu) { photoApercu(l); $('b-tout').onclick = () => $('payer').scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' }); } return;
+    $('b-cree').onclick = versCompte; if (apercu) { photoApercu(l); poserVerdict(l, null, a); $('b-tout').onclick = () => $('payer').scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' }); } return;
   }
   poser(`${apercu ? `${tete}<h2 class="titre">${esc(l.n)}</h2><p class="sous">${l.c && lieu(l.c) ? esc(lieu(l.c).n) + ' · ' : ''}${esc(l.p)}</p>${blocApercu(a, l, choix)}<h2 class="titre" id="payer">${t(seule ? 'fT1' : 'fT')}</h2>` : titre(t(seule ? 'fT1' : 'fT'))}<p class="sous">${seule ? t('fP1', { p: nb(choix.prix), m: minutesTexte(choix.minutes) }) : t('fP')}</p>${v.refuse ? `<div class="avis">${t('payRefus')}</div>` : ''}
   <form class="carte" id="f-pay" novalidate><ol class="pas" aria-label="${t('pas2')}">${[1, 2, 3].map(n => `<li data-pas="${n}">${t('pas' + n)}</li>`).join('')}</ol>
@@ -1526,7 +1637,7 @@ function vueForfaits(v, tete, l, a) {
     <div class="pas-z form" id="pas-3" hidden><h3 tabindex="-1">${t('paConf')}</h3><div class="field"><label for="p-tel">${t('payTel')}</label><input id="p-tel" type="tel" autocomplete="tel" value="${cat.telephone ? esc(telLisible(cat.telephone)) : ''}" required></div><div class="field"><label for="p-ref">${t('payRef')}</label><input id="p-ref" autocapitalize="characters" autocomplete="off"><p class="aide">${t('payRefA')}</p></div>
     <button class="btn btn-achat" id="b-pay">${t('paySend')}</button><p class="erreur" id="err" role="alert"></p><button type="button" class="btn btn-secondary" data-vers="2">${t('paPrec')}</button></div></form>
   ${ex && (!l || l.id !== ex.id) ? `<p class="aide" style="margin:18px 0 8px">${t('fEx', { l: esc(ex.n) })}</p><button type="button" class="btn btn-secondary large" data-lieu="${esc(ex.id)}">${t('fExB', { l: esc(ex.n) })}</button>` : ''}`);
-  if (apercu) { photoApercu(l); $('b-tout').onclick = () => $('payer').scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' }); }
+  if (apercu) { photoApercu(l); poserVerdict(l, null, a); $('b-tout').onclick = () => $('payer').scrollIntoView({ behavior: ANIME ? 'smooth' : 'auto', block: 'start' }); }
   document.querySelectorAll('[data-offre]').forEach(b => { b.onclick = () => { choix = v.offres.find(o => o.code === b.dataset.offre); vueForfaits.choix = choix.code; document.querySelectorAll('[data-offre]').forEach(x => x.setAttribute('aria-pressed', x === b)); resumer(); }; });
   function resumer() {
     $('p-1').textContent = t('paEnv', { p: nb(choix.prix) });
