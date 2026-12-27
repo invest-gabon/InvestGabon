@@ -866,3 +866,8 @@ a.puce{display:inline-flex;align-items:center;text-decoration:none;color:var(--i
 .volets~.suite>summary{min-height:48px;padding:12px 0;}
 .cou .cou-p{padding:0;display:block;}
 .onglets button{white-space:nowrap;}@media(max-width:380px){.onglets[style*="5"] button{font-size:11.5px;letter-spacing:-.01em;padding-left:0;padding-right:0;}}
+.inf-b{margin-top:26px;}.inf-b>h3{margin:0 0 6px;font:700 24px/1.1 'Space Grotesk',sans-serif;letter-spacing:-.02em;}.inf-b>.btn{margin-top:4px;}
+.aussi{margin:2px 0 0;}.aussi>summary{min-height:44px;padding:10px 0;font-size:15px;}.aussi ul{margin:0;padding:0;list-style:none;}.aussi li{padding:6px 0;border-top:1px solid var(--line);}.aussi li a{min-height:32px;}
+.seul .genre:not(.ap){display:none;}
+#genres{gap:6px;}#genres .puce{padding-left:12px;padding-right:12px;}.info .suite>summary,.info [data-masquer],#l-infos>.suite>summary{min-height:44px;padding:10px 0;}
+@media(max-width:380px){#genres{gap:5px;}#genres .puce{padding-left:9px;padding-right:9px;font-size:15px;}}

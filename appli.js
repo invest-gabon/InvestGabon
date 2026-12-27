@@ -1,6 +1,6 @@
 'use strict';
 /* Invest Gabon — application. Nouvelle version : changer APP_VERSION ici, version.json et service-worker.js */
-const APP_VERSION = '5.0.0';
+const APP_VERSION = '5.1.0';
 const URL_SB = 'https://aeekehstialdzevoetny.supabase.co', CLE_SB = 'sb_publishable_Ve64dXXJ09WcT_jLBwLvHQ_7vUsPg1f';
 const sb = window.supabase ? window.supabase.createClient(URL_SB, CLE_SB) : null;
 const $ = id => document.getElementById(id);
@@ -35,7 +35,8 @@ const T = {
   lancement: ['Période de lancement : la consultation est gratuite.', 'Launch period: access is free.'],
   infos: ['Infos', 'News'], infT: ['Infos et opportunités', 'News and opportunities'], infP: ['Sites officiels, télévisions et presse du Gabon, lus automatiquement tous les quarts d\'heure. Touchez une info pour lire la page d\'origine.', 'Official websites, TV channels and press of Gabon, read automatically every 15 minutes. Tap an item to read the original page.'], infA: ['Nouvelle information', 'New item'], infA2: ['{n} nouvelles informations', '{n} new items'], infV: ['Voir', 'View'], yactualite: ['Vie du pays', 'Country news'],
   infB: ['Chercher les nouveautés', 'Check for updates'], infC: ['Lecture des sites officiels…', 'Reading official websites…'], infL: ['Sites lus le {d}', 'Websites read on {d}'], infN: ['{n} nouvelle(s) information(s) trouvée(s).', '{n} new item(s) found.'], inf0: ['Rien de nouveau depuis la dernière lecture.', 'Nothing new since the last check.'], infKo: ['Les sites n\'ont pas pu être lus. Réessayez dans un instant.', 'The websites could not be read. Try again in a moment.'],
-  yTout: ['Tout', 'All'], yterrain: ['Terrains et prix', 'Land and prices'], yappel: ['Appels d\'offres', 'Tenders'], yprojet: ['Projets', 'Projects'], yeconomie: ['Économie', 'Economy'], infVide: ['Aucune information pour ce choix.', 'Nothing for this choice.'], nouveau: ['Nouveau', 'New'], officielS: ['Site officiel', 'Official website'], presse: ['Presse', 'Press'], avantLe: ['Répondre avant le {d}', 'Reply before {d}'], prixCite: ['Prix cité : {p} FCFA/m²', 'Price quoted: {p} FCFA/m²'], toutesProv: ['Tout le pays', 'Whole country'], provL: ['Province', 'Province'], sourcesT: ['Sites consultés', 'Websites consulted'], sNon: ['ne répond pas en ce moment', 'not responding right now'],
+  infOu: ['Où voulez-vous investir ?', 'Where do you want to invest?'], infTte: ['{p} : toute la province', '{p}: whole province'], infPr: ['Province : {p}', 'Province: {p}'], infPays: ['Dans tout le Gabon', 'Across Gabon'], infEco: ['Économie locale', 'Local economy'], infRien: ['Rien de récent pour {l}.', 'Nothing recent for {l}.'], infVoir: ['Quoi lancer à {l} ?', 'What to launch in {l}?'], infAu: ['Aussi dans {n} autres sources', 'Also in {n} other sources'], infAu1: ['Aussi dans 1 autre source', 'Also in 1 other source'], infReste: ['Autres nouvelles ({n})', 'Other news ({n})'],
+  yTout: ['Tout', 'All'], yterrain: ['Terrains', 'Land'], yappel: ['Appels d\'offres', 'Tenders'], yprojet: ['Projets', 'Projects'], yeconomie: ['Économie', 'Economy'], infVide: ['Aucune information pour ce choix.', 'Nothing for this choice.'], nouveau: ['Nouveau', 'New'], officielS: ['Site officiel', 'Official website'], presse: ['Presse', 'Press'], avantLe: ['Répondre avant le {d}', 'Reply before {d}'], prixCite: ['Prix cité : {p} FCFA/m²', 'Price quoted: {p} FCFA/m²'], toutesProv: ['Tout le pays', 'Whole country'], provL: ['Province', 'Province'], sourcesT: ['Sites consultés', 'Websites consulted'], sNon: ['ne répond pas en ce moment', 'not responding right now'],
   secT: ["Secteurs d'activité", 'Business sectors'], secP: ['Classés selon leur dynamique récente au Gabon, avec la source et la date.', 'Ranked by recent momentum in Gabon, with source and date.'], n5: ['Très porteur', 'Very strong'], n4: ['Porteur', 'Strong'], n3: ['Stable', 'Steady'], n2: ['En ralentissement', 'Slowing'], n1: ['En recul', 'Declining'], source: ['Source', 'Source'],
   mesVide: ['Vous n\'avez encore ouvert aucun lieu. Choisissez une ville dans Explorer.', 'You have not opened any place yet. Choose a town in Explore.'],
   retour: ['Retour', 'Back'], chargement: ['Chargement…', 'Loading…'], horsLigne: ['Sans réseau : données enregistrées sur ce téléphone.', 'Offline: data saved on this phone.'],
@@ -550,7 +551,8 @@ function vueExplorer(entre) {
   poser(`${note()}<h2 class="titre grand">${t('acQ')}</h2><div class="piles">${cat.cles ? carteP('m', '#choix/act', t('ac1'), t('ac1p')) : ''}${carteP('f', '#choix/ville', t('ac2'), t('ac2p'))}${carteP('d', '#tout/carte', t('ac3'), t('ac3p'))}</div>`, entre);
   if (entre || venu && venu.page) { document.querySelectorAll('.carte-p').forEach((c, i) => { animer(c, [{ transform: `translateY(${innerHeight}px)` }, { transform: 'none' }], 1700, (venu ? 350 : 150) + i * 220, POSE); lointain(c, 3, 0); }); if (venu) animer($('vue').querySelector('.titre'), [{ opacity: 0, transform: 'translateY(-30px)' }, { opacity: 1, transform: 'none' }], 1100, 800, POSE); }
 }
-const retourEn = (h = '') => { $('b-retour').onclick = () => { onglet = 'explorer'; history.length > 1 ? history.back() : location.hash = h; }; };
+let venuInfos = '';
+const retourEn = (h = '') => { $('b-retour').onclick = () => { onglet = venuInfos && location.hash === venuInfos ? 'infos' : 'explorer'; venuInfos = ''; history.length > 1 ? history.back() : location.hash = h; }; };
 const boutonRetour = () => `<button type="button" class="retour" id="b-retour">${ic('gauche')}${t('retour')}</button>`;
 /* ===================== UN SEUL CHEMIN ===================== */
 /* #choix/act → #choix/act/<activité> : les lieux rangés par couleur. #choix/ville → #choix/ville/<lieu> : les activités rangées par couleur. */
@@ -836,11 +838,47 @@ function voletSecteurs(entre) {
   poser(`<h2 class="titre">${t('infos')}</h2><p class="sous">${t('infSs')}</p>${voletsInfos()}${secteurs.slice(0, 5).map(ligne).join('')}<details class="suite"><summary class="lien">${t('infSp')}</summary>${secteurs.slice(5).map(ligne).join('')}</details>`, entre); brancherVolets();
 }
 /* ---- Infos relevées sur les sites officiels ---- */
-let infosNeuves = [], infos = lire('infos'), infoVue = +(lire('infoVue') || 0), infoAvant = infoVue, infoType = '', infoProv = '', releve = false;
-const nbNouv = () => infos ? infos.infos.filter(x => +new Date(x.v) > infoVue).length : 0;
+let infosNeuves = [], infos = lire('infos'), infoVue = +(lire('infoVue') || 0), infoAvant = infoVue, infoType = '', infoOu = lire('infoOu') || '', releve = false;
+/* ---- Tri des infos : une seule carte par sujet, et seulement ce qui sert à investir ---- */
+/* Écartées de la liste principale : la vie politique et sociale, les coupures, les visites protocolaires. Elles restent dans « Autres nouvelles ». */
+const INFO_HORS = /violations|dialogue social|arbitrage|mediateur|sabotage|interruption d.eau|prives? d.eau|anciens agents|sciences sociales|insalubrite|levee des couleurs|visite de terrain|agasa|elus locaux|merite d.etre racontee|ferie|paralysie|vandalisme|personnel naviguant|fixe le cap|culture de l.epargne|chantiers de l.ustm|aider les menages|ministre de l.enseignement/;
+const INFO_VIDES = new Set('gabon gabonais gabonaise gabonaises national nationale gouvernement ministre ministere president presidentiel presidentielle republique chef etat oligui nguema brice clotaire projet projets travaux chantier chantiers nouveau nouvelle nouveaux nouvelles pour dans avec sans vers plus moins entre apres avant leur leurs cette ces des les une aux sur par est sont ses son qui que dont fait place mise met mettre lance lancent lancer lancement inaugure inauguree inauguration inaugurera officiellement economie economique economiques secteur filiere developpement production produit local locale locaux pays milliards millions milliard fcfa francs premier premiers premiere annonce annonces annoncee annonces renforcer accelerer accelere service services point mercredi janvier fevrier mars avril mai juin juillet aout septembre octobre novembre decembre province provinciale ville urbain urbaine urbaines visite visiter grand grande transport transports energie agriculture agricole commerce infrastructures routieres formation emploi emplois emplois societe tourisme investissement investissements prive souverainete alimentaire strategie strategique strategic horizon rapport programme rehabilitation logement logements infrastructure innovation cooperation annees jours amenagement accord cadre moderne modernes officielle prix cout couts reduire acces'.split(' '));
+const INFO_MEMES = [[/kingu[a-z]*|hydroelectrique|barrage/, 'kinguele'], [/poulets?|poussins?|avicoles?|aviculture|poufa/, 'poulet'], [/petrolier[es]*|petrole/, 'petrole'], [/onef|observatoire/, 'onef'], [/foire|forum/, 'foire'], [/parcelles?|foncier|fonciere|fonciers/, 'parcelle'], [/marches?/, 'marche'], [/compteurs?/, 'compteur'], [/bancaires?/, 'bancaire'], [/voiries?|voies|routes/, 'voirie'], [/construction/, 'construction'], [/touristique/, 'destination'], [/sni/, 'sni'], [/pncd/, 'pncd'], [/fmct/, 'fmct'], [/taxi|taxis/, 'taxi'], [/cnt|bus/, 'cnt']];
+const infoNet = s => sansAccent(s).replace(/koula-moutou/g, 'koulamoutou').replace(/lastourville/g, 'lastoursville').replace(/(\d) (?=\d{3}\b)/g, '$1').replace(/(\d),(\d)/g, '$1v$2').replace(/[’']/g, ' ');
+function infoMots(x, lieuxNoms) {
+  const m = new Set(); for (let w of infoNet(x.t).split(/[^a-z0-9]+/)) { if (lieuxNoms.has(w)) continue; const r = INFO_MEMES.find(r => new RegExp('^(?:' + r[0].source + ')$').test(w)); if (r) { m.add(r[1]); continue; } if (/^\d+$/.test(w) ? w.length < 3 || /^20\d\d$/.test(w) || /^0+$/.test(w) : w.length < 4 || INFO_VIDES.has(w)) continue; m.add(w.length > 5 ? w.replace(/s$/, '') : w); } return m;
+}
+/** Range les informations par sujet. Chaque sujet : l'article le plus utile, les autres sources, les villes et la province citées. */
+function sujetsInfos(liste, lieux) {
+  const villes = lieux.filter(l => l.t === 'ville').map(l => ({ n: l.n, p: l.p, r: new RegExp('(^|[^a-z])' + infoNet(l.n).replace(/[- ]/g, '[- ]?') + '($|[^a-z])') }));
+  const noms = new Set(lieux.flatMap(l => (l.t === 'ville' ? infoNet(l.n) + ' ' : '') + infoNet(l.p)).join(' ').split(/[- ]/).filter(w => w.length > 3));
+  const propres = x => new Set((x.t.replace(/(^|[:.!?«–/]\s*)\S+/g, '$1').match(/(^|[\s’'-])\p{Lu}\p{Ll}[\p{L}-]{4,}/gu) || []).map(w => infoNet(w).replace(/^[\s-]+/, '').replace(/s$/, '')));
+  const l = liste.map(x => { const s = infoNet(x.t), v = villes.filter(z => z.r.test(s) && (!x.p || z.p === x.p)); return { x, s, v: v.map(z => z.n), p: x.p || (new Set(v.map(z => z.p)).size === 1 ? v[0].p : null), m: infoMots(x, noms), n: propres(x), j: +new Date(x.d) / 864e5 }; });
+  const nb = {}; l.forEach(a => a.m.forEach(w => { nb[w] = (nb[w] || 0) + 1; })); const poids = w => 1 / Math.sqrt(1 + (nb[w] || 1) / 6);
+  const proches = (a, b) => {
+    if (a.x.y === 'appel' || b.x.y === 'appel' || a.x.e || b.x.e) return 0;
+    if (a.p && b.p && a.p !== b.p || Math.abs(a.j - b.j) > 14 || a.x.x && b.x.x && a.x.x !== b.x.x) return 0; if (a.v.length && b.v.length && !a.v.some(z => b.v.includes(z))) return 0;
+    let c = 0, k = 0, ta = 0, tb = 0; a.m.forEach(w => { const p = poids(w); ta += p; if (b.m.has(w)) { c += p; k++; } }); b.m.forEach(w => { tb += poids(w); }); const s = c / Math.min(ta, tb);
+    if (['kinguele', 'onef', 'compteur'].some(w => a.m.has(w) && b.m.has(w))) return 2; if (a.m.has('poulet') && b.m.has('poulet') && !a.p === !b.p) return 2;
+    if ([...a.m].some(w => b.m.has(w) && nb[w] < 7 && a.n.has(w) && b.n.has(w))) return Math.max(s, .5);
+    return s >= .3 && (k > 1 || k && a.v.length && b.v.length) ? s : 0;
+  };
+  const g = [];
+  l.sort((a, b) => a.j - b.j).forEach(a => { let m = null, q = 0; g.forEach(z => { const s = Math.max(...z.l.map(b => proches(a, b))); if (s > q && a.j - z.l[0].j < 21 && z.l.every(b => !(a.p && b.p && a.p !== b.p))) { q = s; m = z; } }); m ? m.l.push(a) : g.push({ l: [a] }); });
+  const jour0 = Date.now() / 864e5;
+  return g.map(z => {
+    const bons = z.l.filter(a => a.x.y !== 'actualite' && !INFO_HORS.test(a.s)), utile = bons.length > 0, c = (utile ? bons : z.l).slice().sort((a, b) => !!b.x.x - !!a.x.x || b.x.o - a.x.o || b.j - a.j), t0 = c[0].x, u = z.l.map(a => a.x);
+    const s = { x: t0, id: t0.id, ids: u.map(x => x.id), utile, p: (z.l.find(a => a.p) || {}).p || null, v: [...new Set(z.l.flatMap(a => a.v))], y: t0.x || c.some(a => a.x.y === 'terrain') ? 'terrain' : t0.y === 'appel' ? 'projet' : t0.y, vu: Math.min(...u.map(x => +new Date(x.v))), d: Math.max(...z.l.map(a => a.j)) };
+    s.src = []; u.slice().sort((a, b) => b.o - a.o || new Date(b.d) - new Date(a.d)).forEach(x => { if (x.id !== t0.id && x.s !== t0.s && !s.src.some(k => k.s === x.s)) s.src.push(x); });
+    s.note = (t0.x ? 8 : 0) + (t0.e || t0.y === 'appel' ? 6 : 0) + (s.y === 'terrain' ? 2 : 0) + Math.min(s.src.length, 4) + (/\d/.test(t0.t) ? 1 : 0) + (s.p ? 1.5 : 0) - (jour0 - s.d) / 7; return s;
+  }).sort((a, b) => b.note - a.note);
+}
+let sujetsDe = null, sujetsL = [];
+const sujets = () => { if (!infos || !cat) return []; if (sujetsDe !== infos) { sujetsL = sujetsInfos(infos.infos, cat.lieux); sujetsDe = infos; } return sujetsL; };
+const nbNouv = () => !infoVue ? 0 : sujets().filter(s => s.utile && s.vu > infoVue).length;
 const jour = d => new Date(d).toLocaleDateString(langue ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Africa/Libreville' });
 const heure = d => new Date(d).toLocaleString(langue ? 'en-GB' : 'fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Africa/Libreville' });
-async function chargerInfos() { const { data, error } = await sb.rpc('infos'); if (error) throw error; const avant = infos && new Set(infos.infos.map(x => x.id)); infos = data; garder('infos', infos); infosNeuves = avant ? infos.infos.filter(x => !avant.has(x.id) && Date.now() - new Date(x.d) < 7 * 864e5) : []; return infosNeuves.length; }
+async function chargerInfos() { const { data, error } = await sb.rpc('infos'); if (error) throw error; const avant = infos && new Set(infos.infos.map(x => x.id)); infos = data; garder('infos', infos); infosNeuves = avant ? sujets().filter(s => s.utile && s.ids.every(i => !avant.has(i)) && Date.now() / 864e5 - s.d < 7).map(s => s.x) : []; return infosNeuves.length; }
 /** À chaque connexion et sur demande : le serveur relit les sites (une fois par quart d'heure au plus), puis l'appli recharge la liste. */
 async function releverInfos(demande) {
   if (releve || !sb || !session) return; releve = true; majInfos();
@@ -864,7 +902,7 @@ function annoncerInfos() {
   fermerAnnonce();
   document.body.insertAdjacentHTML('beforeend', `<aside id="annonce" role="status"><button type="button" class="voir"><small>${ic('infos')}${n > 1 ? t('infA2', { n }) : t('infA')} · ${esc(x.s)}</small><b>${esc(x.t)}</b></button><button type="button" class="fermer" aria-label="${t('fermer')}">×</button></aside>`);
   const a = $('annonce'); a.querySelector('.fermer').onclick = fermerAnnonce;
-  a.querySelector('.voir').onclick = () => { fermerAnnonce(); infoType = ''; infoProv = ''; infoVolet = 0; onglet = 'infos'; scrollTo(0, 0); if (location.hash) location.hash = ''; else afficher(); };
+  a.querySelector('.voir').onclick = () => { fermerAnnonce(); infoType = ''; infoVolet = 0; onglet = 'infos'; scrollTo(0, 0); if (location.hash) location.hash = ''; else afficher(); };
 }
 function fermerAnnonce() { const a = $('annonce'); if (a) a.remove(); }
 /** Tant que l'appli est ouverte : on regarde toutes les 5 minutes, et au retour dans l'appli, si le serveur a trouvé du nouveau. */
@@ -877,28 +915,41 @@ setInterval(veillerInfos, 300000);
 document.addEventListener('visibilitychange', veillerInfos);
 function majPastille() { const b = document.querySelector('[data-onglet=infos]'); if (!b) return; const p = b.querySelector('.pastille'), n = nbNouv(); if (p) p.remove(); if (n) b.insertAdjacentHTML('beforeend', `<em class="pastille">${n > 9 ? '9+' : n}</em>`); }
 function majInfos() { const b = $('b-infos'); if (!b) return; b.disabled = releve; b.textContent = t(releve ? 'infC' : 'infB'); }
-function carteInfo(x) {
-  return `<article class="info"><div class="tete"><span class="genre">${t('y' + x.y)}</span>${+new Date(x.v) > infoAvant ? `<span class="neuf">${t('nouveau')}</span>` : ''}</div><a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.x ? `<p class="prixc">${t('prixCite', { p: nb(x.x) })}</p>` : ''}${x.e ? `<p class="prixc">${t('avantLe', { d: jour(x.e) })}</p>` : ''}<small>${esc(x.s)} · ${t(x.o ? 'officielS' : 'presse')} · ${jour(x.d)}${x.p ? ' · ' + esc(x.p) : ''}</small>${cat.admin ? `<button type="button" class="lien" data-masquer="${x.id}">Masquer</button>` : ''}</article>`;
+function carteInfo(s) {
+  const x = s.x, ou = s.v.length ? s.v.slice(0, 3).join(', ') : s.p || t('toutesProv');
+  return `<article class="info"><div class="tete"><span class="genre${x.y === 'appel' ? ' ap' : ''}">${t('y' + (x.y === 'appel' ? 'appel' : s.y))}</span>${infoAvant && s.vu > infoAvant ? `<span class="neuf">${t('nouveau')}</span>` : ''}</div><a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(x.t)}</a>${x.x ? `<p class="prixc">${t('prixCite', { p: nb(x.x) })}</p>` : ''}${x.e ? `<p class="prixc">${t('avantLe', { d: jour(x.e) })}</p>` : ''}<small>${esc(ou)}. ${esc(x.s)}, ${t(x.o ? 'officielS' : 'presse').toLowerCase()}, ${jour(x.d)}</small>${s.src.length ? `<details class="suite aussi"><summary class="lien">${t(s.src.length > 1 ? 'infAu' : 'infAu1', { n: s.src.length })}</summary><ul>${s.src.map(y => `<li><a href="${esc(y.l)}" target="_blank" rel="noopener">${esc(y.s)}</a><small>${esc(y.t)}</small></li>`).join('')}</ul></details>` : ''}${cat.admin ? `<button type="button" class="lien" data-masquer="${s.ids.join()}">Masquer</button>` : ''}</article>`;
 }
 function vueInfos(entre) {
-  if (infoVolet) return voletSecteurs(entre);
+  fermerAnnonce(); if (infoVolet) return voletSecteurs(entre);
   if (infos) { const m = Math.max(infoVue, ...infos.infos.map(x => +new Date(x.v))); if (m > infoVue) { infoAvant = infoVue; infoVue = m; garder('infoVue', m); } }
   majPastille();
-  const liste = () => { const l = (infos ? infos.infos : []).filter(x => (!infoType || x.y === infoType) && (!infoProv || x.p === infoProv)); return l.length ? l.map(carteInfo).join('') : `<p class="vide">${t(infos ? 'infVide' : 'chargement')}</p>`; };
+  const ville = () => cat.lieux.find(l => l.id === infoOu), prov = () => { const v = ville(); return v ? v.p : cat.provinces.some(p => p.nom === infoOu) ? infoOu : ''; };
+  const bloc = (titre, l, max, vide, seul) => l.length || vide ? `<section class="inf-b${seul ? ' seul' : ''}"><h3>${esc(titre)}</h3>${l.length ? l.slice(0, max).map(carteInfo).join('') : `<p class="aide">${vide}</p>`}${l.length > max ? `<div hidden>${l.slice(max).map(carteInfo).join('')}</div><button type="button" class="btn btn-secondary" data-suite>${t('chaPlus', { n: l.length - max })}</button>` : ''}</section>` : '';
+  const liste = () => {
+    if (!infos) return `<p class="vide">${t('chargement')}</p>`;
+    const v = ville(), p = prov(), tous = sujets(), l = tous.filter(s => s.utile && (!infoType || s.y === infoType)); let h;
+    if (p) {
+      const ici = v ? l.filter(s => s.v.includes(v.n)) : [], pr = l.filter(s => s.p === p && !ici.includes(s));
+      h = (v ? bloc(v.n, ici, 5, t('infRien', { l: esc(v.n) })) : '') + bloc(t('infPr', { p }), pr, 5, t('infRien', { l: esc(p) })) + (v ? `<div class="options lignes">${ligneN('#choix/ville/' + encodeURIComponent(v.id), t('infVoir', { l: v.n }))}</div>` : '') + bloc(t('infPays'), l.filter(s => !s.p), 3);
+    } else h = (infoType ? [infoType] : ['terrain', 'projet', 'economie']).map(y => bloc(t(y === 'economie' ? 'infEco' : 'y' + y), l.filter(s => s.y === y), infoType ? 8 : 3, infoType ? t('infVide') : '', 1)).join('') || `<p class="vide">${t('infVide')}</p>`;
+    const reste = infoType ? [] : tous.filter(s => !s.utile && (!p || s.p === p)).sort((a, b) => b.d - a.d);
+    return h + (reste.length ? `<details class="suite"><summary class="lien">${t('infReste', { n: reste.length })}</summary>${reste.slice(0, 20).map(carteInfo).join('')}</details>` : '');
+  };
   const av = cat.admin && infos && infos.averifier || [];
-  poser(`${note()}<h2 class="titre">${t('infT')}</h2>${voletsInfos()}<p class="aide">${t('infP')}</p>
-  <button type="button" class="btn btn-primary" id="b-infos"></button><p class="aide">${infos && infos.derniere ? t('infL', { d: heure(infos.derniere) }) : ''}</p>
+  poser(`${note()}<h2 class="titre">${t('infT')}</h2>${voletsInfos()}
   ${av.length ? `<section id="averifier"><h3 class="sec">Prix repérés à vérifier (${av.length})</h3><p class="aide">Vous seul voyez ce bloc. Lisez l'article, puis publiez : le prix remplacera celui de la même zone dans l'application.</p>${av.map(x => `<form class="carte form" data-prix="${x.id}"><p style="margin:0 0 8px"><a href="${esc(x.l)}" target="_blank" rel="noopener">${esc(x.t)}</a><br><small class="aide">${esc(x.s)} · ${jour(x.d)}</small></p><div class="field"><label for="v-p${x.id}">Province</label><select id="v-p${x.id}" name="p" required><option value="">Choisir</option>${cat.provinces.map(p => `<option ${p.nom === x.p ? 'selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></div><div class="field"><label for="v-z${x.id}">Zone ou quartier</label><input id="v-z${x.id}" name="z" required maxlength="80" list="zones-prix"></div><div class="field"><label for="v-x${x.id}">Prix (FCFA/m²)</label><input id="v-x${x.id}" name="x" type="number" min="100" max="1000000" required value="${x.x}"></div><button class="btn btn-primary">Publier ce prix</button> <button type="button" class="btn btn-secondary" data-ignorer="${x.id}">Ignorer</button></form>`).join('')}<datalist id="zones-prix">${cat.provinces.flatMap(p => (p.prix || []).filter(z => z.t !== 'regularisation')).map(z => `<option value="${esc(z.z)}">`).join('')}</datalist></section>` : ''}
-  <div class="quartiers" id="genres" style="margin-top:16px">${['', 'terrain', 'appel', 'projet', 'economie', 'actualite'].map(y => `<button type="button" class="puce ${y === infoType ? 'ouvert' : ''}" data-genre="${y}" aria-pressed="${y === infoType}">${t(y ? 'y' + y : 'yTout')}</button>`).join('')}</div>
-  <div class="field" style="margin-top:12px"><label for="i-prov">${t('provL')}</label><select id="i-prov"><option value="">${t('toutesProv')}</option>${cat.provinces.map(p => `<option ${p.nom === infoProv ? 'selected' : ''}>${esc(p.nom)}</option>`).join('')}</select></div>
+  <div class="field"><label for="i-ou">${t('infOu')}</label><select id="i-ou"><option value="">${t('toutesProv')}</option>${cat.provinces.map(p => `<optgroup label="${esc(p.nom)}"><option value="${esc(p.nom)}" ${p.nom === infoOu ? 'selected' : ''}>${t('infTte', { p: esc(p.nom) })}</option>${cat.lieux.filter(l => l.p === p.nom && l.t === 'ville').sort((a, b) => a.n.localeCompare(b.n, 'fr')).map(l => `<option value="${esc(l.id)}" ${l.id === infoOu ? 'selected' : ''}>${esc(l.n)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+  <div class="quartiers" id="genres">${['', 'terrain', 'projet', 'economie'].map(y => `<button type="button" class="puce ${y === infoType ? 'ouvert' : ''}" data-genre="${y}" aria-pressed="${y === infoType}">${t(y ? 'y' + y : 'yTout')}</button>`).join('')}</div>
   <div id="l-infos">${liste()}</div>
+  <p class="aide" style="margin-top:22px">${t('infP')} ${infos && infos.derniere ? t('infL', { d: heure(infos.derniere) }) + '.' : ''}</p><button type="button" class="btn btn-secondary" id="b-infos"></button>
   ${infos && infos.sources.length ? `<details class="suite"><summary class="lien">${t('sourcesT')}</summary><ul class="aide">${infos.sources.map(s => `<li>${esc(s.n)} (${t(s.o ? 'officielS' : 'presse').toLowerCase()})${s.ok ? '' : ' : ' + t('sNon')}</li>`).join('')}</ul></details>` : ''}`, entre);
   brancherVolets(); majInfos(); $('b-infos').onclick = () => releverInfos(true);
   $('genres').onclick = e => { const b = e.target.closest('[data-genre]'); if (!b) return; infoType = b.dataset.genre; $('genres').querySelectorAll('button').forEach(x => { const o = x === b; x.classList.toggle('ouvert', o); x.setAttribute('aria-pressed', o); }); $('l-infos').innerHTML = liste(); };
-  $('i-prov').onchange = e => { infoProv = e.target.value; $('l-infos').innerHTML = liste(); };
+  $('i-ou').onchange = e => { infoOu = e.target.value; garder('infoOu', infoOu); $('l-infos').innerHTML = liste(); };
+  $('l-infos').addEventListener('click', e => { const k = e.target.closest('.lignes a'); if (k) venuInfos = k.hash; const b = e.target.closest('[data-suite]'); if (!b) return; const d = b.previousElementSibling; d.hidden = false; b.remove(); const a = d.querySelector('a'); if (a) a.focus({ preventScroll: true }); });
   if (!cat.admin) return;
   const agir = async (q, ok) => { const { error } = await q; toast(error ? (/DEJA_TRAITE/.test(error.message) ? 'Ce prix a déjà été traité.' : t(code(error))) : ok); try { await Promise.all([chargerInfos(), chargerCatalogue()]); } catch { /* réseau */ } if (onglet === 'infos' && !idLieu() && cat) vueInfos(false); };
-  $('l-infos').onclick = e => { const b = e.target.closest('[data-masquer]'); if (b) { b.disabled = true; agir(sb.rpc('admin_masquer_info', { p_id: +b.dataset.masquer }), 'Information masquée pour tout le monde.'); } };
+  $('l-infos').onclick = e => { const b = e.target.closest('[data-masquer]'); if (b) { b.disabled = true; agir(Promise.all(b.dataset.masquer.split(',').map(i => sb.rpc('admin_masquer_info', { p_id: +i }))).then(r => ({ error: (r.find(x => x.error) || {}).error })), 'Information masquée pour tout le monde.'); } };
   document.querySelectorAll('[data-prix]').forEach(f => { f.oninput = () => { f.dataset.touche = 1; }; f.onsubmit = e => { e.preventDefault(); f.querySelectorAll('button').forEach(b => { b.disabled = true; }); agir(sb.rpc('admin_prix', { p_id: +f.dataset.prix, p_ok: true, p_province: f.p.value, p_zone: f.z.value.trim(), p_prix: +f.x.value }), 'Prix publié dans l\'application.'); }; });
   document.querySelectorAll('[data-ignorer]').forEach(b => { b.onclick = () => { b.disabled = true; agir(sb.rpc('admin_prix', { p_id: +b.dataset.ignorer, p_ok: false }), 'Prix ignoré.'); }; });
 }
